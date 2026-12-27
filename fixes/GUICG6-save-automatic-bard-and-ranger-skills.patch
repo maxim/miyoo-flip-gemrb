@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] GUICG6: save automatic bard and ranger skills
+
+Characters with no skill points to allocate skipped the step that
+saved their starting skills. Save those values before continuing with
+character creation.
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG6.py b/gemrb/GUIScripts/bg2/GUICG6.py
+index 882210e4de79337ce5fa4d007efad4d2faea145d..0603d9d0828bd07a39951fb6a63e089224f1bcd2 100644
+--- a/gemrb/GUIScripts/bg2/GUICG6.py
++++ b/gemrb/GUIScripts/bg2/GUICG6.py
+@@ -39,6 +39,8 @@ def OnLoad():
+ 
+ 	# can't be moved earlier as this var will be set in the setup call above
+ 	if not GemRB.GetVar ("SkillPointsLeft"): #skipping
++		# Bards and rangers get their skills without spending points.
++		LUSkillsSelection.SkillsSave (MyChar)
+ 		if SkillWindow:
+ 			SkillWindow.Close ()
+ 		GemRB.SetNextScript("GUICG9")

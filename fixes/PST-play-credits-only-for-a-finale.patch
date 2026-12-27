@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:22 -0500
+Subject: [PATCH] PST: play credits only for a finale
+
+Death could trigger the credits, while a victory beginning with a
+death movie could skip them. Ignore empty movie slots and check both
+entries for FINALE.
+
+diff --git a/gemrb/GUIScripts/pst/QuitGame.py b/gemrb/GUIScripts/pst/QuitGame.py
+index 1b82d07df1896b844dc1ea9f98c849708ac900b6..faee67f009ae12a14d8bd666bb12f849447250f4 100644
+--- a/gemrb/GUIScripts/pst/QuitGame.py
++++ b/gemrb/GUIScripts/pst/QuitGame.py
+@@ -15,17 +15,17 @@ def OnLoad ():
+ 	movies = ["", "T1DEATH", "T1ABSORB", "FINALE", "CREDITS"]
+ 
+ 	CommonWindow.SetGameGUIHidden(True)
+-	which = GemRB.GetVar ("QuitGame1")
+-	if which is not None:
+-		GemRB.PlayMovie (movies[which], 1)
+-	which = GemRB.GetVar ("QuitGame2")
+-	if which is not None:
+-		GemRB.PlayMovie (movies[which], 1)
+-	which = GemRB.GetVar ("QuitGame3")
+-	if which:
++	# the game's scripts leave the second film at 0, for none
++	films = [movies[GemRB.GetVar (var) or 0] for var in ("QuitGame1", "QuitGame2")]
++	for film in films:
++		if film:
++			GemRB.PlayMovie (film, 1)
++	if GemRB.GetVar ("QuitGame3"):
+ 		DeathWindowEnd ()
+ 	else:
+-		GemRB.PlayMovie (movies[4], 1)
++		# winning can begin with the film of a death, but dying isn't the end of the story
++		if "FINALE" in films:
++			GemRB.PlayMovie (movies[4], 1)
+ 		GemRB.QuitGame ()
+ 		GemRB.SetNextScript("Start")
+ 

@@ -1,0 +1,46 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIMA.py b/gemrb/GUIScripts/pst/GUIMA.py
+index 93bb9f747b63ef43f967570dfe505a2bf6aa92d8..f3050c74c2e58e4d4dc4b445233dbd7e6b2fae45 100644
+--- a/gemrb/GUIScripts/pst/GUIMA.py
++++ b/gemrb/GUIScripts/pst/GUIMA.py
+@@ -14,6 +14,7 @@ import GUIMACommon
+ from GUIDefines import *
+ 
+ WorldMapControl = None
++Traveling = False # or only looking at it
+ 
+ ###################################################
+ def InitMapWindow (Window):
+@@ -68,11 +69,17 @@ def InitMapWindow (Window):
+ 	return
+ 
+ def OpenTravelWindow (Travel):
+-	global WorldMapControl
++	global WorldMapControl, Traveling
+ 
++	Traveling = Travel is not None
+ 	Window = GemRB.LoadWindow (0, "GUIWMAP")
+ 	Window.AddAlias ("WIN_PSTWMAP")
+ 
++	# time waits here too, as in the other windows
++	paused = GemRB.GamePause (3, 1)
++	GemRB.GamePause (1, 3)
++	Window.OnClose (lambda: GemRB.GamePause (paused, 3))
++
+ 	color = {'r' : 30, 'g' : 8, 'b' : 0, 'a' : 0xff}
+ 	WorldMapControl = WMap = Window.ReplaceSubview (4, IE_GUI_WORLDMAP, "FONTDLG", "WMPTY", color, color, color)
+ 	WMap.SetVarAssoc ("Travel", Travel)
+@@ -87,8 +94,8 @@ def OpenTravelWindow (Travel):
+ 	Button.SetText (1403)
+ 	Button.OnPress (Window.Close)
+ 
+-ToggleMapWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMA", GUICommonWindows.ToggleWindow, InitMapWindow)
+-OpenMapWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMA", GUICommonWindows.OpenWindowOnce, InitMapWindow)
++ToggleMapWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMA", GUICommonWindows.ToggleWindow, InitMapWindow, None, True)
++OpenMapWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMA", GUICommonWindows.OpenWindowOnce, InitMapWindow, None, True)
+ 
+ def NoteChanged (Edit):
+ 	Edit.SetFlags(IE_GUI_VIEW_IGNORE_EVENTS, OP_OR)

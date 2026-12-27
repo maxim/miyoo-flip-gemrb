@@ -1,0 +1,329 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:18 -0500
+Subject: [PATCH] Audio: queue ambient sounds on the main thread
+
+The ambient thread could add a sound while the game was erasing
+handles from the same list. It also read the map, clock and settings
+while the game was changing them. ThreadSanitizer reported races
+during the BG2 opening.
+
+Pass new sources to the main thread for occlusion checks. Give the
+audio threads a snapshot of the schedule and volume settings instead
+of having them look these up in the game.
+
+diff --git a/gemrb/core/Audio/AmbientMgr.cpp b/gemrb/core/Audio/AmbientMgr.cpp
+index 91292567d8fb54a02d8375e04df862363cd9af02..7bbb651801b459c8010ee4bfe93803442473b72d 100644
+--- a/gemrb/core/Audio/AmbientMgr.cpp
++++ b/gemrb/core/Audio/AmbientMgr.cpp
+@@ -5,7 +5,6 @@
+ #include "AmbientMgr.h"
+ 
+ #include "Ambient.h"
+-#include "Game.h"
+ #include "Interface.h"
+ #include "RNG.h"
+ 
+@@ -36,6 +35,15 @@ void AmbientMgr::Reset()
+ 	AmbientsSet(ambients);
+ }
+ 
++void AmbientMgr::SetSchedule(ieDword timeslice)
++{
++	if (schedule == timeslice) return; // only this thread changes it
++
++	std::lock_guard<std::recursive_mutex> l(mutex);
++	schedule = timeslice;
++	cond.notify_all();
++}
++
+ void AmbientMgr::UpdateVolume()
+ {
+ 	SetVolume(core->GetAudioSettings().GetAmbientVolume());
+@@ -178,15 +186,9 @@ tick_t AmbientMgr::Tick(tick_t ticks)
+ 
+ 	auto pos = core->GetAudioDrv()->GetListenerPosition();
+ 
+-	const Game* game = core->GetGame();
+-	ieDword timeslice = 0;
+-	if (game) {
+-		timeslice = SCHEDULE_MASK(game->GameTime);
+-	}
+-
+ 	std::lock_guard<std::recursive_mutex> l(mutex);
+ 	for (auto& source : ambientSources) {
+-		tick_t newdelay = source.Tick(ticks, { pos.x, pos.y }, timeslice);
++		tick_t newdelay = source.Tick(ticks, { pos.x, pos.y }, schedule);
+ 		if (newdelay < delay) delay = newdelay;
+ 	}
+ 	return delay;
+@@ -268,8 +270,7 @@ tick_t AmbientMgr::AmbientSource::Tick(tick_t ticks, Point listener, ieDword tim
+ 			return nextdelay;
+ 		}
+ 
+-		auto game = core->GetGame();
+-		core->GetAudioSpatialMonitor().AddHandleToMonitor(source, game->CurrentArea);
++		core->GetAudioSpatialMonitor().QueueHandle(source);
+ 	} else if (ambient->gainVariance != 0) {
+ 		SetVolume(volume);
+ 	}
+diff --git a/gemrb/core/Audio/AmbientMgr.h b/gemrb/core/Audio/AmbientMgr.h
+index d9493d599a3eba308db74faa385697e9a66cb9dc..318d021f15a4682686976c5f530810142fd8a5fd 100644
+--- a/gemrb/core/Audio/AmbientMgr.h
++++ b/gemrb/core/Audio/AmbientMgr.h
+@@ -32,6 +32,10 @@ public:
+ 	void RemoveAmbients(const std::vector<Ambient*>& oldAmbients);
+ 	void SetAmbients(const std::vector<Ambient*>& a);
+ 
++	// Which hours the ambients may play in. The main thread tells us, because the
++	// game can go away while our own thread looks at its clock.
++	void SetSchedule(ieDword timeslice);
++
+ 	void UpdateVolume();
+ 	void SetVolume(unsigned short value);
+ 
+@@ -48,6 +52,7 @@ private:
+ 	mutable std::mutex ambientsMutex;
+ 	std::vector<Ambient*> ambients;
+ 	std::atomic_bool active { false };
++	ieDword schedule = 0;
+ 
+ 	mutable std::recursive_mutex mutex;
+ 	std::thread player;
+diff --git a/gemrb/core/Audio/AudioSettings.cpp b/gemrb/core/Audio/AudioSettings.cpp
+index fcf809848ae284de2e088329514a1aa991338972..86e9fd4906b7836f547ddb613d906bc0751e3a20 100644
+--- a/gemrb/core/Audio/AudioSettings.cpp
++++ b/gemrb/core/Audio/AudioSettings.cpp
+@@ -87,25 +87,32 @@ int AudioSettings::GetVolumeBySetting(StringView settingName) const
+ 	return core->GetDictionary().Get(settingName, 100);
+ }
+ 
++void AudioSettings::Refresh() const
++{
++	musicVolume = GetVolumeBySetting("Volume Music");
++	ambientVolume = GetVolumeBySetting("Volume Ambients");
++	environmentalAudio = core->GetDictionary().Get("Environmental Audio", 0) > 0;
++}
++
+ int AudioSettings::GetMusicVolume() const
+ {
+-	return GetVolumeBySetting("Volume Music");
++	return musicVolume;
+ }
+ 
+ int AudioSettings::GetAmbientVolume() const
+ {
+-	return GetVolumeBySetting("Volume Ambients");
++	return ambientVolume;
+ }
+ 
+ bool AudioSettings::UseEnvironmentalAudio() const
+ {
+-	return core->GetDictionary().Get("Environmental Audio", 0) > 0;
++	return environmentalAudio;
+ }
+ 
+ AudioPlaybackConfig AudioSettings::ConfigPresetMusic() const
+ {
+ 	AudioPlaybackConfig config;
+-	config.masterVolume = GetVolumeBySetting("Volume Music");
++	config.masterVolume = GetMusicVolume();
+ 
+ 	return config;
+ }
+@@ -153,7 +160,7 @@ AudioPlaybackConfig AudioSettings::ConfigPresetPointAmbient(int gain, const Poin
+ 	auto channelVolume = GetVolumeByChannel(channel);
+ 
+ 	AudioPlaybackConfig config;
+-	config.masterVolume = GetVolumeBySetting("Volume Ambients");
++	config.masterVolume = GetAmbientVolume();
+ 	config.channelVolume = ((std::max(45, gain) * channelVolume) / 100) * 2;
+ 	config.efx = UseEnvironmentalAudio();
+ 	config.spatial = true;
+@@ -170,7 +177,7 @@ AudioPlaybackConfig AudioSettings::ConfigPresetMainAmbient(int gain, bool loop)
+ 	auto channelVolume = GetVolumeByChannel(loop ? SFXChannel::MainAmbient : SFXChannel::AmbientOther);
+ 
+ 	AudioPlaybackConfig config;
+-	config.masterVolume = GetVolumeBySetting("Volume Ambients");
++	config.masterVolume = GetAmbientVolume();
+ 	config.loop = loop;
+ 	config.channelVolume = (gain * channelVolume / 100);
+ 
+diff --git a/gemrb/core/Audio/AudioSettings.h b/gemrb/core/Audio/AudioSettings.h
+index 88056d51f7890388b5bf833274d637ac424c43c7..99eb14d7b4c9a43b46c3978c39380cb25fc27555 100644
+--- a/gemrb/core/Audio/AudioSettings.h
++++ b/gemrb/core/Audio/AudioSettings.h
+@@ -9,6 +9,8 @@
+ #include "Orientation.h"
+ #include "PlaybackConfig.h"
+ 
++#include <atomic>
++
+ namespace GemRB {
+ 
+ enum class SFXChannel : unsigned int {
+@@ -65,6 +67,10 @@ public:
+ 	int GetMusicVolume() const;
+ 	int GetAmbientVolume() const;
+ 
++	// Copies what the ambient and music threads need, since they can't look into the
++	// game's settings while the main thread changes them. Only call it from there.
++	void Refresh() const;
++
+ 	void SetScreenSize(Size screenSize);
+ 	void UpdateChannel(StringView, int volume);
+ 
+@@ -74,6 +80,10 @@ private:
+ 	EnumArray<SFXChannel, int> channels;
+ 	Size screenSize { 640, 480 };
+ 
++	mutable std::atomic_int musicVolume { 100 };
++	mutable std::atomic_int ambientVolume { 100 };
++	mutable std::atomic_bool environmentalAudio { false };
++
+ 	int GetChannelHeight(SFXChannel channel) const;
+ 	int GetVolumeByChannel(SFXChannel channel) const;
+ 	int GetVolumeBySetting(StringView setting) const;
+diff --git a/gemrb/core/Audio/SpatialMonitor.cpp b/gemrb/core/Audio/SpatialMonitor.cpp
+index 6996c4abf961226a685decbc504919cb70178503..0b7a2390c190a0065d4ea68d961a9efa836aeb87 100644
+--- a/gemrb/core/Audio/SpatialMonitor.cpp
++++ b/gemrb/core/Audio/SpatialMonitor.cpp
+@@ -40,6 +40,37 @@ void SpatialMonitor::AddHandleToMonitor(const Holder<SoundSourceHandle>& source,
+ 	EvaluateOcclusion(handle);
+ }
+ 
++void SpatialMonitor::QueueHandle(const Holder<SoundSourceHandle>& source)
++{
++	if (!active || !source || !source->IsSpatial()) {
++		return;
++	}
++
++	// Muffled until we know that it's in view, which takes a frame.
++	source->SetOccluded(true);
++
++	std::lock_guard<std::mutex> lock(queueMutex);
++	queue.push_back(source);
++}
++
++void SpatialMonitor::AdoptQueued()
++{
++	auto game = core->GetGame();
++	if (!game || !core->GetGameControl()) {
++		return;
++	}
++
++	std::vector<std::weak_ptr<SoundSourceHandle>> arrived;
++	{
++		std::lock_guard<std::mutex> lock(queueMutex);
++		arrived.swap(queue);
++	}
++
++	for (const auto& source : arrived) {
++		AddHandleToMonitor(source.lock(), game->CurrentArea);
++	}
++}
++
+ void SpatialMonitor::UpdateSoundEffects()
+ {
+ 	if (!active) {
+@@ -66,13 +97,15 @@ void SpatialMonitor::UpdateSoundForHandle(const Holder<PlaybackHandle>& playback
+ 
+ void SpatialMonitor::EvaluateOcclusion(const SpatialHandle& handle)
+ {
+-	if (handle.source.expired()) {
++	auto source = handle.source.lock();
++	auto game = core->GetGame();
++	auto gameControl = core->GetGameControl();
++	// there is no view while a game is being loaded or left
++	if (!source || !game || !gameControl) {
+ 		return;
+ 	}
+ 
+-	auto game = core->GetGame();
+-	const auto& viewport = core->GetGameControl()->Viewport();
+-	auto source = handle.source.lock();
++	const auto& viewport = gameControl->Viewport();
+ 	auto mapName = game->CurrentArea;
+ 
+ 	if (!handle.map.empty() && mapName != handle.map) {
+@@ -88,7 +121,7 @@ void SpatialMonitor::EvaluateOcclusion(const SpatialHandle& handle)
+ 	}
+ 
+ 	auto map = game->GetMap(mapName, false);
+-	source->SetOccluded(!map->IsVisible(position));
++	source->SetOccluded(!map || !map->IsVisible(position));
+ }
+ 
+ void SpatialMonitor::Housekeeping()
+diff --git a/gemrb/core/Audio/SpatialMonitor.h b/gemrb/core/Audio/SpatialMonitor.h
+index a0087cbbfa7c29db1270c623133c35f1f08db31a..c8a24c047735e9433a075facfeeac631eba94d04 100644
+--- a/gemrb/core/Audio/SpatialMonitor.h
++++ b/gemrb/core/Audio/SpatialMonitor.h
+@@ -11,6 +11,8 @@
+ #include "Playback.h"
+ 
+ #include <list>
++#include <mutex>
++#include <vector>
+ 
+ namespace GemRB {
+ 
+@@ -22,6 +24,10 @@ public:
+ 
+ 	void AddHandleToMonitor(const Holder<PlaybackHandle>&, const ResRef&);
+ 	void AddHandleToMonitor(const Holder<SoundSourceHandle>&, const ResRef&);
++	// For the ambient thread, which can't touch the list or look at the map.
++	// The main thread takes over from there.
++	void QueueHandle(const Holder<SoundSourceHandle>&);
++	void AdoptQueued();
+ 	void UpdateSoundEffects();
+ 	void UpdateSoundForHandle(const Holder<PlaybackHandle>&);
+ 
+@@ -32,7 +38,10 @@ private:
+ 	};
+ 
+ 	bool active = false;
+-	std::list<SpatialHandle> monitoredHandles;
++	std::list<SpatialHandle> monitoredHandles; // main thread only
++
++	std::mutex queueMutex;
++	std::vector<std::weak_ptr<SoundSourceHandle>> queue;
+ 
+ 	void EvaluateOcclusion(const SpatialHandle&);
+ 	void Housekeeping();
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index 7fdb48974a47dd41b83aa7086862309e7dfd6b21..db0ea30f359d68087cc69a3c9d0b1b7473e751ba 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -1053,6 +1053,11 @@ void Interface::Main()
+ 
+ 		time = GetMilliseconds();
+ 
++		// The sound threads can't look at the game or its settings themselves.
++		audioSettings.Refresh();
++		audioSpatialMonitor->AdoptQueued();
++		ambientManager->SetSchedule(game ? SCHEDULE_MASK(game->GameTime) : 0);
++
+ 		static const tick_t oneTick = 1000 / Time.ticksPerSec;
+ 		bool doGameStateUpdate = time - lastGameUpdate >= oneTick;
+ 		if (doGameStateUpdate) {
+@@ -1144,6 +1149,7 @@ void Interface::InitAudio()
+ 	}
+ 
+ 	audioSettings.SetScreenSize({ config.Width, config.Height });
++	audioSettings.Refresh();
+ 
+ 	ambientManager = std::make_unique<AmbientMgr>();
+ 	audioPlayback = std::make_unique<AudioPlayback>(gamedata->defaultSounds);
+diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
+index 8ba0642bcdb355ce305e2d120364a43f68de9606..d8e5dca7229e0a50cd65c8f59e89e0b73ca53870 100644
+--- a/gemrb/plugins/GUIScript/GUIScript.cpp
++++ b/gemrb/plugins/GUIScript/GUIScript.cpp
+@@ -7980,6 +7980,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)
+ {
+ 	int type = 3;
+ 	PARSE_ARGS(args, "|i", &type);
++	core->GetAudioSettings().Refresh();
+ 	if (type & 1) {
+ 		core->GetMusicLoop().UpdateVolume();
+ 	}

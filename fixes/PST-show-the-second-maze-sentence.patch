@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:22 -0500
+Subject: [PATCH] PST: show the second maze sentence
+
+Being sent to the Lady's Maze again went through the ending sequence
+without explaining the death. Pass the death string reference to
+QuitGame in both versions of the script.
+
+Entry 44963 in the classic English dialog table describes the repeated
+punishment. GemRB's BALDUR already handles that branch but passes no
+reason.
+
+Reported in b5635's AI audit of Torment (B5):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/baldur.bcs b/gemrb/unhardcoded/pst/baldur.bcs
+index a36c0dec4cab05965b72d4a67dacd8e2e7cb4a58..51f92c95fc01e484cc49cedbe54e3c18b4a58bc7 100644
+--- a/gemrb/unhardcoded/pst/baldur.bcs
++++ b/gemrb/unhardcoded/pst/baldur.bcs
+@@ -531,7 +531,7 @@ OB
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] ""OB
+ OB
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] ""OB
+-0 0 0 0 0"" "" AC
++0 0 0 0 44963"" "" AC
+ RE
+ RS
+ CR
+diff --git a/gemrb/unhardcoded/pst/source/baldur.baf b/gemrb/unhardcoded/pst/source/baldur.baf
+index badec863e4e5b353ab1f5a1532c8647735619376..805c18b06fd1b535f94ba0b608e55c9cd8bd0fa4 100644
+--- a/gemrb/unhardcoded/pst/source/baldur.baf
++++ b/gemrb/unhardcoded/pst/source/baldur.baf
+@@ -144,7 +144,7 @@ THEN
+   RESPONSE #100
+     ClearAllActions()
+     StartMovie("maze2")
+-    QuitGame(0,0,0) // movval.ids only has the finale movies
++    QuitGame(0,0,44963)
+ END
+ 
+ IF

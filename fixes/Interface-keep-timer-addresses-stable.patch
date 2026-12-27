@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:18 -0500
+Subject: [PATCH] Interface: keep timer addresses stable
+
+Long conversations could crash when a timer expired. Erasing from the
+middle of a deque can move the remaining timers while other objects
+still point to them. Use a list so only the erased timer goes away.
+
+diff --git a/gemrb/core/Interface.h b/gemrb/core/Interface.h
+index dbad074fa527335421573efda88302f2d49d966f..7b58e964bbac0ec8ae70ca69b79e2d8511f406ed 100644
+--- a/gemrb/core/Interface.h
++++ b/gemrb/core/Interface.h
+@@ -38,6 +38,7 @@
+ #include "Strings/StringConversion.h"
+ #include "Strings/StringMap.h"
+ 
++#include <list>
+ #include <string>
+ #include <unordered_map>
+ #include <vector>
+@@ -344,7 +345,7 @@ private:
+ 	/** Next Script Name */
+ 	path_t nextScript;
+ 
+-	std::deque<Timer> timers;
++	std::list<Timer> timers; // others keep pointers to these, so they mustn't move
+ 	std::unique_ptr<KeyMap> keyMap;
+ 	Scriptable* CutSceneRunner = nullptr;
+ 

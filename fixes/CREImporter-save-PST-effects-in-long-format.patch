@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:30 -0500
+Subject: [PATCH] CREImporter: save PST effects in long format
+
+Reloading a protection could lose its strength or remaining capacity.
+Write version 2 effects for Torment and use the same format when
+calculating the creature size and writing the character header.
+
+diff --git a/gemrb/plugins/CREImporter/CREImporter.cpp b/gemrb/plugins/CREImporter/CREImporter.cpp
+index c55edcf8e4b1f7c57070f212e4d4869fa9eaccbd..c0cf8f9cbe68a05fbbe5e1fed56148e4363f6760 100644
+--- a/gemrb/plugins/CREImporter/CREImporter.cpp
++++ b/gemrb/plugins/CREImporter/CREImporter.cpp
+@@ -526,7 +526,7 @@ void CREImporter::WriteChrHeader(DataStream* stream, const Actor* act)
+ 		case CREVersion::V1_2: // pst
+ 			memcpy(Signature, "CHR V1.2", 8);
+ 			hdrSize = 0x68; //headersize
+-			TotSCEFF = 0;
++			TotSCEFF = 1;
+ 			break;
+ 		case CREVersion::V2_2: // iwd2
+ 			memcpy(Signature, "CHR V2.2", 8);
+@@ -1841,7 +1841,8 @@ int CREImporter::GetStoredFileSize(const Actor* actor)
+ 		case CREVersion::V1_2: // pst
+ 			headersize = 0x378;
+ 			Inventory_Size = 46;
+-			TotSCEFF = 0;
++			// The short format, 0, leaves out the caster's level and how much a Cloak of Warding can still absorb.
++			TotSCEFF = 1;
+ 			break;
+ 		case CREVersion::V2_2: // iwd2
+ 			headersize = 0x62e; // with offsets

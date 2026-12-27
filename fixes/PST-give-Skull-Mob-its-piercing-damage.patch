@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:35 -0500
+Subject: [PATCH] PST: give Skull Mob its piercing damage
+
+Morte's skulls did no damage. The ability description (50968)
+specifies a single victim and 1d4 piercing per level without a save or
+magic resistance.
+
+In Python set the sounds and payload on GemRB's skmob2.pro and packed
+a new SPL V1 with a bite per level. One skull carries all the hits.
+
+diff --git a/gemrb/unhardcoded/pst/skmob.pro b/gemrb/unhardcoded/pst/skmob.pro
+index 55fb66265f761a8238353f5fa8d86e354337aab7..0a0afb2a921835e4798220c469540d3a1f69477a 100644
+GIT binary patch
+literal 512
+zcmWFt@>d8m)H7gW&|m<8VDC^L9|I#OZ2}e}mI(It^>-px@gP#?ZD3#sbUTvM8yNT*
+OxN*6V6_><N6bAsQ><S?O
+
+literal 768
+zcmWFt@>d8m)H7ga&|m<8VDC^L9|I!>-=Gj90~4^&uqT{@Lj8dLbwYTwfq|ca8^J|o
+mv7&N^HqVd)<o-}-yn`ZK@4*cQMifs~pzzQ*OlbTe#svWWCJllB
+
+diff --git a/gemrb/unhardcoded/pst/skmob.spl b/gemrb/unhardcoded/pst/skmob.spl
+index 42bad05be9a3cd0e1c5e2ce2130f322f23b0badb..33d6f89de65b9f7b840105ff83429d1ca4b324f2 100644
+GIT binary patch
+literal 23634
+zcmeI4&2G~`6opUHTl$x_X`BAHQB*|;p@IM*KrE5iA%uj)h6S5$*s?-A0Z&kgXJE;m
+zhu|f63IsE@CwPdir<Y*lB*(2}SN-BR*Y}*cGvmq27taQ-?hXb&iw$9ua4`A)ojXMz
+zXN&on+GvkX*=hmqx3q=7T8@gj-+y_$UA%6bTPU3kSa3gn8|UH=D7dC@#bsyz1s1WY
+zaQW*C%$;ph;g$lD?U%5taLW<5j1z@hiMSOE6)wN-0I%Yf!mR})+ppoF!gV69gC`2N
+z9&zh<u5cR>w}ICRm&Y~0n|P~m-GF5KF5WBLR>W=Lqrz=R+%`Tb+)l*p;IqQ@BCdz8
+z3YX_cfOqjt;r0TO?f39q;r1hLA3qfCAmR?t%cME3qr-?h#JR#9McfgdD%^3z9pjC{
+z<$4J42|g&?X+X05DJ~VRA8~zrDY(wahq{I5T#QJM#6AK{!b|pE%{jkhpKf}uCwKMv
+zxqg9fHTZc)0(A#vJxbPkGd}++KH{Rwd@DzDvV60~Q{by6=5zTDOrrO?<1g@4Deu>;
+z-Y<dgCGh_8{`v@XUG?mHdCUjq!{6nD!1wBzKg^&1lRpAK>cf0vzBM!71b!5e`N{m8
+zjr^2sR)_h_e4fvI7B??UKQCv0v&Rpu<5$-45Nm(g+CQ?^x7K>Y>gU${7YwMESS}OI
+z?=)?^mwKt5Pp?}qf-~xi`YIw|AHQXLl+v$FUy?n|#{N-RlCw0w$@VU#7hC_xS|3{5
+zJF6ZA*V&$y#p{l#->dsM+tZXk)Z3m~^((kRy;JW+1Xw?(o)4e)_S&j<!A<%D{ek{a
+zM1cPAXFY852f;c0gnmLlp`VOY5cjX^^%KEu_r6!}&w9VN@YeN!*7bVU^>NnqW!Cjp
+zoR3TO_ifK-PW$|I)5a(3?(bOZ8LR&Y?wI_CewEUrZT+Kly&j*pNyXoP3&7Re-=;l3
+zQ1^Vwy!n;jo+%&bZz+Az-^689d5ilOtjDV3GjyS|__J-knEsa1?|oDJ>4&L!(hsZk
+zPCu-U5B;z@KDPd;wcZoh{7~?K{#h=5+;Lq0_-_@w7!khxsJ_4S&+7QlKda+2H0B%Y
+z$?AC8`pb3ur{Iz4{<2=B-^T5c?fX*ZZ9O38Q&M`d&F5O@Q<_$<TK!h=IO)&70DaIn
+A;s5{u
+
+literal 250
+zcmWFz@KFdeR8U|5g8FGQKon7c5sxZ#bBcg!85w3_(Sd0S6I|6g1_T?TE`=f3JJiR=
+Zzyz)anZd)r1UC+*9wrasv%xq}8UO-E3BdpW
+

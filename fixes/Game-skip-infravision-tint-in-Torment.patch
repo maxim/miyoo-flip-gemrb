@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] Game: skip infravision tint in Torment
+
+With Annah in the party people could turn red at night. Skip the
+infravision overlay in PST rather than applying another game's night
+tint.
+
+diff --git a/gemrb/core/Game.cpp b/gemrb/core/Game.cpp
+index 6d110daead3ead4b24f3b7bebaaa25f3523048a1..19ea4aa715c922edf4d90a69b09ab0bfc4fd075c 100644
+--- a/gemrb/core/Game.cpp
++++ b/gemrb/core/Game.cpp
+@@ -2241,6 +2241,8 @@ void Game::Infravision()
+ 	hasInfra = false;
+ 	const Map* map = GetCurrentArea();
+ 	if (!map) return;
++	// Don't tint the whole party red at night just because Annah qualifies.
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) return;
+ 
+ 	ieDword tmp = core->GetDictionary().Get("infravision", 0);
+ 

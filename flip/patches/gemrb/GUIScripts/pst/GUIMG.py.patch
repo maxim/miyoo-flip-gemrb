@@ -1,0 +1,19 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIMG.py b/gemrb/GUIScripts/pst/GUIMG.py
+index 05af87a6032a74ff6b5805396871544203060dee..c17f6bd8f39c074937604ed86d78b7e47bb8ff66 100644
+--- a/gemrb/GUIScripts/pst/GUIMG.py
++++ b/gemrb/GUIScripts/pst/GUIMG.py
+@@ -109,8 +109,8 @@ def UpdateMageWindow (Window=None):
+ 		Icon.SetTooltip ('')
+ 		
+ 
+-ToggleSpellWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMG", GUICommonWindows.ToggleWindow, InitMageWindow, UpdateMageWindow)
+-OpenSpellWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMG", GUICommonWindows.OpenWindowOnce, InitMageWindow, UpdateMageWindow)
++ToggleSpellWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMG", GUICommonWindows.ToggleWindow, InitMageWindow, UpdateMageWindow, True)
++OpenSpellWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIMG", GUICommonWindows.OpenWindowOnce, InitMageWindow, UpdateMageWindow, True)
+ 
+ def MagePrevLevelPress ():
+ 	global MageSpellLevel

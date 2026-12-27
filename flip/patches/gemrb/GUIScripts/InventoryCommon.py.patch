@@ -1,0 +1,27 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/InventoryCommon.py b/gemrb/GUIScripts/InventoryCommon.py
+index 4541ddaa4a4867427ded953c26bb7c2c0d184b0d..4a7c721134575d8c0b1d79cf3b13ce0f7d593295 100644
+--- a/gemrb/GUIScripts/InventoryCommon.py
++++ b/gemrb/GUIScripts/InventoryCommon.py
+@@ -6,6 +6,7 @@ import re
+ 
+ import GemRB
+ import CommonTables
++import Flip
+ import GameCheck
+ import GUICommon
+ import Spellbook
+@@ -965,6 +966,10 @@ def DialogItemWindow (slot_item, pc):
+ 	dialog=item["Dialog"]
+ 
+ 	GemRB.ExecuteString ("StartDialogOverride(\""+dialog+"\",Myself,0,0,1)", pc)
++	if GameCheck.IsPST () and Flip.Enabled ():
++		# it would only start once they leave the inventory and the pause
++		GemRB.GetView ("WIN_INV").Close ()
++		GemRB.GamePause (0, 3)
+ 	return
+ 
+ def IdentifyUseSpell (slotItem, pc):

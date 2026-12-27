@@ -1,0 +1,109 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:22 -0500
+Subject: [PATCH] PST: bring former companions to the roof
+
+Vhailor was missing at the Fortress. His script name is Vhail, not the
+label in bios.2da. Use the script name in BALDUR and the SPECIFIC.IDS
+value passed to GeneratePartyMember to find the saved actor.
+
+If the previous area is still loaded, transfer the actor to the roof
+before placing the body. Changing coordinates alone left it on the old
+map.
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index eb6462551f99721ef4b380c1226b5f46cc7f4e76..ccf72812410c4609885ad9751f8aba8d902b8a72 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -7392,20 +7392,23 @@ void GameScript::TransformPartyItemAll(Scriptable* /*Sender*/, Holder<Action> pa
+ // pst spawning
+ void GameScript::GeneratePartyMember(Scriptable* /*Sender*/, Holder<Action> parameters)
+ {
+-	AutoTable pcs = gamedata->LoadTable("bios");
+-	if (!pcs) {
+-		return;
++	// The action uses SPECIFIC.IDS, not the biography name. Vhailor's
++	// script name is Vhail, so looking up VHAILOR loses him on the roof.
++	Game* game = core->GetGame();
++	Actor* actor = nullptr;
++	for (int i = 0; i < game->GetNPCCount(); ++i) {
++		Actor* npc = game->GetNPC(i);
++		if (npc->GetBase(IE_SPECIFIC) == ieDword(parameters->int0Parameter)) {
++			actor = npc;
++			break;
++		}
+ 	}
+-	ieVariable string = pcs->GetRowName(parameters->int0Parameter);
+-	Actor* actor = core->GetGame()->FindNPC(string);
+ 	if (!actor) {
+ 		return;
+ 	}
+-	if (!actor->GetCurrentArea()) {
+-		core->GetGame()->GetCurrentArea()->AddActor(actor, true);
+-	}
+-	actor->SetOrientation(ClampToOrientation(parameters->int1Parameter), false);
+-	actor->MoveTo(parameters->pointParameter);
++	// The destination's area script can run before the previous map
++	// unloads. Move a companion still on that map, not just its position.
++	MoveBetweenAreasCore(actor, game->GetCurrentArea()->GetScriptRef(), parameters->pointParameter, parameters->int1Parameter, false);
+ 	actor->Die(nullptr);
+ 	actor->SetBaseBit(IE_STATE_ID, STATE_DEAD, true);
+ }
+diff --git a/gemrb/unhardcoded/pst/baldur.bcs b/gemrb/unhardcoded/pst/baldur.bcs
+index 51f92c95fc01e484cc49cedbe54e3c18b4a58bc7..b60f1c51ee3df0ef1105582b2a957c24b50b91ab 100644
+--- a/gemrb/unhardcoded/pst/baldur.bcs
++++ b/gemrb/unhardcoded/pst/baldur.bcs
+@@ -2427,7 +2427,7 @@ TR
+ TR
+ TR
+ 16451 0 0 0 0 [0,0] "" "" OB
+-0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] "Vhailor"OB
++0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] "Vhail"OB
+ TR
+ TR
+ 16576 2 0 0 0 [0,0] "" "" OB
+@@ -2442,7 +2442,7 @@ TR
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] ""OB
+ TR
+ TR
+-16465 0 1 0 0 [0,0] "Vhailor" "" OB
++16465 0 1 0 0 [0,0] "Vhail" "" OB
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] ""OB
+ TR
+ CO
+@@ -2487,7 +2487,7 @@ TR
+ TR
+ TR
+ 16451 0 0 0 0 [0,0] "" "" OB
+-0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] "Vhailor"OB
++0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] "Vhail"OB
+ TR
+ TR
+ 16576 2 0 0 0 [0,0] "" "" OB
+diff --git a/gemrb/unhardcoded/pst/source/baldur.baf b/gemrb/unhardcoded/pst/source/baldur.baf
+index 805c18b06fd1b535f94ba0b608e55c9cd8bd0fa4..129648d9dff97b1d7d505aa44f8ee90c5cfd4624 100644
+--- a/gemrb/unhardcoded/pst/source/baldur.baf
++++ b/gemrb/unhardcoded/pst/source/baldur.baf
+@@ -661,11 +661,11 @@ END
+ IF
+   Global("Fortress_Vhailor", "GLOBAL", 0)
+   Global("Current_Area","GLOBAL",202)
+-  InParty("Vhailor")
++  InParty("Vhail")
+   OR(2)
+     PartyHasItem("SkScrap")
+     PartyHasItem("SkRegret")
+-  !Dead("Vhailor")
++  !Dead("Vhail")
+ THEN
+   RESPONSE #100
+     IncrementGlobal("Fortress_Party_Alive", "GLOBAL", 1)
+@@ -675,7 +675,7 @@ END
+ IF
+   Global("Fortress_Vhailor", "GLOBAL", 0)
+   Global("Current_Area","GLOBAL",202)
+-  InParty("Vhailor")
++  InParty("Vhail")
+   OR(2)
+     PartyHasItem("SkScrap")
+     PartyHasItem("SkRegret")

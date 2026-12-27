@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] TextArea: rewrap beside a new scrollbar
+
+Long text could be cut off in Torment. Even in games that scroll
+dialog automatically, regular text areas need to wrap again when a new
+scrollbar takes space away.
+
+diff --git a/gemrb/core/GUI/TextArea.cpp b/gemrb/core/GUI/TextArea.cpp
+index 3aeb16863874dead755e0c2b278421bc2a39a037..6dc04bef85c1855a7816745825917c85ef2e7699 100644
+--- a/gemrb/core/GUI/TextArea.cpp
++++ b/gemrb/core/GUI/TextArea.cpp
+@@ -353,7 +353,8 @@ void TextArea::UpdateScrollview()
+ 		// FIXME: must update before the scroll, but this should be automatically done as a reaction to changing sizes/origins of subviews
+ 		scrollview.Update();
+ 		scrollview.ScrollTo(Point(0, -y), anim);
+-	} else if (!core->HasFeature(GFFlags::DIALOGUE_SCROLLS)) {
++	} else if (!core->HasFeature(GFFlags::DIALOGUE_SCROLLS) || !(Flags() & AutoScroll)) {
++		// a new scroll bar has to be there before the text wraps beside it
+ 		scrollview.Update();
+ 	}
+ 

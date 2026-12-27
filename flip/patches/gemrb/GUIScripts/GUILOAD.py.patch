@@ -1,0 +1,27 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/GUILOAD.py b/gemrb/GUIScripts/GUILOAD.py
+index 6a95bec62da74b5e6270715f1e53f940ca5a1389..0b955b59a16bb01df27ba968ceff831d8af88052 100644
+--- a/gemrb/GUIScripts/GUILOAD.py
++++ b/gemrb/GUIScripts/GUILOAD.py
+@@ -7,6 +7,7 @@
+ 
+ ###################################################
+ 
++import Flip
+ import GemRB
+ import LoadScreen
+ import GameCheck
+@@ -133,6 +134,10 @@ def OpenLoadMsgWindow (btn):
+ 	return
+ 
+ def LoadGamePress (btn):
++	if Flip.Damaged (Games[GemRB.GetVar ("TopIndex") + btn.Value]):
++		Flip.Warn ("This saved game is damaged and can't be loaded.")
++		return
++
+ 	if GemRB.GetView ("GC"): # FIXME: is this the best way to know if we are ingame?
+ 		OpenLoadMsgWindow (btn)
+ 		return

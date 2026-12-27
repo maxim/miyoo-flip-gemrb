@@ -1,0 +1,25 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/unhardcoded/pst/fonts.2da b/gemrb/unhardcoded/pst/fonts.2da
+index 603c430d203a3f43fae1cfa5654c2d8cedcce5e3..24f2f694d6332222bb850a4b9beba2781b73c2e7 100644
+--- a/gemrb/unhardcoded/pst/fonts.2da
++++ b/gemrb/unhardcoded/pst/fonts.2da
+@@ -1,7 +1,7 @@
+ 2DA V1.0
+ FONTDLG
+     RESREF      FONT_NAME   PX_SIZE     STYLE   BACKGRND  FLAGS
+-0   FONTDLG     FONTDLG     14          0       1         0
++0   FONTDLG     flipbold    16          0       1         0
+ 1   TRMTFONT    TRMTFONT    14          0       1         0
+ 2   EXOFONT     EXOFONT     14          0       1         0
+ 3   POSTANT     POSTANT     14          0       1         0
+@@ -10,5 +10,7 @@ FONTDLG
+ 6   NUMBER3     NUMBER3     14          0       0         0
+ 7   SYSFONT     SYSFONT     14          0       1         0
+ 8   NORMAL      FONTDLG     14          0       1         0
++9   FLIPREAD    flipread    19          0       1         0
++10  FLIPTEXT    flipread    21          0       1         0
+ 
+ # Customization How To: https://gemrb.org/Fonts

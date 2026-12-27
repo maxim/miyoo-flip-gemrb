@@ -1,0 +1,23 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/Scriptable.h b/gemrb/core/Scriptable/Scriptable.h
+index 0adc57d305995786d924a920d06e28c146700312..87d42c107da4de4ee1d5662d37f5afece73569a9 100644
+--- a/gemrb/core/Scriptable/Scriptable.h
++++ b/gemrb/core/Scriptable/Scriptable.h
+@@ -236,7 +236,14 @@ struct StoredObjects {
+ 	ieDword LastSpellOnMe = 0xffffffff; // last spell cast on this scriptable
+ };
+ 
++namespace Flip {
++	class Continuation;
++}
++
+ class GEM_EXPORT Scriptable {
++	friend class Flip::Continuation;
++	static ieDword globalActorCounter;
++
+ public:
+ 	explicit Scriptable(ScriptableType type);
+ 	Scriptable(const Scriptable&) = delete;

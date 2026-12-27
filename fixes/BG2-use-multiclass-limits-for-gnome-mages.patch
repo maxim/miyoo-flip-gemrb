@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] BG2: use multiclass limits for gnome mages
+
+A multiclass gnome is an illusionist, but using the kit row for the
+whole character could exclude valid stats and alignments. Use the
+combined class for these limits and for starting equipment.
+
+diff --git a/gemrb/GUIScripts/GUICG4.py b/gemrb/GUIScripts/GUICG4.py
+index a0586e9faa330f1fe9a82b21ed1b70c2777ca7ed..2c4a8fe887a0553f7cdf0087b1d48ebbf3c61279 100644
+--- a/gemrb/GUIScripts/GUICG4.py
++++ b/gemrb/GUIScripts/GUICG4.py
+@@ -162,7 +162,8 @@ def OnLoad():
+ 
+ 	MyChar = GemRB.GetVar ("Slot")
+ 	ClassName = GUICommon.GetClassRowName (MyChar)
+-	KitName = GUICommon.GetKitRowName (MyChar)
++	# gnomish multiclass mages are illusionists too, but keep the limits of their classes
++	KitName = GUICommon.GetKitRowName (MyChar, GUICommon.IsMultiClassed (MyChar, 1)[0] < 2)
+ 
+ 	#if the class uses the warrior table for saves, then it may have the extra strength
+ 	HasStrExtra = CommonTables.Classes.GetValue (ClassName, "STREXTRA", GTV_INT)
+diff --git a/gemrb/GUIScripts/bg2/CharGenEnd.py b/gemrb/GUIScripts/bg2/CharGenEnd.py
+index e76b75dcc337e482154e794ef6644d1b647bb8d3..97fa34e8cdce1195ff0a3514f04d5962ac7cf37f 100644
+--- a/gemrb/GUIScripts/bg2/CharGenEnd.py
++++ b/gemrb/GUIScripts/bg2/CharGenEnd.py
+@@ -148,7 +148,7 @@ def RunGame(MyChar):
+ 
+ def GiveEquipment(MyChar, ClassName, KitIndex):
+ 		# get the kit (or use class if no kit) to load the start table
+-		EquipmentColName = GUICommon.GetKitRowName (MyChar, True, KitIndex)
++		EquipmentColName = GUICommon.GetKitRowName (MyChar, GUICommon.IsMultiClassed (MyChar, 1)[0] < 2, KitIndex)
+ 		# sorcerers are missing from the table, use the mage equipment instead
+ 		if EquipmentColName == "SORCERER":
+ 			EquipmentColName = "MAGE"
+diff --git a/gemrb/GUIScripts/bg2/GUICG3.py b/gemrb/GUIScripts/bg2/GUICG3.py
+index b312a4367fe70950d76b8e195c9f7b5b1cbea254..b6dcdf9d3ba6f3a1297cae941868d86aa6e166e3 100644
+--- a/gemrb/GUIScripts/bg2/GUICG3.py
++++ b/gemrb/GUIScripts/bg2/GUICG3.py
+@@ -21,7 +21,8 @@ def OnLoad():
+ 	global MyChar
+ 	
+ 	MyChar = GemRB.GetVar ("Slot")
+-	KitName = GUICommon.GetKitRowName (MyChar)
++	# gnomish multiclass mages are illusionists too, but any alignment of their classes will do
++	KitName = GUICommon.GetKitRowName (MyChar, GUICommon.IsMultiClassed (MyChar, 1)[0] < 2)
+ 	AlignmentOk = GemRB.LoadTable("ALIGNMNT")
+ 
+ 	AlignmentWindow = GemRB.LoadWindow(3, "GUICG")

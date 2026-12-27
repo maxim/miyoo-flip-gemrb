@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:34 -0500
+Subject: [PATCH] PST: widen Call Lightning and allow a save
+
+The ten-pixel blast could miss the group around the target and the
+lightning damage ignored a successful save. In Python set both radii
+in callih.pro to 120 and enabled the spell save on the damage effect
+in lightnin.spl.
+
+The classic SPPR301 description (51329) gives a ten-foot radius and a
+save for half. GemRB's existing damage helper lacks that save.
+
+Reported in b5635's AI audit of Torment (S26):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/callih.pro b/gemrb/unhardcoded/pst/callih.pro
+index e49420939b2cd7e28db42f5649b856efb81b461f..d1520d520e3d03de2acac174dbbe271a510e65a1 100644
+GIT binary patch
+delta 15
+WcmZo*Yhc^J!o*y`P%)XE=_ddmiv&vm
+
+delta 15
+WcmZo*Yhc^J!o<wQz%`kj=_ddhV*_sh
+
+diff --git a/gemrb/unhardcoded/pst/lightnin.spl b/gemrb/unhardcoded/pst/lightnin.spl
+index d59e10cc2d2ebd21c92fe5f97f5117a565263a20..036e1797d591d79ad7287af5c5246d7e32c6f480 100644
+GIT binary patch
+delta 19
+TcmX@bc#3htJ|0E}2msLlFdYK(
+
+delta 19
+TcmX@bc#3htJ{|@rU<A?tFcAXs
+

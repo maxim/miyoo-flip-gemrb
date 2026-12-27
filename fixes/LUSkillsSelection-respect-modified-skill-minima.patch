@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] LUSkillsSelection: respect modified skill minima
+
+The displayed skill value includes modifiers. Comparing it with the
+unmodified minimum could let players reclaim points they hadn't spent.
+Use the displayed value as the floor and clear stale modifiers on
+reset.
+
+diff --git a/gemrb/GUIScripts/LUSkillsSelection.py b/gemrb/GUIScripts/LUSkillsSelection.py
+index 77e631a8adc1d675314cd73580f6fc177f3dd3ba..227433ab2a3f82f5eb17bcab7463e16db38690de 100644
+--- a/gemrb/GUIScripts/LUSkillsSelection.py
++++ b/gemrb/GUIScripts/LUSkillsSelection.py
+@@ -290,7 +290,7 @@ def GetAvailableSkillPoints (pc, classid, level1, level2, skillType):
+ 				SkillValue = GemRB.GetPlayerStat (pc, SkillID)
+ 				BaseSkillValue = GemRB.GetPlayerStat (pc, SkillID, 1)
+ 				GemRB.SetVar("Skill "+str(i), SkillValue)
+-				GemRB.SetVar("SkillBase " + str(i), BaseSkillValue)
++				GemRB.SetVar("SkillBase " + str(i), SkillValue)
+ 				# display the modified stat to avoid confusion (account for dex, race and effect boni)
+ 				GemRB.SetVar("SkillDisplayMod "+str(i), SkillValue-BaseSkillValue)
+ 				TotalSkillsAssignable += LUSKILLS_MAX-SkillValue
+@@ -432,6 +432,7 @@ def SkillsNullify (pc = None):
+ 	for i in range(SkillsTable.GetRowCount()):
+ 		GemRB.SetVar ("Skill "+str(i), 0)
+ 		GemRB.SetVar ("SkillBase "+str(i), 0)
++		GemRB.SetVar ("SkillDisplayMod "+str(i), 0)
+ 		if pc:
+ 			SkillName = SkillsTable.GetRowName (i)
+ 			SkillID = SkillsTable.GetValue (SkillName, "ID")

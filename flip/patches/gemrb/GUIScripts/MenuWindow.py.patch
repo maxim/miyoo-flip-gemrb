@@ -1,0 +1,25 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/MenuWindow.py b/gemrb/GUIScripts/MenuWindow.py
+index 648661c9788bf4264cf423bab13712ba0d9250cb..76cd0ff938846d451473112649babf2438c22468 100644
+--- a/gemrb/GUIScripts/MenuWindow.py
++++ b/gemrb/GUIScripts/MenuWindow.py
+@@ -5,6 +5,7 @@
+ # functions for menu/options sidebar window
+ ###################################################
+ 
++import Flip
+ import GemRB
+ import Clock
+ import GameCheck
+@@ -323,7 +324,7 @@ def RealRestPress ():
+ 	# 15 means run all checks to see if resting is possible
+ 	info = GemRB.RestParty (15, 0 if GameCheck.IsBG2OrEE () else 2, 1)
+ 	if info["Error"]:
+-		if GameCheck.IsPST ():
++		if GameCheck.IsPST () and not Flip.Enabled ():
+ 			# open error window
+ 			Window = GemRB.LoadWindow (25, GUICommon.GetWindowPack (), WINDOW_BOTTOM | WINDOW_HCENTER)
+ 			Label = Window.GetControl (0xfffffff) # -1 in the CHU

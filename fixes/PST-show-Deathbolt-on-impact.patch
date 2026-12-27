@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:35 -0500
+Subject: [PATCH] PST: show Deathbolt on impact
+
+The damage worked but the helper requested a missing DBOLT animation.
+Packed a new SPL V1 in Python with opcode 187 pointing to the game's
+S083BOLT animation.
+
+The classic index contains S083BOLT.BAM, not DBOLT.BAM. The audit also
+lists S083BOLT for SPWI803. This restores an impact graphic, not the
+whole sequence.
+
+Spell notes from b5635's AI audit of Torment (SPWI803):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/unhardcoded/pst/dbolt.spl b/gemrb/unhardcoded/pst/dbolt.spl
+index b2b8fd1e444b3b22a38e443bff6c9cc37501b4d1..b0d8cbc87fb40433c51909d81afe0a07d2c536b4 100644
+GIT binary patch
+literal 202
+zcmWFz@KFdeR8aU21q?920%K547Xgi6WS9jth>3v-ZX_ckNCp|ec#I6Y(bO?8q%Z^<
+OSQtC``-C9tfUyBA-3}`N
+
+literal 202
+zcmWFz@KFdeR8U|5g8FGQKon7c5sxZ#bBcg!85w3_(Sd0SLgXj|6DLdyL^OrL#mV0%
+J1SW_^0{}2!2<rd<
+

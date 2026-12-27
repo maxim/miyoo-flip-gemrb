@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Particles.cpp b/gemrb/core/Particles.cpp
+index 7278d359994949a8a17d73f4431ab22081f4a309..100a511f660938b054c2d9941d6fe429ad86df8f 100644
+--- a/gemrb/core/Particles.cpp
++++ b/gemrb/core/Particles.cpp
+@@ -9,6 +9,7 @@
+ #include "Interface.h"
+ #include "TableMgr.h"
+ 
++#include "Flip/Rest.h"
+ #include "Video/Video.h"
+ 
+ namespace GemRB {
+@@ -324,6 +325,7 @@ int Particles::Update()
+ 	if (!drawn) {
+ 		phase = P_EMPTY;
+ 	}
++	Flip::Stir();
+ 	return drawn;
+ }
+ 

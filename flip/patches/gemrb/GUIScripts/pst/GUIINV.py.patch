@@ -1,0 +1,19 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIINV.py b/gemrb/GUIScripts/pst/GUIINV.py
+index d0c56f81b9b1d7719818885e39897f40a72cb529..11ae33ffec4f8466a95eb948a919441160bd3416 100644
+--- a/gemrb/GUIScripts/pst/GUIINV.py
++++ b/gemrb/GUIScripts/pst/GUIINV.py
+@@ -151,8 +151,8 @@ def UpdateInventoryWindow (Window):
+ 	for i in range (46):
+ 		InventoryCommon.UpdateSlot (pc, i)
+ 
+-ToggleInventoryWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIINV", GUICommonWindows.ToggleWindow, InitInventoryWindow, UpdateInventoryWindow)
+-OpenInventoryWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIINV", GUICommonWindows.OpenWindowOnce, InitInventoryWindow, UpdateInventoryWindow)
++ToggleInventoryWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIINV", GUICommonWindows.ToggleWindow, InitInventoryWindow, UpdateInventoryWindow, True)
++OpenInventoryWindow = GUICommonWindows.CreateTopWinLoader(3, "GUIINV", GUICommonWindows.OpenWindowOnce, InitInventoryWindow, UpdateInventoryWindow, True)
+ 
+ def RefreshInventoryWindow (Window):
+ 	"""Partial redraw without resetting TopIndex."""

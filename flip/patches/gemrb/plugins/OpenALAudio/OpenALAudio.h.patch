@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/OpenALAudio/OpenALAudio.h b/gemrb/plugins/OpenALAudio/OpenALAudio.h
+index d4d90674ea60b09881e412947652f6fe3154b833..56ae06f002a1f4e8f0f73c9e62e3944973bf02fd 100644
+--- a/gemrb/plugins/OpenALAudio/OpenALAudio.h
++++ b/gemrb/plugins/OpenALAudio/OpenALAudio.h
+@@ -69,6 +69,7 @@ private:
+ 
+ 	AudioPoint position;
+ 	bool spatial = false;
++	bool echoes = false;
+ };
+ 
+ class OpenALSoundStreamHandle : public SoundStreamSourceHandle {
+@@ -107,6 +108,7 @@ public:
+ 	const AudioPoint& GetListenerPosition() const override;
+ 	void SetListenerPosition(const AudioPoint& p) override;
+ 	void SetReverbProperties(const MapReverbProperties& props) override;
++	void RestEcho() override;
+ 
+ 	StreamMode GetStreamMode() const override { return StreamMode::POLLING; }
+ 

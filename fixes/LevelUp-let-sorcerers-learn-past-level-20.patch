@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] LevelUp: let sorcerers learn past level 20
+
+Sorcerers stopped learning when their slots stopped increasing. Check
+for a level gain and let the known-spells table determine whether
+there are spells to choose.
+
+diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
+index b7511dbc889a7556577a741dd36c049d56eb8425..ce8bec5cc518fadab3eb351bc962f4a9d2b4cf3a 100644
+--- a/gemrb/GUIScripts/LevelUp.py
++++ b/gemrb/GUIScripts/LevelUp.py
+@@ -272,7 +272,8 @@ def OpenLevelUpWindow():
+ 
+ 	# if we have a sorcerer who can learn spells, we need to do spell selection
+ 	for c in range(NumClasses):
+-		if Spellbook.HasSorcererBook (pc, Classes[c]) and DeltaWSpells > 0:
++		# After level 20 sorcerers still learn spells without gaining slots.
++		if Spellbook.HasSorcererBook (pc, Classes[c]) and LevelDiff[c] > 0:
+ 			ClassName = GUICommon.GetClassRowName (Classes[c], "class")
+ 			MageTable = CommonTables.ClassSkills.GetValue (ClassName, "MAGESPELL", GTV_STR)
+ 			LUSpellSelection.OpenSpellsWindow (pc, MageTable, Level[c], LevelDiff[c])

@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:31 -0500
+Subject: [PATCH] PSTOpcodes: time protections from the cast
+
+Shield and other protections could expire immediately late in a game.
+Convert their durations to absolute game time so copies share the same
+deadline. Give Flame Walk's delayed color change a relative duration
+in seconds instead of that absolute deadline.
+
+This fails in GemRB once the game clock exceeds the relative duration.
+The fork also sets an absolute deadline, then schedules it in combat
+turns. No turn conversion is needed here.
+
+Another fix for the same bug in b5635's fork:
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index c693c88e8861da37234cc11dc82b7b8b4e5bf538..dfa7fc2786dc28824febcf7c7662dc9dcb3c959a 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -732,14 +732,11 @@ static inline int DamageLastHitter(Effect* fx, Actor* target, int param1, int pa
+ 	return FX_APPLIED;
+ }
+ 
++// The end is a point on the game's clock, so that copies of the effect end at the same time.
+ static inline void ConvertTiming(Effect* fx, int Duration)
+ {
+-	// GameTime will be added in by EffectQueue
+-	fx->Duration = Duration ? Duration * core->Time.defaultTicksPerSec : 1;
+-	if (fx->TimingMode == FX_DURATION_ABSOLUTE) {
+-		fx->Duration += core->GetGame()->GameTime;
+-	}
+-	fx->TimingMode = FX_DURATION_INSTANT_LIMITED;
++	fx->Duration = core->GetGame()->GameTime + (Duration ? Duration * core->Time.defaultTicksPerSec : 1);
++	fx->TimingMode = FX_DURATION_ABSOLUTE;
+ }
+ 
+ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -842,6 +839,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				newfx = EffectQueue::CreateEffectCopy(fx, fx_colorchange_ref, 0x64FA00, 0x50005);
+ 				newfx->IsVariable = 0x23; // delay for 35 ticks
+ 				newfx->TimingMode = FX_DURATION_DELAY_LIMITED;
++				newfx->Duration = 10 + 10 * fx->CasterLevel; // in seconds, from when it starts
+ 				core->ApplyEffect(std::move(newfx), target, Owner);
+ 
+ 				target->ApplyEffectCopy(fx, fx_resistfire_ref, Owner, 50, 1);

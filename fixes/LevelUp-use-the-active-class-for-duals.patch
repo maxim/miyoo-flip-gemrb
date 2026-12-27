@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] LevelUp: use the active class for duals
+
+A dual could get hit points for levels spent catching up or lose the
+old class's saves on reactivation. Defer stat updates until the class
+change is ready. Use the active class ID and level for proficiency
+gains, count only levels above the old class for HP, and consider both
+classes for saves once active.
+
+diff --git a/gemrb/GUIScripts/DualClass.py b/gemrb/GUIScripts/DualClass.py
+index f83715a285031c3ad8ae23f1f2a295b5e03d001f..a54c1a127c1a9bbddbb6acb3be202b2313c478ae 100644
+--- a/gemrb/GUIScripts/DualClass.py
++++ b/gemrb/GUIScripts/DualClass.py
+@@ -193,7 +193,7 @@ def DCMainDonePress ():
+ 	# mark the actor as dualclassed
+ 	OldMCFlags = GemRB.GetPlayerStat (pc, IE_MC_FLAGS, 1)
+ 	NewMCBit = CommonTables.Classes.GetValue (OldClassName, "MC_WAS_ID", GTV_INT)
+-	GemRB.SetPlayerStat (pc, IE_MC_FLAGS, OldMCFlags|NewMCBit)
++	GemRB.SetPlayerStat (pc, IE_MC_FLAGS, OldMCFlags|NewMCBit, 0)
+ 
+ 	# calculate new dc/mc class combo
+ 	OldClassId = GemRB.GetPlayerStat (pc, IE_CLASS)
+diff --git a/gemrb/GUIScripts/LUCommon.py b/gemrb/GUIScripts/LUCommon.py
+index 91d5989d14cdcd7bdfbb18cb4b0cdd5f7876aa42..6d9b115a3f3ac5aef44c69d07962d74b0a8dfb13 100644
+--- a/gemrb/GUIScripts/LUCommon.py
++++ b/gemrb/GUIScripts/LUCommon.py
+@@ -199,6 +199,12 @@ def SetupSavingThrows (pc, Level=None):
+ 	if NumClasses > len(Levels):
+ 		return
+ 
++	# once a dual's new class is ahead, the old one counts again
++	Dual = GUICommon.IsDualClassedDetailed (pc)
++	if Dual[0] in (1, 2) and Levels[0] > Levels[1]:
++		NumClasses = 2
++		Class.append (CommonTables.ClassText.GetValue (Dual[1], "CLASSID", GTV_INT))
++
+ 	#see if we can add racial bonuses to saves
+ 	RaceName = GUICommon.GetRaceRowName (pc)
+ 	RaceSaveTableName = CommonTables.RaceData.GetValue (RaceName, "SAVE", GTV_STR)
+@@ -360,6 +366,8 @@ def SetupHP (pc, Level=None, LevelDiff=None):
+ 		#if Level and LevelDiff are passed, we assume it is correct
+ 		if GUICommon.IsDualSwap(pc) and not Level and not LevelDiff:
+ 			LevelDiffs = [LevelDiffs[1], LevelDiffs[0], LevelDiffs[2]]
++		# One level-up can cross the old class level by several levels.
++		LevelDiffs[0] = min (LevelDiffs[0], Levels[0] - Levels[1])
+ 	elif GameCheck.IsIWD2():
+ 		Class = GetAllClasses (Levels)
+ 	if NumClasses>len(Levels):
+diff --git a/gemrb/GUIScripts/LUProfsSelection.py b/gemrb/GUIScripts/LUProfsSelection.py
+index be1c6ee611871d4f53b97267ce9073d78a588063..ab531ac58b612effc7e93047f79963ae4e3ee6c1 100644
+--- a/gemrb/GUIScripts/LUProfsSelection.py
++++ b/gemrb/GUIScripts/LUProfsSelection.py
+@@ -211,8 +211,7 @@ def SetupProfsWindow (pc, proftype, window, callback, level1=[0,0,0], level2=[1,
+ 
+ 			ProfsPointsLeft += level2[ProfIndex] // ProfsRate - level1[ProfIndex] // ProfsRate
+ 	else:
+-		if GUICommon.IsDualSwap (pc):
+-			ProfIndex = 1
++		# LevelUp already puts the active class first.
+ 
+ 		#we need these 2 number to floor before subtracting
+ 		ProfsPointsLeft += level2[ProfIndex] // ProfsRate - level1[ProfIndex] // ProfsRate
+diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
+index f1c8ad8921d3a994d581983dbc524855171b3147..2f872e61bfaf858251bfc6786d10ca2c7ea85b8d 100644
+--- a/gemrb/GUIScripts/LevelUp.py
++++ b/gemrb/GUIScripts/LevelUp.py
+@@ -139,7 +139,7 @@ def OpenLevelUpWindow():
+ 	if IsDual:
+ 		# convert the classes from indices to class id's
+ 		DualSwap = GUICommon.IsDualSwap (pc)
+-		ClassName = GUICommon.GetClassRowName (Classes[0], "index")
++		ClassName = GUICommon.GetClassRowName (Classes[0], "class")
+ 		KitName = ClassName # for simplicity throughout the code
+ 
+ 	print("Classes: " + str(Classes) + "\tActor Classes: " + str(actor.Classes()))

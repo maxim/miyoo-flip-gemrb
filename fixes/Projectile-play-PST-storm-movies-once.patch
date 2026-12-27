@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:34 -0500
+Subject: [PATCH] Projectile: play PST storm movies once
+
+Meteor Storm skipped its movie and Celestial Host could start one for
+every victim. Apply the default spell once at arrival for PST area
+projectiles. Set the no-travel and default-spell flags and clear the
+per-target spell in GemRB's chost.pro with Python.
+
+Classic game data includes the METEOR and DRAGON movies. In GemRB one
+was skipped and the other could repeat for each victim. The fix
+changes when the existing helpers fire, not the movies.
+
+Spell notes from b5635's AI audit of Torment (SPWI901 and SPWI802):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index b66f304fe8ee7d9b78b50562b5faec32737d2e5d..9cb5e8ca772dbe29bbe6a5c3620204a387809d30 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -569,6 +569,11 @@ ProjectileState Projectile::GetNextTravelState()
+ 
+ 	//reached target, and explodes now
+ 	if (Extension) {
++		// Torment's full-screen spell sequences run once at impact,
++		// not once for each victim of the blast.
++		if ((ExtFlags & PEF_DEFSPELL) && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++			ApplyDefault();
++		}
+ 		return EndTravel();
+ 	}
+ 
+diff --git a/gemrb/unhardcoded/pst/chost.pro b/gemrb/unhardcoded/pst/chost.pro
+index 7bf61b904ad9608f3f7e9635896b3f2b37897ea6..f923e2f9d93c1ccd88ace011006b7bac12d3b6c5 100644
+GIT binary patch
+delta 25
+gcmZo*Yhat8%g8Y?P>jvZGb+l*b+RMlwndCg09N$|)c^nh
+
+delta 27
+icmZo*Yhat8J26n4*Ud93%Ey&~!P&z<IAmksdL{sB-UrwK
+

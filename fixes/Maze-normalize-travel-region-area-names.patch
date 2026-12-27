@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:22 -0500
+Subject: [PATCH] Maze: normalize travel region area names
+
+Entering Rubikon through a travel region could skip room setup and
+lead to the stock AR1357. Lowercase names like AR13FY before comparing
+them to the maze resrefs.
+
+diff --git a/gemrb/GUIScripts/pst/Maze.py b/gemrb/GUIScripts/pst/Maze.py
+index bf1c4b71862a6b46367720428d96b273a5d75583..d17f1e38c78e24c2516f71cbe76e7b49e9b03367 100644
+--- a/gemrb/GUIScripts/pst/Maze.py
++++ b/gemrb/GUIScripts/pst/Maze.py
+@@ -436,7 +436,8 @@ def CustomizeMaze(AreaName):
+ 	return
+ 
+ def CustomizeArea():
+-	Area = GemRB.GetGameString (STR_AREANAME)
++	# Travel regions can supply uppercase resrefs, unlike script actions.
++	Area = GemRB.GetGameString (STR_AREANAME).lower()
+ 	if Area[0:4] == "ar13":
+ 		CustomizeMaze(Area[4:])
+ 		return

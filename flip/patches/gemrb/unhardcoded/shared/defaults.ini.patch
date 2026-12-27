@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/unhardcoded/shared/defaults.ini b/gemrb/unhardcoded/shared/defaults.ini
+index 7015c65168c466c138f6047a0d05c7f79a47401d..817c1f65caa36712ce2a5c1529d414ca0e7f5997 100644
+--- a/gemrb/unhardcoded/shared/defaults.ini
++++ b/gemrb/unhardcoded/shared/defaults.ini
+@@ -62,6 +62,7 @@ Selection Sounds Frequency = 2
+ Sound Processing = 1		; TODO: turned sound off completely for performance
+ Subtitles = 0			; not identical to the above; used for displaying verbal constants
+ Suppress Extra Difficulty Damage = 0
++Flip Tips = 0			; which ones were already shown
+ Story Mode = 0
+ Weather = 1
+ 

@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:37 -0500
+Subject: [PATCH] PST: reflect Pain Mirror to nearby enemies
+
+Only the last attacker was hit. On the first hit return the damage to
+nearby opponents and remove the pulse. Leave Balance in All Things on
+its existing path. This doesn't implement the Carceri bonus.
+
+The classic SPWI209 description (51018) specifies nearby hostile
+creatures within ten feet. GemRB's handler hit only the last attacker.
+This keeps the existing one-hit limit.
+
+Reported in b5635's AI audit of Torment (E24):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 01c3dcf9187983e0558b27f843fc757edd2e0f3e..484577eeb77726dcc2d5e10d311d1de77633ce93 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -1060,8 +1060,25 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				terminate = DamageLastHitter(fx, target, core->Roll(2, 6, 0), 16);
+ 			}
+ 			break;
+-		case 3:
+-		case 16: //pain mirror or balance in all things
++		case 3: // Pain Mirror reflects one hit to all nearby enemies, not just the attacker.
++			if (!target->objects.LastHitter || !target->GetMatchingTrigger(trigger_hitby, TEF_PROCESSED_EFFECTS)) break;
++			if (const Map* map = target->GetCurrentArea()) {
++				const bool friendly = target->GetStat(IE_EA) <= EA_GOODCUTOFF;
++				const int damage = target->LastDamage;
++				for (int i = map->GetActorCount(true); i--;) {
++					auto victim = map->GetActor(i, true);
++					auto ea = victim->GetStat(IE_EA);
++					if (friendly ? ea < EA_EVILCUTOFF : ea > EA_GOODCUTOFF) continue;
++					if (victim->GetStat(IE_STATE_ID) & STATE_DEAD || Distance(target, victim) > 120) continue;
++					auto hit = EffectQueue::CreateEffect(fx_damage_opcode_ref, damage, DAMAGE_MAGIC << 16, FX_DURATION_INSTANT_PERMANENT);
++					hit->Target = FX_TARGET_PRESET;
++					hit->Power = fx->Power;
++					core->ApplyEffect(std::move(hit), victim, target);
++				}
++				target->fxqueue.RemoveAllEffectsWithParam1(fx_colorpulse_ref, 0xFAFF7000);
++			}
++			return FX_NOT_APPLIED;
++		case 16: // balance in all things
+ 			if (target->objects.LastHitter) {
+ 				terminate = DamageLastHitter(fx, target, target->LastDamage, target->LastDamageType);
+ 			}

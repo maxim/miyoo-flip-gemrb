@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: complete FollowCreature immediately
+
+A thug in the Clerk's Ward could keep following a moving target
+indefinitely. Release the action so 0600THUG can continue.
+
+0600THUG is the only classic script that calls FollowCreature. The
+audit reports a no-op. The script alone cannot establish that, so
+immediate completion is a proposed fix for the endless pursuit.
+
+Reported in b5635's AI audit of Torment (A20):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index 15824508d87df2c859e3247624fc89dfc78ddb9d..eb6462551f99721ef4b380c1226b5f46cc7f4e76 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -7203,6 +7203,11 @@ void GameScript::Follow(Scriptable* Sender, Holder<Action> parameters)
+ 
+ void GameScript::FollowCreature(Scriptable* Sender, Holder<Action> parameters)
+ {
++	// Don't let a moving target keep 0600THUG busy indefinitely.
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		Sender->ReleaseCurrentAction();
++		return;
++	}
+ 	Actor* scr = Scriptable::As<Actor>(Sender);
+ 	if (!scr) {
+ 		Sender->ReleaseCurrentAction();

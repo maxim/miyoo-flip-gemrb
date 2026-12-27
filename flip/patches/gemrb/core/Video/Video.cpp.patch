@@ -1,0 +1,20 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Video/Video.cpp b/gemrb/core/Video/Video.cpp
+index cb623c1524e1ed1efb93a8b68fa086702abeaf96..56c8806eef9fdfd6510772055b14fb4481e7fcab 100644
+--- a/gemrb/core/Video/Video.cpp
++++ b/gemrb/core/Video/Video.cpp
+@@ -121,6 +121,11 @@ void Video::SetStencilBuffer(const VideoBufferPtr& stencil)
+ int Video::SwapBuffers(int fpscap)
+ {
+ 	SwapBuffers(drawingBuffers);
++	return KeepPicture(fpscap);
++}
++
++int Video::KeepPicture(int fpscap)
++{
+ 	drawingBuffers.clear();
+ 	drawingBuffer = NULL;
+ 	SetScreenClip(NULL);

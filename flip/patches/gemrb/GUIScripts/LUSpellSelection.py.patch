@@ -1,0 +1,20 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
+index 729c093e013d319b6029d32d4fd2f22dd71d5d3c..dbbb40a2451b9d358bbed93d37ebdb6cc121db1a 100644
+--- a/gemrb/GUIScripts/LUSpellSelection.py
++++ b/gemrb/GUIScripts/LUSpellSelection.py
+@@ -153,8 +153,9 @@ def OpenSpellsWindow (actor, table, level, diff, kit=0, gen=0, recommend=True, b
+ 		if(EnhanceGUI):
+ 			sb = SpellsWindow.CreateScrollBar (NewScrollBarID, {'x' : 290, 'y' : 142, 'w' : 16, 'h' : 252})
+ 			sb.SetVisible(False)
+-			#25th spell button for sorcerers
+-			SpellsWindow.CreateButton (24, 231, 345, 42, 42)
++			#25th spell button for sorcerers, unless a mod has already added it
++			if not SpellsWindow.GetControl (24):
++				SpellsWindow.CreateButton (24, 231, 345, 42, 42)
+ 
+ 		SpellStart = 0
+ 

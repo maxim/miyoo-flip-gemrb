@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] LUCommon: include the last hit point row
+
+A character reaching the last row in an HP table could miss that
+level's gain. The loop excludes its upper bound, so use the row count,
+not the last index.
+
+diff --git a/gemrb/GUIScripts/LUCommon.py b/gemrb/GUIScripts/LUCommon.py
+index 6d9b115a3f3ac5aef44c69d07962d74b0a8dfb13..031beb8042835980e5aa309be77bfe4fff4d0be0 100644
+--- a/gemrb/GUIScripts/LUCommon.py
++++ b/gemrb/GUIScripts/LUCommon.py
+@@ -414,7 +414,8 @@ def SetupHP (pc, Level=None, LevelDiff=None):
+ 		HPTable = GemRB.LoadTable (HPTable)
+ 
+ 		#make sure we are within table ranges
+-		MaxLevel = HPTable.GetRowCount()-1
++		# HiLevel is exclusive. The last row still grants hit points.
++		MaxLevel = HPTable.GetRowCount()
+ 		LowLevel = Levels[i]-LevelDiffs[i]
+ 		HiLevel = Levels[i]
+ 		if LowLevel >= HiLevel:

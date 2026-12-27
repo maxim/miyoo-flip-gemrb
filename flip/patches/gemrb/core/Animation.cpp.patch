@@ -1,0 +1,41 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Animation.cpp b/gemrb/core/Animation.cpp
+index 5c9bffe73237494fcc2ee814458c8d707eb40f88..16d97389e2c27381029d018585c7c94a8d578eb5 100644
+--- a/gemrb/core/Animation.cpp
++++ b/gemrb/core/Animation.cpp
+@@ -9,6 +9,8 @@
+ #include "RNG.h"
+ #include "Sprite2D.h"
+ 
++#include "Flip/Clock.h"
++#include "Flip/Rest.h"
+ #include "Logging/Logging.h"
+ 
+ namespace GemRB {
+@@ -82,6 +84,7 @@ Animation::frame_t Animation::NextFrame(void)
+ 
+ 	tick_t time;
+ 	tick_t delta = 1000 / fps; // duration per frame in ms
++	if (gameAnimation && Flip::hurrying) delta = std::max<tick_t>(1, delta / 2);
+ 	if (gameAnimation && core->IsFreezed()) {
+ 		time = lastTime;
+ 		paused = true;
+@@ -99,6 +102,7 @@ Animation::frame_t Animation::NextFrame(void)
+ 	}
+ 	if (starttime == 0) starttime = time;
+ 
++	const index_t before = frameIdx;
+ 	//it could be that we skip more than one frame in case of slow rendering
+ 	//large, composite animations (dragons, multi-part area anims) require synchronisation
+ 	if (time - starttime >= delta) {
+@@ -120,6 +124,7 @@ Animation::frame_t Animation::NextFrame(void)
+ 			endReached = true;
+ 		}
+ 	}
++	if (frameIdx != before) Flip::Stir();
+ 	return ret;
+ }
+ 

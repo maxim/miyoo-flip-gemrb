@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/GUIScript/PythonCallbacks.h b/gemrb/plugins/GUIScript/PythonCallbacks.h
+index bc5d989f1139c43eeb28f0023dbb0bb673d9399a..a256ab70d0f614b702eb3c9f1f1d91f3646fb817 100644
+--- a/gemrb/plugins/GUIScript/PythonCallbacks.h
++++ b/gemrb/plugins/GUIScript/PythonCallbacks.h
+@@ -9,6 +9,7 @@
+ #include "Callback.h"
+ #include "GUIScript.h"
+ 
++#include "Flip/Flip.h"
+ #include "GUI/Control.h"
+ #include "GUI/GUIScriptInterface.h"
+ #include "Logging/Logging.h"
+@@ -45,6 +46,7 @@ bool CallPython(PyObject* function, PyObject* args = NULL, R* retVal = NULL)
+ 	if (ret == NULL) {
+ 		if (PyErr_Occurred()) {
+ 			PyErr_Print();
++			Flip::ScriptFailed();
+ 		}
+ 		return false;
+ 	}

@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] DisplayMessage: skip missing combat strings
+
+Some attack messages in Torment showed only the two names. Check for a
+string reference before adding names to an empty message.
+
+diff --git a/gemrb/core/DisplayMessage.cpp b/gemrb/core/DisplayMessage.cpp
+index a2479c6457545ca3b03d8b51cfeb75308bd2441d..3758af5a2ef870be45c7aa7619a71b8338be57f7 100644
+--- a/gemrb/core/DisplayMessage.cpp
++++ b/gemrb/core/DisplayMessage.cpp
+@@ -328,7 +328,8 @@ void DisplayMessage::DisplayConstantStringNameValue(HCStrings stridx, GUIColors
+ // <charname> - blah blah <someoneelse>
+ void DisplayMessage::DisplayConstantStringAction(HCStrings stridx, GUIColors color, const Scriptable* attacker, const Scriptable* target) const
+ {
+-	if (stridx > HCStrings::count) return;
++	// Torment has no words for some of them, which would leave only the names.
++	if (stridx > HCStrings::count || !HasStringReference(stridx)) return;
+ 
+ 	String name1, name2;
+ 

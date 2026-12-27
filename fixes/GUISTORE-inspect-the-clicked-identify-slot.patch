@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] GUISTORE: inspect the clicked identify slot
+
+Right-clicking an item after scrolling the identify list could show a
+different item. Use the clicked row and current scroll offset, not the
+last selection. Bind the action only to item buttons.
+
+diff --git a/gemrb/GUIScripts/GUISTORE.py b/gemrb/GUIScripts/GUISTORE.py
+index de158f56b6d631b6fa7c4ae2d863cc853b34f773..55609fb6f5208d25ea1ad8b8700036a2313eee8e 100644
+--- a/gemrb/GUIScripts/GUISTORE.py
++++ b/gemrb/GUIScripts/GUISTORE.py
+@@ -493,7 +493,6 @@ def InitStoreIdentifyWindow (Window):
+ 	LeftButton = Button = Window.GetControlAlias ('IDLBTN')
+ 	Button.SetText (strrefs["identify"])
+ 	Button.OnPress (lambda: IdentifyPressed (Window))
+-	Button.OnRightPress (InfoIdentifyWindow)
+ 
+ 	# price ...
+ 	Label = Window.GetControlAlias ('IDPRICE')
+@@ -1486,8 +1485,8 @@ def IdentifyPressed (Window):
+ 	UpdateStoreIdentifyWindow (Window)
+ 	return
+ 
+-def InfoIdentifyWindow ():
+-	Index = GemRB.GetVar ("Index")
++def InfoIdentifyWindow (btn):
++	Index = btn.Value + GemRB.GetVar ("TopIndex")
+ 	pc = GemRB.GameGetSelectedPCSingle ()
+ 	Count = len(inventory_slots)
+ 	if Index >= Count:

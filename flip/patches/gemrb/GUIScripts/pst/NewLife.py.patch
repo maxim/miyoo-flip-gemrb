@@ -1,0 +1,59 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/NewLife.py b/gemrb/GUIScripts/pst/NewLife.py
+index abfd6fefa006c4ee322516ebe6fd0b4062d7476d..5fea02b142774f9ba4dbccce7e15f3ccd892f2dd 100644
+--- a/gemrb/GUIScripts/pst/NewLife.py
++++ b/gemrb/GUIScripts/pst/NewLife.py
+@@ -6,6 +6,7 @@
+ 
+ ###################################################
+ 
++import Flip
+ import GemRB
+ from GUIDefines import *
+ from ie_stats import *
+@@ -48,6 +49,7 @@ def OpenLUStatsWindow(Type = 1, LevelDiff = 0):
+ 		pc = GemRB.GameGetSelectedPCSingle ()
+ 		Specific = GemRB.GetPlayerStat (pc, IE_SPECIFIC)
+ 		if Specific != 2 or LevelDiff == 0:
++			Flip.LevelUp(False)
+ 			return
+ 	else:
+ 		GemRB.CreatePlayer ("charbase", 1)
+@@ -96,7 +98,7 @@ def OpenLUStatsWindow(Type = 1, LevelDiff = 0):
+ 	Button.SetFlags(IE_GUI_BUTTON_RADIOBUTTON, OP_SET)
+ 	Button.SetState(IE_GUI_BUTTON_LOCKED)
+ 	Button.SetSprites("", 0, 0, 0, 0, 0)
+-	Button.SetText(5027)
++	Button.SetText("POINTS LEFT" if Flip.Enabled() else 5027) # the full label doesn't fit in the larger font
+ 	Button.OnMouseEnter (PointPress)
+ 
+ 	# stat +/- buttons
+@@ -206,6 +208,7 @@ def AcceptPress():
+ 	if LevelUp:
+ 		# Return to the RecordsWindow
+ 		NewLifeWindow.Close()
++		Flip.LevelUp(False)
+ 		return
+ 
+ 	#don't add con bonus, it will be calculated by the game
+@@ -217,6 +220,9 @@ def AcceptPress():
+ 	GemRB.SetPlayerStat(1, IE_HITPOINTS, x + 100) # x + 100 ensures the player starts at max hp when con > 14
+ 
+ 	GemRB.FillPlayerInfo(1) #does all the rest
++	if Flip.Enabled():
++		# Skipping the startup logos also skips the opening movie.
++		GemRB.PlayMovie("OPENING", 1)
+ 	#LETS PLAY!!
+ 	GemRB.EnterGame()
+ 	return
+@@ -233,7 +239,6 @@ def CancelPress():
+ 
+ 	Button = QuitWindow.GetControl(1)
+ 	Button.SetText(23787)
+-	Button.MakeDefault()
+ 	Button.SetState(IE_GUI_BUTTON_ENABLED)
+ 	Button.OnPress (confirm)
+ 

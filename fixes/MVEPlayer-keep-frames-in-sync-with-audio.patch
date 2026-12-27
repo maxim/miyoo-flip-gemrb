@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Wed, 23 Dec 2026 20:15:39 -0500
+Subject: [PATCH] MVEPlayer: keep frames in sync with audio
+
+Movies could fall behind their sound. Waiting relative to each frame
+leaves time spent drawing between frames out of the calculation.
+Schedule frames against a running deadline and reset it after a long
+stall.
+
+diff --git a/gemrb/plugins/MVEPlayer/MVEPlayer.cpp b/gemrb/plugins/MVEPlayer/MVEPlayer.cpp
+index 9a2d4a01688dd8bfac4b5f12a9ab9a7e29279921..74e33c7b6837bca47ad098eb8c55efe0a844fe47 100644
+--- a/gemrb/plugins/MVEPlayer/MVEPlayer.cpp
++++ b/gemrb/plugins/MVEPlayer/MVEPlayer.cpp
+@@ -63,18 +63,13 @@ bool MVEPlayer::DecodeFrame(VideoBuffer& videoBuffer)
+ 		return false;
+ 	}
+ 
+-	auto now = get_current_time();
+ 	CopyFrame(videoBuffer);
+ 	if (endAfterNextFrame) {
+ 		return false;
+ 	}
+ 
+-	auto copyTime = get_current_time() - now;
+ 	framePos++;
+ 
+-	auto waitUsec = duration;
+-	now = get_current_time();
+-
+ 	result = ProcessChunksForFrame();
+ 	if (result == FrameResult::ERROR) {
+ 		return false;
+@@ -82,9 +77,12 @@ bool MVEPlayer::DecodeFrame(VideoBuffer& videoBuffer)
+ 		endAfterNextFrame = true;
+ 	}
+ 
+-	waitUsec -= (get_current_time() - now);
+-	waitUsec -= copyTime;
+-	Wait(waitUsec);
++	// Drawing the frame takes time too, and the sound doesn't wait for it. So
++	// count from when the last one was due, unless that was too long ago.
++	auto now = get_current_time();
++	if (now - due > microseconds { 1'000'000 }) due = now;
++	due += duration;
++	Wait(due - now);
+ 
+ 	return true;
+ }
+diff --git a/gemrb/plugins/MVEPlayer/MVEPlayer.h b/gemrb/plugins/MVEPlayer/MVEPlayer.h
+index 432489b484282ed2ff425d261eafe41b8960b7dd..93f208f8785c2714cd98acc420d38fe4ee42324e 100644
+--- a/gemrb/plugins/MVEPlayer/MVEPlayer.h
++++ b/gemrb/plugins/MVEPlayer/MVEPlayer.h
+@@ -37,6 +37,7 @@ private:
+ 
+ 	Palette palette;
+ 	microseconds duration = microseconds { 0 };
++	microseconds due = microseconds { 0 }; // when the next frame should show
+ 
+ 	std::vector<unsigned char> videoLoadBuffer;
+ 	GstMveDemuxStream gstData {};

@@ -1,0 +1,17 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/bg2/CharGenEnd.py b/gemrb/GUIScripts/bg2/CharGenEnd.py
+index 97fa34e8cdce1195ff0a3514f04d5962ac7cf37f..906a71a94182436a9bc70280f3c1bf43700e65e8 100644
+--- a/gemrb/GUIScripts/bg2/CharGenEnd.py
++++ b/gemrb/GUIScripts/bg2/CharGenEnd.py
+@@ -134,7 +134,7 @@ def RunGame(MyChar):
+ 		# delay equip and sorcerer memo (class pcf needs to run first to set up their spellbook properly)
+ 		def postSetup ():
+ 			GemRB.ExecuteString ("EquipWeapon()", MyChar)
+-			if Spellbook.HasSorcererBook (MyChar) and (GameCheck.IsTOB () or GameCheck.IsBGEE ()):
++			if Spellbook.HasSorcererBook (MyChar) and (GameCheck.IsTOB () or GameCheck.IsBGEE () or GameCheck.IsBGT ("bg1")):
+ 				GemRB.ChargeSpells (MyChar)
+ 
+ 		GemRB.SetTimedEvent (postSetup, 1)

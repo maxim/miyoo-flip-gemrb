@@ -1,0 +1,43 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GameData.cpp b/gemrb/core/GameData.cpp
+index 0ab627693dce4731ef41da62a03359044ec6e738..743d642cefb67288d2f487d6a27d4cda67266ff0 100644
+--- a/gemrb/core/GameData.cpp
++++ b/gemrb/core/GameData.cpp
+@@ -27,6 +27,7 @@
+ #include "StoreMgr.h"
+ #include "VEFObject.h"
+ 
++#include "Flip/Place.h"
+ #include "Logging/Logging.h"
+ #include "Scriptable/Actor.h"
+ #include "Streams/FileStream.h"
+@@ -375,7 +376,7 @@ Store* GameData::GetStore(const ResRef& resRef)
+ 	return store;
+ }
+ 
+-void GameData::SaveStore(Store* store)
++void GameData::SaveStore(Store* store, bool release)
+ {
+ 	if (!store)
+ 		return;
+@@ -398,12 +399,17 @@ void GameData::SaveStore(Store* store)
+ 		error("GameData", "Error saving store.");
+ 	}
+ 
++	if (!release) return;
+ 	stores.erase(it);
+ 	delete store;
+ }
+ 
+ void GameData::SaveAllStores()
+ {
++	if (Flip::WritingPlace()) {
++		for (const auto& entry : stores) SaveStore(entry.second, false);
++		return;
++	}
+ 	while (!stores.empty()) {
+ 		SaveStore(stores.begin()->second);
+ 	}

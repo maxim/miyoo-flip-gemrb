@@ -1,0 +1,9 @@
+/engine/
+/out/
+/out-work/
+.DS_Store
+/card/
+/update/
+/unchanged/
+/spells/
+/my-change-*.patch

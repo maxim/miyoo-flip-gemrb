@@ -1,0 +1,46 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/OverHeadText.cpp b/gemrb/core/Scriptable/OverHeadText.cpp
+index 3c33e74a6da98c2d4dda44acef838dc602265a3d..9073b89203bce2d7cd80f3bbd5af8cdeb9347dd7 100644
+--- a/gemrb/core/Scriptable/OverHeadText.cpp
++++ b/gemrb/core/Scriptable/OverHeadText.cpp
+@@ -6,8 +6,9 @@
+ 
+ #include "Game.h"
+ #include "Interface.h"
+-#include "Selectable.h"
++#include "Movable.h"
+ 
++#include "Flip/Flip.h"
+ #include "GUI/GameControl.h"
+ 
+ namespace GemRB {
+@@ -107,12 +108,13 @@ void OverHeadText::Draw()
+ 		return;
+ 	}
+ 
++	const Point place = owner->Type == ST_ACTOR ? static_cast<const Movable*>(owner)->DrawnPos() : owner->Pos;
+ 	int height = GetHeightOffset();
+ 	bool show = false;
+ 	for (auto msgIter = messages.begin(); msgIter != messages.end(); ++msgIter) {
+ 		auto& msg = *msgIter;
+ 		if (msg.timeStartDisplaying == 0) continue;
+-		if (msg.Draw(height, owner->Pos, owner->Type)) {
++		if (msg.Draw(height, place, owner->Type)) {
+ 			show = true;
+ 		} else if (msgIter != messages.begin()) { // always keep the one reserved slot
+ 			msgIter = messages.erase(msgIter);
+@@ -167,6 +169,11 @@ bool OverHeadMsg::Draw(int heightOffset, const Point& fallbackPos, int ownerType
+ 	}
+ 
+ 	Point p = pos.IsInvalid() ? fallbackPos : pos;
++	if (Flip::Enabled()) {
++		fontColor.fg.a = std::min<tick_t>(time * 3, 255); // goes in the last second
++		Flip::FloatText(this, text, p, heightOffset, fontColor.fg);
++		return true;
++	}
+ 	Region vp = core->GetGameControl()->Viewport();
+ 	// NOTE: in case we just printed a message, should we reduce the offset, so we can draw immediately without interference?
+ 	Region rgn(p - Point(100, heightOffset) - vp.origin, Size(200, 400));

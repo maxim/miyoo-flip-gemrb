@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:18 -0500
+Subject: [PATCH] WorldMap: check for an empty route table
+
+Opening the world map could crash when the current area wasn't on it.
+Don't try to trace an encounter path without a starting point.
+
+diff --git a/gemrb/core/WorldMap.cpp b/gemrb/core/WorldMap.cpp
+index f1b99edf179f1109930b75e452234bfc1f4aa5e4..262fc0253a7e51e9a47de15c56159d1ee3f9ff02 100644
+--- a/gemrb/core/WorldMap.cpp
++++ b/gemrb/core/WorldMap.cpp
+@@ -366,6 +366,7 @@ WMPAreaLink* WorldMap::GetEncounterLink(const ResRef& areaName, bool& encounter)
+ 		Log(ERROR, "WorldMap", "No such area: {}", areaName);
+ 		return NULL;
+ 	}
++	if (GotHereFrom.empty()) return nullptr; // we aren't anywhere on this map
+ 	std::list<WMPAreaLink*> walkpath;
+ 	Log(DEBUG, "WorldMap", "Gathering path information for: {}", areaName);
+ 	while (GotHereFrom[i] != -1) {

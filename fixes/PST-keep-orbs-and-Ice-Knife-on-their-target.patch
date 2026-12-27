@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:35 -0500
+Subject: [PATCH] PST: keep orbs and Ice Knife on their target
+
+The tiny areas rounded down to zero and could lose the victim. Use
+single-target projectiles and apply the orb attack bonus.
+
+In Python removed the area extensions from the three PRO files and set
+the attack roll flags as in GemRB's VTOUCH. Keep ORB on the orbs and
+let the Ice Knife header supply its own damage. This addresses the
+first dagger only.
+
+Classic descriptions 50983, 498 and 51017 call for attack rolls. Even
+at high accuracy the tiny areas lost the target in GemRB. The existing
+touch attack is an approximation.
+
+Reported in b5635's AI audit of Torment (S4):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index cad46b08812fe813c95d97fcf0688925c0d03421..a86cf5f916444116b8c0f3b9154d3525f8bcad5f 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -11933,6 +11933,9 @@ bool Actor::TouchAttack(const Projectile* pro) const
+ 		attackType = WEAPON_RANGED;
+ 	}
+ 	int toHit = caster->GetToHit(attackType, this);
++	if (pstflags && (pro->GetName() == "chromorb" || pro->GetName() == "ignusorb")) {
++		toHit -= 3; // Torment's orbs give +3 to the attack roll.
++	}
+ 	// damage type, should be generic?
+ 	// ignore the armor bonus
+ 	int defense = GetDefense(0, WEAPON_BYPASS, caster);
+diff --git a/gemrb/unhardcoded/pst/chromorb.pro b/gemrb/unhardcoded/pst/chromorb.pro
+index b8532986d9a8cb72242a62cff22f90305f28069e..953a871499d63de868ba6ce51eefc98f956d42d7 100644
+GIT binary patch
+delta 26
+hcmZo*Yhd9F2=Z45Gt@I+n#iff$UHGnW~0v*MgUS@27mwn
+
+delta 72
+zcmZo*X<*|F2=Z45Gt@I+p2(>-S%gtwVgm0*pDm0kj4TX5z{ue25#;Y{U<%?e_%Sg4
+W2hqU>24=wlKEab68TU_2kOcrBoDWz4
+
+diff --git a/gemrb/unhardcoded/pst/ignusorb.pro b/gemrb/unhardcoded/pst/ignusorb.pro
+index 39d76faeeb088ff08205b7d5ba9612ac6cee8b0f..39fa0374c551f4cf7c4e1ff8f08869d9e0dd9970 100644
+GIT binary patch
+delta 27
+icmZo*Yhd9F2=Z45Gt@I+n#ifj#K1f;P-dgg7DfP8D+Yi7
+
+delta 73
+zcmZo*X<*|F2=Z45Gt@I+p2(@n#3DE`P-dgg7Dg3D76u?-WN`Kf^7l0`192Gq7#ROM
+W0BKKmztCX+ASa+&M$XBOjQar`ln*Ze
+
+diff --git a/gemrb/unhardcoded/pst/iknife.pro b/gemrb/unhardcoded/pst/iknife.pro
+index 84cee9b849c2915bceabf147a07247893fc9bad0..aea08ca0f7fe9cb3510a937b20ce3ec4237767aa 100644
+GIT binary patch
+delta 27
+icmZo*Yhd9F2=Z45Gt@I+n#iff$UNDQ>HNn3jEn$Ue+L%;
+
+delta 79
+zcmZo*X<*|F2=Z45Gt@I+p2(@j$T-nZhCMhS+|$Uwe4^pnMU0Fpyete1tU&1L?CR}j
+fV8)Qb00NBv85sN-f(?vJeO-M*CK{ff=)emAkKqvT
+

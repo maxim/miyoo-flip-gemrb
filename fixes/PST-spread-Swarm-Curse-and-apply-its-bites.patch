@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:35 -0500
+Subject: [PATCH] PST: spread Swarm Curse and apply its bites
+
+The area rounded down to zero and the swarm didn't bite. Scale the
+radius by caster level up to level 13.
+
+In Python selected INVTRAV and removed the missing fragment from
+iswarm.pro. Packed three damage effects five seconds apart into each
+level of the SPL V1 helper, with a save against each bite.
+
+SPWI212 describes bites five seconds apart over 15 seconds. The
+level-13 cap comes from the audit. The target selection follows the
+classic description, not an enemy-only filter.
+
+Reported in b5635's AI audit of Torment (S28):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index 193c62c16dc29769d8eadb001d8154056d0b8360..aa1e7c28fdb54d951dafb7b5e748f3bb4208bd82 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -1219,6 +1219,10 @@ void Projectile::SecondaryTarget()
+ 
+ 	Scriptable* owner = area->GetScriptableByGlobalID(Caster);
+ 	int radius = Extension->ExplosionRadius / 16;
++	if (projectileName == "iswarm" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		// Swarm Curse spreads three feet per level, capped at level 13.
++		radius = 3 * std::min<int>(Level, 13);
++	}
+ 	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
+ 	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;
+ 	std::vector<Actor*> actors = area->GetAllActorsInRadius(Pos, CalculateTargetFlag(), radius);
+diff --git a/gemrb/unhardcoded/pst/iswarm.pro b/gemrb/unhardcoded/pst/iswarm.pro
+index 5005efaebdfb956f9b84f1edb28bd4c94b6122b5..6b2da8270e02677ff5e1856d8eeb3d416129ebe3 100644
+GIT binary patch
+delta 22
+dcmZo*Yhc?T!o<$N!1$km!GE$M)BTACYydna1%&_r
+
+delta 19
+acmZo*Yhc?T!o+fmf${%jMW*``4LAWhT?P;U
+
+diff --git a/gemrb/unhardcoded/pst/iswarm.spl b/gemrb/unhardcoded/pst/iswarm.spl
+index 5734bce73cb035d284180b7351b68be4b7706f2a..34e2c92cfb31e7f0081eb6eaebaa58074e7b2e3b 100644
+GIT binary patch
+literal 5634
+zcmd_u>q^5w5Cz~#r{3%Rek)Z3K@b!{5Clai3QAEFeF2}qhw*i7vXkSsD}$%_N7%G5
+zE&bR|=7f;s`SGFidfMrH)tg{z;=|wTN4Z2>_Q!0chBUsHEDDkGJ+Nv0xhU1Ji{C1u
+z<*V9$I;;?WF4ef>hIde9%5inuwp_Vh%W?KUH7nh`<0e2tRatV}Wa3sGXMF>!Y&dQj
+zBvh4c$IT?J?KqnQu*#m}W<f$#IdI%u;tm~Wa|Kp8a@+z)s4B;fTTI-E<18m&l{3dJ
+zgM_Mb?zol2T{zBi2UfXs+!{!zDp!tMPuz{;>^K5e={jx`Bvh3<$89C<-f?zZ0;}{K
+zw*wNY%9G=E6ZhgcJI;Ys-fGv9Mt$nJmg;;Z@-DsZZT+iAbsiZ!hYk8>QSId@{&OV%
+zU;45A=jQ{@&L?_qKJe^(;B)E64ro3vcy>O~b9uqDdBNw>k6qL7dBL;uiJr>~p3MtB
+zmwxQplFtjColo>!Uhr&Q@VWG3*Z6#1@a%k|=kkJQ^McQ%AG_D$^MYsR6Frv~JewDM
+zF8$a&FP|4YJD=#eyx`fq;B)E6o;~n+!L##;p34iK%?m!4e(V_#pBFqkpXj-~;Mu(3
+SbLq#P#qoK;v-64m_q_VdD!w5A
+
+literal 466
+zcmWFz@KFdeR8U|5g8FGQKon7c5sxZ#bBcg!Sr~+{XklbfVPHlv35z12JR^e#0~?w;
+zY$_QUau_(#)G?v(Asj}A2@E_a;*4;2@GvkzwKy;^f-Ombs|0ab;5-NepL&o%q^Jjl
+M1u5!5YSGmL09=j=K>z>%
+

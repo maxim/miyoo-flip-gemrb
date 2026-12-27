@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: deliver Knock to the targeted lock
+
+Knock searched for actors in the blast and left a targeted chest or
+door locked. Mark SPWI215 as a lock spell and run its payload at the
+impact point before playing the explosion.
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index aa1e7c28fdb54d951dafb7b5e748f3bb4208bd82..78ba96af68b2e4f894d611acb48431878517a3eb 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -569,6 +569,11 @@ ProjectileState Projectile::GetNextTravelState()
+ 
+ 	//reached target, and explodes now
+ 	if (Extension) {
++		// Knock acts on the exact door or chest point, not the actors
++		// inside the animation. Keep the explosion for its visual only.
++		if (projectileName == "knock" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++			Payload();
++		}
+ 		// Torment's full-screen spell sequences run once at impact,
+ 		// not once for each victim of the blast.
+ 		if ((ExtFlags & PEF_DEFSPELL) && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
+diff --git a/gemrb/unhardcoded/pst/splspec.2da b/gemrb/unhardcoded/pst/splspec.2da
+index 33a152656f73b41ae1a47732de51f754372805f7..98f6a34b04537e14efd242135d7457f82c6c14ae 100644
+--- a/gemrb/unhardcoded/pst/splspec.2da
++++ b/gemrb/unhardcoded/pst/splspec.2da
+@@ -2,6 +2,7 @@
+ *
+         FLAGS  AMOUNT  BONUS_LIMIT
+ SPWI105 1      0       0
++SPWI215 32     0       0
+ SPIN108 64     0       0
+ SPPR502 64     0       0
+ SPPR102 8      8       0

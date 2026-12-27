@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:37 -0500
+Subject: [PATCH] PST: restore the pause state after Options
+
+Opening Options paused the game without remembering whether it had
+been running. Let the top window loader pause and restore it on close.
+
+diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
+index 0649341a2ecedd833651fcfcd1aa719f5dd83c86..957f61572d17aacce859c092f0f597c21352c968 100644
+--- a/gemrb/GUIScripts/pst/GUIOPT.py
++++ b/gemrb/GUIScripts/pst/GUIOPT.py
+@@ -31,7 +31,6 @@ from GUIDefines import *
+ def InitOptionsWindow (Window):
+ 	"""Open main options window (peacock tail)"""
+ 
+-	GemRB.GamePause (1, 1)
+ 	TrySavingConfiguration ()
+ 
+ 	Container.CloseContainerWindow ()
+@@ -82,8 +81,8 @@ def InitOptionsWindow (Window):
+ 
+ 	return
+ 
+-ToggleOptionsWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIOPT", GUICommonWindows.ToggleWindow, InitOptionsWindow)
+-OpenOptionsWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIOPT", GUICommonWindows.OpenWindowOnce, InitOptionsWindow)
++ToggleOptionsWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIOPT", GUICommonWindows.ToggleWindow, InitOptionsWindow, None, True)
++OpenOptionsWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIOPT", GUICommonWindows.OpenWindowOnce, InitOptionsWindow, None, True)
+ 	
+ def TrySavingConfiguration():
+ 	if not GemRB.SaveConfig():

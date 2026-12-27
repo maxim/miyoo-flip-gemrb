@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:32 -0500
+Subject: [PATCH] PST: let Stories-Bones-Tell start a dialog
+
+Gris is a dialog actor, not a fallen party member. Allow targeting
+talkable bodies and undead, set Speak_with_Dead for the conversation
+and clear it when the dialog ends or fails to start.
+
+Set the undead GENERAL test in stories.pro. Built a nonhostile SPL V1
+helper with opcode 212 in Python so the spell doesn't raise the alarm
+in the Mortuary.
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index ac7060cf837223d46fe7329b16c744b8332a5fc5..2a8dcaa584947d5452852d1dc271968a9641c5c9 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -15,6 +15,7 @@
+ #include "TableMgr.h"
+ #include "VEFObject.h"
+ 
++#include "GUI/GameControl.h"
+ #include "GUI/WindowManager.h"
+ #include "GameScript/GSUtils.h"
+ #include "Scriptable/Actor.h"
+@@ -1262,16 +1263,26 @@ int fx_jumble_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ //In GemRB it is used in a custom spell
+ int fx_speak_with_dead(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ {
+-	// print("fx_speak_with_dead(%2d)", fx->Opcode);
+-	if (!STATE_GET(STATE_DEAD)) {
+-		return FX_NOT_APPLIED;
++	// Talkable bodies such as Gris are GENERAL=DEAD, not STATE_DEAD.
++	// Ordinary battle casualties can't run a dialogue. Mortuary workers
++	// are undead and their existing dialogues check the same global.
++	if (fx->FirstApply) {
++		if (STATE_GET(STATE_DEAD) || target->GetDialog().IsEmpty()) return FX_NOT_APPLIED;
++		auto talk = GenerateAction("Dialogue(Player1)");
++		if (!talk) return FX_NOT_APPLIED;
++		SetVariable(target, "Speak_with_Dead", 1, "GLOBAL");
++		target->AddActionInFront(std::move(talk));
++		fx->Parameter3 = core->GetGame()->GameTime + 3 * core->Time.defaultTicksPerSec;
++		return FX_APPLIED;
+ 	}
+-	if (fx->FirstApply) fx->Parameter4 = fx->Duration - core->GetGame()->GameTime;
+-
+-	if (fx->Parameter4 == 1) {
+-		SetVariable(target, "Speak_with_Dead", 0, "GLOBAL");
++	// Allow the queued action to start. Never leave ordinary conversations
++	// in spirit mode if the actor can't talk or has finished talking.
++	if (core->GetGameControl()->InDialog()) {
++		fx->Parameter3 = 0;
++		return FX_APPLIED;
+ 	}
+-	fx->Parameter4--;
++	if (core->GetGame()->GameTime < fx->Parameter3) return FX_APPLIED;
++	SetVariable(target, "Speak_with_Dead", 0, "GLOBAL");
+ 	return FX_NOT_APPLIED;
+ }
+ 
+diff --git a/gemrb/unhardcoded/pst/splspec.2da b/gemrb/unhardcoded/pst/splspec.2da
+index 01641fb9fb2d1354bec0efa5e7382eaecba89b2a..33a152656f73b41ae1a47732de51f754372805f7 100644
+--- a/gemrb/unhardcoded/pst/splspec.2da
++++ b/gemrb/unhardcoded/pst/splspec.2da
+@@ -2,7 +2,6 @@
+ *
+         FLAGS  AMOUNT  BONUS_LIMIT
+ SPWI105 1      0       0
+-SPIN103 64     0       0
+ SPIN108 64     0       0
+ SPPR502 64     0       0
+ SPPR102 8      8       0
+diff --git a/gemrb/unhardcoded/pst/stories.pro b/gemrb/unhardcoded/pst/stories.pro
+index 698c287d6347fefc7443f418f444fa3b71dc6532..e213b925330d35a5aa19b96c8c5e62e9a1658c36 100644
+GIT binary patch
+delta 14
+VcmZo*X<(V)z|6wHywQ0tBLEti1C;;(
+
+delta 14
+VcmZo*X<(V)z|6qFu+e!hBLEt11C9Uy
+
+diff --git a/gemrb/unhardcoded/pst/stories.spl b/gemrb/unhardcoded/pst/stories.spl
+index 56ef6b78966b5fd6c088d2aead6ddcc30c71f641..538855cc5f8cbc876659039487bb93f8d8883d1f 100644
+GIT binary patch
+literal 202
+zcmWFz@KFdeR8aU21q?I*ML;td8D>FEW@2E1+rh{Pl0gPA9wWmQBy|i7IzWjOWQ7=P
+E008$4OaK4?
+
+literal 250
+zcmWFz@KFdeR8U|5g8FGQKon7c5sxZ#bBcg!85w3_(Sd0S6I|651_YadK?kTb1uln;
+Yu@R~sq>BTrAcY|~z}3+kn_{3C0M<+jJ^%m!
+

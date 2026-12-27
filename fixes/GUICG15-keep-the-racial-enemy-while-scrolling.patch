@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] GUICG15: keep the racial enemy while scrolling
+
+Setting up the buttons as the list scrolled could change the selected
+enemy. Restore the choice and its highlight, start at the top and
+enable Done only after a choice.
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG15.py b/gemrb/GUIScripts/bg2/GUICG15.py
+index f586e95a9b53d5f75c642520c7771747314b48f7..9702b1047eb1ec75d13c0fb114edb9d1fd04d645 100644
+--- a/gemrb/GUIScripts/bg2/GUICG15.py
++++ b/gemrb/GUIScripts/bg2/GUICG15.py
+@@ -24,6 +24,7 @@ def DisplayRaces():
+ 	global TopIndex
+ 
+ 	TopIndex=GemRB.GetVar("TopIndex")
++	Chosen = GemRB.GetVar("HatedRace")
+ 	for i in range(LISTSIZE):
+ 		Button = RaceWindow.GetControl(i+6)
+ 		Val = RaceTable.GetValue(i+TopIndex,0)
+@@ -35,6 +36,13 @@ def DisplayRaces():
+ 			Button.SetDisabled(False)
+ 			Button.OnPress (RacePress)
+ 			Button.SetVarAssoc("HatedRace",RaceTable.GetValue(i+TopIndex,1) )
++
++	# setting up a button also picks it, but scrolling mustn't change the choice
++	for i in range(LISTSIZE):
++		Button = RaceWindow.GetControl(i+6)
++		if not Button.Flags & IE_GUI_VIEW_DISABLED:
++			Button.SetState(IE_GUI_BUTTON_SELECTED if Button.Value == Chosen else IE_GUI_BUTTON_ENABLED)
++	GemRB.SetVar("HatedRace", Chosen)
+ 	return
+ 
+ def OnLoad():
+@@ -57,7 +65,7 @@ def OnLoad():
+ 	TopIndex = 0
+ 	GemRB.SetVar("TopIndex", 0)
+ 	ScrollBarControl = RaceWindow.GetControl(1)
+-	ScrollBarControl.SetVarAssoc("TopIndex", RaceCount)
++	ScrollBarControl.SetVarAssoc("TopIndex", 0, 0, RaceCount)
+ 	ScrollBarControl.OnChange (DisplayRaces)
+ 	RaceWindow.SetEventProxy(ScrollBarControl)
+ 
+@@ -73,7 +81,7 @@ def OnLoad():
+ 	DoneButton = RaceWindow.GetControl(5)
+ 	DoneButton.SetText(11973)
+ 	DoneButton.MakeDefault()
+-	DoneButton.SetState(IE_GUI_BUTTON_DISABLED)
++	DoneButton.SetDisabled(True)
+ 
+ 	TextAreaControl = RaceWindow.GetControl(2)
+ 	TextAreaControl.SetText(17256)
+@@ -88,7 +96,7 @@ def RacePress():
+ 	Race = GemRB.GetVar("HatedRace") or 0
+ 	Row = RaceTable.FindValue(1, Race)
+ 	TextAreaControl.SetText(RaceTable.GetValue(Row, 2) )
+-	DoneButton.SetState(IE_GUI_BUTTON_ENABLED)
++	DoneButton.SetDisabled(False)
+ 	return
+ 
+ def BackPress():

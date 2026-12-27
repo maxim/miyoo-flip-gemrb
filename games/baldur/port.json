@@ -1,0 +1,8 @@
+{
+  "name": "Baldur's Gate",
+  "folder": "baldur",
+  "type": "bg2",
+  "settings": "gem-baldur.ini",
+  "meta": "RPG · 1 player",
+  "text": "Lead six adventurers through the Forgotten Realms. Pause a fight to give orders."
+}

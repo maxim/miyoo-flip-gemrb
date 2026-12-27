@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] GUICG7: find the mage level in any class slot
+
+A multiclass mage could get spell choices for the wrong level. Check
+each component, including the last one, and read its corresponding
+level stat rather than assuming adjacent stat IDs.
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG7.py b/gemrb/GUIScripts/bg2/GUICG7.py
+index 00c7da0b11cce327e22b8518ddf5242ebe2c63e3..f6a850158d322f48eda56eb46ad99226dd38a2be 100644
+--- a/gemrb/GUIScripts/bg2/GUICG7.py
++++ b/gemrb/GUIScripts/bg2/GUICG7.py
+@@ -51,11 +51,11 @@ def OnLoad():
+ 	IsMulti = GUICommon.IsMultiClassed (Slot, 1)
+ 	Level = GemRB.GetPlayerStat (Slot, IE_LEVEL)
+ 	if IsMulti[0]>1:
+-		for i in range (1, IsMulti[0]):
+-			ClassName = GUICommon.GetClassRowName (IsMulti[i], "class")
++		for i, Stat in enumerate ([IE_LEVEL, IE_LEVEL2, IE_LEVEL3][:IsMulti[0]]):
++			ClassName = GUICommon.GetClassRowName (IsMulti[i + 1], "class")
+ 			if CommonTables.ClassSkills.GetValue (ClassName, "MAGESPELL", GTV_STR) != "*":
+-				Level = GemRB.GetPlayerStat (Slot, IE_LEVEL2+i-1)
+-			break
++				Level = GemRB.GetPlayerStat (Slot, Stat)
++				break
+ 
+ 	LUSpellSelection.OpenSpellsWindow (Slot, TableName, Level, Level, KitValue, 1)
+ 

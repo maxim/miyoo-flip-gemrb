@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:37 -0500
+Subject: [PATCH] BashDoor: don't leave attack mode on in PST
+
+A failed attempt to bash a lock could leave the party aiming at the
+next object. Torment only needs the single bash order, not a change to
+the targeting mode.
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index ccf72812410c4609885ad9751f8aba8d902b8a72..6d728c097f4be90afc41c05db72cebc2bf150811 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -6693,7 +6693,8 @@ void GameScript::BashDoor(Scriptable* Sender, Holder<Action> parameters)
+ 
+ 	//bashing makes the actor visible
+ 	actor->CureInvisibility();
+-	gc->SetTargetMode(TargetMode::Attack); // for bashing doors too
++	// In Torment one order is one try. This would leave them aiming if it fails.
++	if (!core->HasFeature(GFFlags::PST_STATE_FLAGS)) gc->SetTargetMode(TargetMode::Attack); // for bashing doors too
+ 
+ 	// try to bash it
+ 	static_cast<Highlightable*>(target)->TryBashLock(actor);

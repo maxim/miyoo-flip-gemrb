@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] InventoryCommon: check for an empty stack slot
+
+Trying to split an empty slot could index a missing item. Let the
+existing empty-slot check handle it before looking up the stack limit.
+
+diff --git a/gemrb/GUIScripts/InventoryCommon.py b/gemrb/GUIScripts/InventoryCommon.py
+index 0fed2f563cec4fef336229b82ce621270a4b3adf..4541ddaa4a4867427ded953c26bb7c2c0d184b0d 100644
+--- a/gemrb/GUIScripts/InventoryCommon.py
++++ b/gemrb/GUIScripts/InventoryCommon.py
+@@ -691,8 +691,7 @@ def OpenItemAmountWindow (btn, location = "inventory"):
+ 	else:
+ 		slot_item = GemRB.GetContainerItem (pc, UsedSlot)
+ 
+-	item = GemRB.GetItem (slot_item['ItemResRef'])
+-	if item['MaxStackAmount'] <= 1: # is it stackable at all?
++	if slot_item and GemRB.GetItem (slot_item['ItemResRef'])['MaxStackAmount'] <= 1: # is it stackable at all?
+ 		return
+ 
+ 	if slot_item:

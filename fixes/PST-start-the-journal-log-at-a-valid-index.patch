@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:37 -0500
+Subject: [PATCH] PST: start the journal log at a valid index
+
+A short journal made the log request up to 250 nonexistent entries
+before the first one. Clamp the starting index to zero.
+
+diff --git a/gemrb/GUIScripts/pst/GUIJRNL.py b/gemrb/GUIScripts/pst/GUIJRNL.py
+index 82901c35ff03128d77ab7e442b8b44e747565e34..1dc3375e2558e45b13e1a0e9322dbe3f6241f1ab 100644
+--- a/gemrb/GUIScripts/pst/GUIJRNL.py
++++ b/gemrb/GUIScripts/pst/GUIJRNL.py
+@@ -335,7 +335,7 @@ def OpenLogWindow ():
+ 	js = GemRB.GetJournalSize (0)
+ 	frame = 250
+ 	journalText = ""
+-	for i in range (js-frame, js):
++	for i in range (max(0, js-frame), js):
+ 		je = GemRB.GetJournalEntry (0, i)
+ 
+ 		if je == None:

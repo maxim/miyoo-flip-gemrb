@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] Map: skip hidden piles under spell backdrops
+
+Desert Hell could hang the game if there was loot on the ground. The
+drawing loop kept choosing a pile it couldn't draw or advance past.
+Don't queue the pile while the backdrop hides it.
+
+The loop stalls with a pile under Desert Hell's backdrop. The fork
+advances past hidden piles instead of leaving them out of the queue.
+
+Another fix for the same bug in b5635's fork:
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+
+diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
+index 54a804dacdf98838b9e2a82a4eb055e1996da82b..4a3c4f52cb3f8a5aa06814ce22931e55bc3b2a60 100644
+--- a/gemrb/core/Map.cpp
++++ b/gemrb/core/Map.cpp
+@@ -1009,7 +1009,8 @@ void Map::DrawMap(const Region& viewport, FogRenderer& fogRenderer, uint32_t dFl
+ 	proIterator proidx = projectiles.begin();
+ 	spaIterator spaidx = particles.begin();
+ 	size_t pileIdx = 0;
+-	const Container* pile = GetNextPile(pileIdx);
++	// A spell backdrop hides loot. Don't queue a pile we won't draw or advance past.
++	const Container* pile = bgoverride ? nullptr : GetNextPile(pileIdx);
+ 
+ 	VEFObject* sca = GetNextScriptedAnimation(scaidx);
+ 	Projectile* pro = GetNextProjectile(proidx);

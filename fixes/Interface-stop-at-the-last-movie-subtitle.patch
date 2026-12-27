@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:19 -0500
+Subject: [PATCH] Interface: stop at the last movie subtitle
+
+Looking for the next subtitle after the last one dereferenced the end
+iterator. Use an unreachable frame number when there are no more
+entries.
+
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index db0ea30f359d68087cc69a3c9d0b1b7473e751ba..d73381b8203f1a21f279fba46aff9fd7b317c2d1 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -2187,7 +2187,7 @@ int Interface::PlayMovie(const ResRef& movieRef)
+ 			if (frameNum >= NextSubtitleFrame()) {
+ 				FrameMap::const_iterator it;
+ 				it = subs.upper_bound(frameNum);
+-				nextSubFrame = it->first;
++				nextSubFrame = it == subs.end() ? size_t(-1) : it->first;
+ 				if (it != subs.begin()) {
+ 					--it;
+ 				}

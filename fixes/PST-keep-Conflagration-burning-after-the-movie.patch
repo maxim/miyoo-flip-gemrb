@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: keep Conflagration burning after the movie
+
+Only the opening sequence played. Keep the fire on the victim and
+apply 2d6 fire damage within ten feet every five seconds, allowing
+bystanders to save.
+
+The classic SPWI902 header uses overlay 13. Description 51090 gives
+2-12 points, a five-second interval and ten feet. The audit identifies
+the overlay but does not establish that GemRB's burn already worked.
+
+Spell notes from b5635's AI audit of Torment (SPWI902 (overlay 13)):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 9652df06f2521161474f5ab1feeb6c2f5f6ccbc7..01c3dcf9187983e0558b27f843fc757edd2e0f3e 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -1018,6 +1018,30 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 		}
+ 	}
+ 
++	// Conflagration's opening animation plays once. Its fire stays
++	// on the victim, burning everyone within ten feet every five seconds.
++	if (fx->Parameter2 == 13) {
++		const ieDword now = core->GetGame()->GameTime;
++		if (STATE_GET(STATE_DEAD) || fx->Duration <= now) return FX_NOT_APPLIED;
++		if (fx->Parameter3 > now) return FX_APPLIED;
++		fx->Parameter3 = now + 5 * core->Time.defaultTicksPerSec;
++		const Map* map = target->GetCurrentArea();
++		if (!map) return FX_APPLIED;
++		Scriptable* caster = GetCasterObject();
++		for (int i = map->GetActorCount(true); i--;) {
++			auto actor = map->GetActor(i, true);
++			if (Distance(actor, target) > 120 || actor->GetStat(IE_STATE_ID) & STATE_DEAD) continue;
++			auto fire = EffectQueue::CreateEffect(fx_damage_opcode_ref, 0, DAMAGE_FIRE << 16, FX_DURATION_INSTANT_PERMANENT);
++			fire->Target = FX_TARGET_PRESET;
++			fire->DiceThrown = 2;
++			fire->DiceSides = 6;
++			fire->Power = fx->Power;
++			if (actor != target) fire->SavingThrowType = 1; // bystanders save vs spell for half
++			core->ApplyEffect(std::move(fire), actor, caster ? caster : Owner);
++		}
++		return FX_APPLIED;
++	}
++
+ 	auto range = target->GetVVCCells(fx->Resource);
+ 	for (; range.first != range.second; ++range.first) {
+ 		range.first->second->active = true;

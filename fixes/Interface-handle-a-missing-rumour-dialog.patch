@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:19 -0500
+Subject: [PATCH] Interface: handle a missing rumour dialog
+
+A drink at a store without a usable rumour file could dereference a
+missing importer. Use the existing fallback for an absent dialog.
+
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index a9e2572afa66739addf2115c70e87146686c7744..c11f43cb3231727368914417ac77ccaa46398d5e 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -3555,7 +3555,7 @@ int Interface::GetMouseScrollSpeed() const
+ ieStrRef Interface::GetRumour(const ResRef& dlgref)
+ {
+ 	PluginHolder<DialogMgr> dm = GetImporter<DialogMgr>(IE_DLG_CLASS_ID, gamedata->GetResourceStream(dlgref, IE_DLG_CLASS_ID));
+-	Holder<Dialog> dlg = dm->GetDialog();
++	Holder<Dialog> dlg = dm ? dm->GetDialog() : nullptr; // some stores have none
+ 
+ 	if (!dlg) {
+ 		Log(ERROR, "Interface", "Cannot load dialog: {}", dlgref);

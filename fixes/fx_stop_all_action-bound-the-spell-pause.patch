@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:32 -0500
+Subject: [PATCH] fx_stop_all_action: bound the spell pause
+
+If the caster disappears before the delayed release, the world can
+stay gray with every projectile suspended. Limit the stop to the
+effect's duration, using the storm helpers' ten ticks as a fallback.
+
+GemRB starts an unbounded time stop and relies on a later effect to
+clear it. The timeout is a safeguard, not a claim about the original
+game's freeze routine.
+
+Reported in b5635's AI audit of Torment (E4):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 72531afec7fd35a0c1f6a3f2d5bb43c6828450db..e4c9f5f865fc97aab855d6b8dd0059bd6efd0ecd 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -1154,7 +1154,12 @@ int fx_stop_all_action(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+ 	if (fx->Parameter2) {
+ 		core->GetGame()->TimeStop(nullptr, 0);
+ 	} else {
+-		core->GetGame()->TimeStop(nullptr, 0xffffffff);
++		// The thaw is a delayed effect on the caster. Don't strand every
++		// projectile on the map if the caster dies before it can fire.
++		// Tasha's pair uses 45 ticks; the storm helpers thaw after 10.
++		auto game = core->GetGame();
++		const ieDword ticks = fx->Duration ? fx->Duration : 10;
++		game->TimeStop(nullptr, game->GameTime + ticks);
+ 	}
+ 	return FX_NOT_APPLIED;
+ }

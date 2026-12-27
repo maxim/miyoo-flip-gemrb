@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] DisplayStringCore: skip empty sound fallbacks
+
+Ravel and the Transcendent One can have neither a verbal constant nor
+a sound file for a bark. An empty path still sent an invalid string
+reference to the TLK reader. Skip it but allow sound-only lines.
+
+diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
+index a3e4feb0a05636fc2edd1df88dcd9ac9141cac47..402ca09cd4224829a45ef80254f362bea2e53714 100644
+--- a/gemrb/core/GameScript/GSUtils.cpp
++++ b/gemrb/core/GameScript/GSUtils.cpp
+@@ -469,7 +469,8 @@ void DisplayStringCoreVC(Scriptable* Sender, Verbal vc, int flags)
+ 
+ void DisplayStringCore(Scriptable* const Sender, ieStrRef Strref, int flags, const char* soundpath)
+ {
+-	if (Strref == ieStrRef::INVALID && soundpath == nullptr) return;
++	// A missing verbal constant can also have an empty sound-set fallback.
++	if (Strref == ieStrRef::INVALID && (!soundpath || !soundpath[0])) return;
+ 
+ 	// Check if subtitles are not enabled
+ 	ieDword charactersubtitles = core->GetDictionary().Get("Subtitles", 0);

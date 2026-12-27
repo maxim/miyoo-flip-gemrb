@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:30 -0500
+Subject: [PATCH] FXOpcodes: respect minimum PST scroll levels
+
+Blood Bridge transferred four HP from a scroll instead of five. The
+scroll supplies the spell circle, which can be lower than the first
+header's required level. Use that header as a floor for both actor and
+point casts.
+
+diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+index a55002fee56eb93e3d78072c1da3fbae238256e8..689908eb87442af1fb68edfc99fd9a57bc027f76 100644
+--- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
++++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+@@ -4739,6 +4739,20 @@ int fx_disable_spellcasting(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ }
+ 
+ //0x92 Spell:Cast
++// A Torment scroll records the spell's circle, not the minimum caster
++// level. The first ability header supplies that floor for both targets.
++static ieDword ItemCastLevel(const Effect* fx)
++{
++	ieDword level = fx->Parameter1;
++	if (!core->HasFeature(GFFlags::PST_STATE_FLAGS)) return level;
++	auto spell = gamedata->GetSpell(fx->Resource, true);
++	if (!spell) return level;
++	const auto* header = spell->GetExtHeader(0);
++	if (header) level = std::max<ieDword>(level, header->RequiredLevel);
++	gamedata->FreeSpell(spell, fx->Resource, false);
++	return level;
++}
++
+ int fx_cast_spell(Scriptable* Owner, Actor* target, Effect* fx)
+ {
+ 	// print("fx_cast_spell(%2d): Resource:%s Mode: %d", fx->Opcode, fx->Resource, fx->Parameter2);
+@@ -4761,7 +4775,7 @@ int fx_cast_spell(Scriptable* Owner, Actor* target, Effect* fx)
+ 
+ 	if (fx->Parameter2 == 0 || nonActor) {
+ 		// no deplete, no interrupt, caster or provided level
+-		std::string tmp = fmt::format("ForceSpellRES(\"{}\",[-1],{})", fx->Resource, fx->Parameter1);
++		std::string tmp = fmt::format("ForceSpellRES(\"{}\",[-1],{})", fx->Resource, ItemCastLevel(fx));
+ 		Scriptable* target2 = nullptr;
+ 		if (nonActor) target2 = Owner->GetCurrentArea()->GetScriptable(fx->Pos, 0); // refetch
+ 		if (!target2) target2 = target;
+@@ -4800,7 +4814,7 @@ int fx_cast_spell_point(Scriptable* Owner, Actor* /*target*/, Effect* fx)
+ {
+ 	if (fx->Parameter2 == 0) {
+ 		// no deplete, no interrupt, caster or provided level
+-		std::string tmp = fmt::format("ForceSpellPointRES(\"{}\",[{}.{}],{})", fx->Resource, fx->Pos.x, fx->Pos.y, fx->Parameter1);
++		std::string tmp = fmt::format("ForceSpellPointRES(\"{}\",[{}.{}],{})", fx->Resource, fx->Pos.x, fx->Pos.y, ItemCastLevel(fx));
+ 		Holder<Action> forceSpellAction = GenerateAction(std::move(tmp));
+ 		Owner->AddActionInFront(std::move(forceSpellAction));
+ 		Owner->ImmediateEvent();

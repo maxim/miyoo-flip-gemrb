@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: raise NullDialog on attempts to talk
+
+The duelling thugs in AR0403 attacked unprovoked. A check for not
+being in dialog was almost always true. Raise an event when someone
+tries to talk to an actor with no dialog and match the caller in the
+trigger.
+
+The original trigger list gives NullDialog an object argument. Both
+0403GDUL and 0403PROP use it. Treating it as a failed talk event
+rather than a persistent condition follows the audit.
+
+Reported in b5635's AI audit of Torment (T16):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
+index 402ca09cd4224829a45ef80254f362bea2e53714..d520620adeb47ee63bfb777a0ed24995f57d890e 100644
+--- a/gemrb/core/GameScript/GSUtils.cpp
++++ b/gemrb/core/GameScript/GSUtils.cpp
+@@ -1258,6 +1258,12 @@ void BeginDialog(Scriptable* Sender, const Holder<Action> parameters, int Flags)
+ 			}
+ 			break;
+ 		case BD_TARGET:
++			// Asking a silent creature to talk is an event (the duelling thugs in AR0403).
++			if (core->HasFeature(GFFlags::PST_STATE_FLAGS) && target->GetDialog().IsEmpty()) {
++				target->AddTrigger(TriggerEntry(trigger_nulldialog, Sender->GetGlobalID()));
++				Sender->ReleaseCurrentAction();
++				return;
++			}
+ 			// Don't check for the target being non-interruptible if we swapped speakers
+ 			// or if the speaker is the target, otherwise do (and request feedback on failure).
+ 			if (swap || speaker == target)
+diff --git a/gemrb/core/GameScript/Triggers.cpp b/gemrb/core/GameScript/Triggers.cpp
+index 679515c42e7ae70987ed2927bd368275595dd146..f105f4810d76e1c3a43b5c520adcce42028aff06 100644
+--- a/gemrb/core/GameScript/Triggers.cpp
++++ b/gemrb/core/GameScript/Triggers.cpp
+@@ -3196,6 +3196,9 @@ int GameScript::InternalLT(Scriptable* Sender, const Trigger* parameters)
+ //we check if target is currently in dialog or not
+ int GameScript::NullDialog(Scriptable* Sender, const Trigger* parameters)
+ {
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		return Sender->MatchTriggerWithObject(trigger_nulldialog, parameters->objectParameter.get());
++	}
+ 	const Scriptable* tar = GetScriptableFromObject(Sender, parameters);
+ 	if (!tar) {
+ 		return 0;
+diff --git a/gemrb/core/Scriptable/Scriptable.h b/gemrb/core/Scriptable/Scriptable.h
+index c8f82e2914728d68c9bf55b63ec7c79a46568d2a..0adc57d305995786d924a920d06e28c146700312 100644
+--- a/gemrb/core/Scriptable/Scriptable.h
++++ b/gemrb/core/Scriptable/Scriptable.h
+@@ -174,7 +174,7 @@ enum {
+ 	trigger_harmlessclosed = 0x9e, // pst
+ 	trigger_harmlessentered = 0x9f, // pst
+ 	trigger_spellcastonme = 0xa1, // bg2
+-	trigger_nulldialog = 0xa4, // pst, checked directly in NullDialog
++	trigger_nulldialog = 0xa4, // pst
+ 	trigger_wasindialog = 0xa5, // pst
+ 	trigger_spellcastpriest = 0xa6, // bg2
+ 	trigger_spellcastinnate = 0xa7, // bg2

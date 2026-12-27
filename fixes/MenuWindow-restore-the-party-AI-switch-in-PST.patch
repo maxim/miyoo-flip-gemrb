@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] MenuWindow: restore the party AI switch in PST
+
+The button could show AI as off after loading and toggling it did not
+reach the scripts. Restore the flag from PartyScriptsActive and write
+back to GLOBAL, not GLOBALS.
+
+diff --git a/gemrb/GUIScripts/MenuWindow.py b/gemrb/GUIScripts/MenuWindow.py
+index 0cfa342f2734bb0169908c0dc348406b94b45ef7..648661c9788bf4264cf423bab13712ba0d9250cb 100644
+--- a/gemrb/GUIScripts/MenuWindow.py
++++ b/gemrb/GUIScripts/MenuWindow.py
+@@ -288,6 +288,9 @@ def AIPress (toggle = 1):
+ 
+ 	if toggle:
+ 		GemRB.GameSetScreenFlags (GS_PARTYAI, OP_XOR)
++	elif GameCheck.IsPST ():
++		# its saved games only keep the variable
++		GemRB.GameSetScreenFlags (GS_PARTYAI, OP_OR if GemRB.GetGameVar ("PartyScriptsActive") else OP_NAND)
+ 
+ 	AI = GemRB.GetGUIFlags () & GS_PARTYAI
+ 	if AI:
+@@ -300,7 +303,7 @@ def AIPress (toggle = 1):
+ 		Button.SetState (IE_GUI_BUTTON_ENABLED)
+ 
+ 	if GameCheck.IsPST ():
+-		GemRB.SetGlobal ("partyScriptsActive", "GLOBALS", AI)
++		GemRB.SetGlobal ("PartyScriptsActive", "GLOBAL", AI) # the companions' scripts check it
+ 
+ 	# force redrawing, in case a hotkey triggered this function
+ 	Button.SetVarAssoc ("AI", GS_PARTYAI)

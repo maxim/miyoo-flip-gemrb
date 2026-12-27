@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] DualClass: reset choices when going back
+
+A previous choice could leave classes in the list or Done enabled
+before a new class was selected. Clear the list on entry and disable
+Done when backing out.
+
+diff --git a/gemrb/GUIScripts/DualClass.py b/gemrb/GUIScripts/DualClass.py
+index b78d2b080f7e09daec94672770575ac7928227f2..f83715a285031c3ad8ae23f1f2a295b5e03d001f 100644
+--- a/gemrb/GUIScripts/DualClass.py
++++ b/gemrb/GUIScripts/DualClass.py
+@@ -116,6 +116,7 @@ def DualClassWindow ():
+ 
+ 	# get the names of the classes we can dual to
+ 	DualClassTable = GemRB.LoadTable ("dualclas")
++	DCClasses.clear ()
+ 	for i in range (DualClassTable.GetColumnCount ()):
+ 		DCClasses.append (DualClassTable.GetColumnName (i))
+ 
+@@ -272,6 +273,7 @@ def DCMainBackPress ():
+ 		# back a step
+ 		DCMainStep = 1
+ 	elif DCMainStep == 3: # skills selected
++		DCMainDoneButton.SetState (IE_GUI_BUTTON_DISABLED)
+ 		# re-enable our skills button
+ 		DCMainSkillsButton.SetState (IE_GUI_BUTTON_ENABLED)
+ 

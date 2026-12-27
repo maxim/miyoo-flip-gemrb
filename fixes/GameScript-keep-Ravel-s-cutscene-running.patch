@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] GameScript: keep Ravel's cutscene running
+
+Destroying the last runner in 0610ct1e ended the scene while Ravel was
+still waiting to speak. In PST prefer the block that calls
+EndCutSceneMode. Keep the last runner if there is no such block.
+
+diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
+index bcac756a9816a4b49d75aa39f11a47ec6a6d0820..d3d4696d6f8d7a909fd533938a0286e299c36555 100644
+--- a/gemrb/core/GameScript/GameScript.cpp
++++ b/gemrb/core/GameScript/GameScript.cpp
+@@ -38,6 +38,8 @@
+ #include "GameScript/GSUtils.h"
+ #include "GameScript/Matching.h"
+ #include "Streams/FileStream.h"
++
++#include <algorithm>
+ #if defined(SUPPORTS_MEMSTREAM)
+ 	#include "Streams/MappedFileMemoryStream.h"
+ #endif
+@@ -1965,6 +1967,7 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
+ 	// cutscenes don't evaluate conditions - they just choose the
+ 	// first response, take the object from the first action,
+ 	// and then add the actions to that object's queue.
++	bool foundEnding = false;
+ 	for (const auto& rB : script->responseBlocks) {
+ 		const ResponseSet* rS = rB->responseSet.get();
+ 		if (rS->responses.empty()) continue;
+@@ -1982,8 +1985,17 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
+ 			continue;
+ 		}
+ 
+-		// save the target in case it selfdestructs and we need to manually exit the cutscene
+-		core->SetCutSceneRunner(target);
++		// In Torment, DestroySelf ends the scene if the runner disappears.
++		// In 0610ct1e the shadows disappear while Ravel is still waiting
++		// to speak. Prefer the actor whose block actually ends the scene.
++		if (!foundEnding) {
++			core->SetCutSceneRunner(target);
++			if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++				foundEnding = std::any_of(response->actions.begin(), response->actions.end(), [](const auto& step) {
++					return actions[step->actionID] == GameScript::EndCutSceneMode;
++				});
++			}
++		}
+ 
+ 		// the original first queued them all similarly to DialogHandler::DialogChoose
+ 		if (target->Type != ST_ACTOR) {

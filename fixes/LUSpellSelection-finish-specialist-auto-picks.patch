@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] LUSpellSelection: finish specialist auto-picks
+
+The suggested spells don't cover every specialist. Try the table
+first, then the character's school and the other legal spells. Keep
+the last pick for the school if it is still missing.
+
+diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
+index 88bede4a30e09d7bffa125ecf91860dad42503e0..729c093e013d319b6029d32d4fd2f22dd71d5d3c 100644
+--- a/gemrb/GUIScripts/LUSpellSelection.py
++++ b/gemrb/GUIScripts/LUSpellSelection.py
+@@ -691,7 +691,7 @@ def SpellsPickPress ():
+ 	Only used in character generation.
+ 	Perhaps implement for sorcerers, if possible."""
+ 
+-	global SpellBook, SpellsSelectPointsLeft
++	global SpellsSelectPointsLeft
+ 
+ 	# load up our table
+ 	if Spellbook.HasSorcererBook (pc) & 3 == 3:
+@@ -700,25 +700,28 @@ def SpellsPickPress ():
+ 	else:
+ 		AutoTable = GemRB.LoadTable ("splautop")
+ 
+-	for i in range (AutoTable.GetRowCount ()):
++	# The table doesn't have enough for every specialist. Go on with their school, then the rest.
++	Choices = Spells[SpellLevel]
++	Names = [Choice[0].upper () for Choice in Choices]
++	Picks = [AutoTable.GetValue (i, SpellLevel, GTV_STR).upper () for i in range (AutoTable.GetRowCount ())]
++	Order = [Names.index (Pick) for Pick in Picks if Pick in Names]
++	Order += sorted (range (len (Choices)), key = lambda j: -Choices[j][1])
++
++	for j in Order:
+ 		if SpellsSelectPointsLeft[SpellLevel] == 0:
+ 			break
+ 
+-		CurrentSpell = AutoTable.GetValue (i, SpellLevel, GTV_STR)
+-		for j in range (len (Spells[SpellLevel])):
+-			# we can learn the spell, and it's not in our book
+-			if Spells[SpellLevel][j][0].upper() == CurrentSpell.upper() \
+-			and Spells[SpellLevel][j][1] and not SpellBook[j]:
+-				# make sure we learn at least 1 specialist spell
+-				if SpellsSelectPointsLeft[SpellLevel] == 1 and not HasSpecialistSpell () \
+-				and Spells[SpellLevel][j][1] != 2:
+-					SpellsTextArea.SetText (33381)
+-					break
++		# we can learn the spell, and it's not in our book
++		if not Choices[j][1] or SpellBook[j]:
++			continue
+ 
+-				# save our spell and decrement the points left
+-				SpellBook[j] = 1
+-				SpellsSelectPointsLeft[SpellLevel] -= 1
+-				break
++		# make sure we learn at least 1 specialist spell
++		if SpellsSelectPointsLeft[SpellLevel] == 1 and not HasSpecialistSpell () and Choices[j][1] != 2:
++			continue
++
++		# save our spell and decrement the points left
++		SpellBook[j] = 1
++		SpellsSelectPointsLeft[SpellLevel] -= 1
+ 
+ 	# show the spells and update the counts
+ 	ShowSelectedSpells ()

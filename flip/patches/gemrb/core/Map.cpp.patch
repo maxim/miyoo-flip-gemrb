@@ -1,0 +1,150 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
+index 4a3c4f52cb3f8a5aa06814ce22931e55bc3b2a60..dc0168fc6298809a4808180bf5da8a16b4ef42d9 100644
+--- a/gemrb/core/Map.cpp
++++ b/gemrb/core/Map.cpp
+@@ -30,6 +30,8 @@
+ #include "VEFObject.h"
+ 
+ #include "Audio/Ambient.h"
++#include "Flip/Flip.h"
++#include "Flip/Rest.h"
+ #include "GUI/GameControl.h"
+ #include "GUI/WindowManager.h"
+ #include "GameScript/GSUtils.h"
+@@ -239,6 +241,7 @@ Map::~Map(void)
+ void Map::SetTileMapProps(TileProps props)
+ {
+ 	tileProps = std::move(props);
++	sight.Disturb();
+ }
+ 
+ const MapReverbProperties& Map::GetReverbProperties() const
+@@ -980,6 +983,7 @@ void Map::DrawMap(const Region& viewport, FogRenderer& fogRenderer, uint32_t dFl
+ 
+ 		game->ApplyGlobalTint(tint, flags);
+ 
++		Flip::Unseen unseen(!viewport.IntersectsRegion(a->DrawingRegion()));
+ 		a->Draw(viewport, tint, flags);
+ 		a->Update(masterAreaAnimation);
+ 		if (!masterAreaAnimation && bool(a->flags & AreaAnimation::Flags::Sync)) {
+@@ -1275,7 +1279,10 @@ void Map::SetDrawingStencilForObject(const void* object, const Region& objectRgn
+ 	const bool behindWall = !walls.first.empty();
+ 	const bool inFrontOfWall = !walls.second.empty();
+ 
+-	if (behindWall && inFrontOfWall) {
++	if (behindWall && inFrontOfWall && Flip::Enabled()) {
++		stencil = stencils.Behind(*this, walls.first, object, objectRgn, viewPortOrigin);
++		debugColor = ColorRed;
++	} else if (behindWall && inFrontOfWall) {
+ 		// we need a custom stencil if both behind and in front of a wall
+ 		auto it = objectStencils.find(object);
+ 		if (it != objectStencils.end()) {
+@@ -1333,7 +1340,8 @@ BlitFlags Map::SetDrawingStencilForScriptable(const Scriptable* scriptable, cons
+ 		return BlitFlags::NONE;
+ 	}
+ 
+-	WallPolygonSet walls = WallsIntersectingRegion(bbox, false, &scriptable->Pos);
++	const Point feet = scriptable->Type == ST_ACTOR ? static_cast<const Actor*>(scriptable)->DrawnPos() : scriptable->Pos;
++	WallPolygonSet walls = WallsIntersectingRegion(bbox, false, &feet);
+ 	SetDrawingStencilForObject(scriptable, bbox, walls, vp.origin);
+ 
+ 	// check this after SetDrawingStencilForObject for debug drawing purposes
+@@ -2316,6 +2324,11 @@ bool Map::IsWalkableTo(const SearchmapPoint& s, const SearchmapPoint& d, bool ac
+ 
+ void Map::RedrawScreenStencil(const Region& vp, const WallPolygonGroup& walls)
+ {
++	if (Flip::Enabled()) {
++		wallStencil = stencils.Screen(*this, vp);
++		return;
++	}
++
+ 	if (stencilViewport == vp) {
+ 		assert(wallStencil);
+ 		return;
+@@ -2590,7 +2603,11 @@ void Map::RemoveActor(Actor* actor)
+ bool Map::CanFree() const
+ {
+ 	for (const auto& actor : actors) {
+-		if (actor->IsInExtendedParty()) {
++		// Torment's cutscenes temporarily use FAMILIAR for local actors
++		// (e.g. TransCut in AR0610). Keeping that map loaded lets its
++		// dialogue triggers override the later Fortress encounter.
++		if (actor->IsInExtendedParty() &&
++		    !(core->HasFeature(GFFlags::PST_STATE_FLAGS) && !actor->Persistent() && actor->GetStat(IE_EA) == EA_FAMILIAR)) {
+ 			return false;
+ 		}
+ 
+@@ -2995,6 +3012,7 @@ Size Map::GetSize() const
+ void Map::FillExplored(bool explored)
+ {
+ 	ExploredBitmap.fill(explored ? 0xff : 0x00);
++	sight.Disturb();
+ }
+ 
+ bool Map::ExploreTile(const FogPoint& fogP, bool fogOnly)
+@@ -3017,6 +3035,7 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+ 	SearchmapPoint tile;
+ 	FogPoint fogTile;
+ 	const Explore* explore = gamedata->Visibility.Get();
++	sight.Disturb();
+ 
+ 	if (range > Explore::MaxVisibility) {
+ 		range = Explore::MaxVisibility;
+@@ -3030,6 +3049,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+ 		bool fogOnly = false;
+ 		for (int i = 0; i < range; i++) {
+ 			tile = pos + explore->VisibilityMasks[i][p];
++			const FogPoint lastTile = fogTile;
++			const bool lastOnly = fogOnly;
+ 			fogTile = FogPoint(tile);
+ 
+ 			if (!los) {
+@@ -3055,6 +3076,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+ 				Pass--;
+ 				if (!Pass) break;
+ 			}
++			// A tile of fog is larger than a step, so it's often the same one again.
++			if (i > 0 && fogTile == lastTile && fogOnly == lastOnly) continue;
+ 			explored |= ExploreTile(fogTile, fogOnly);
+ 		}
+ 	}
+@@ -3070,11 +3093,12 @@ void Map::UpdateFog()
+ {
+ 	TRACY(ZoneScoped);
+ 	// don't reset in cutscenes just in case the PST ExploreMapChunk action was ran
+-	if (!core->InCutSceneMode()) {
++	if (!Flip::Enabled() && !core->InCutSceneMode()) {
+ 		VisibleBitmap.fill(0);
+ 	}
+ 
+ 	bool explored = false;
++	std::vector<Flip::Sight::Eyes> eyes;
+ 	std::set<Spawn*> potentialSpawns;
+ 	for (const auto actor : actors) {
+ 		if (!actor->Modified[IE_EXPLORE]) continue;
+@@ -3084,7 +3108,12 @@ void Map::UpdateFog()
+ 
+ 		int vis2 = actor->GetVisualRange();
+ 		if ((state & STATE_BLIND) || (vis2 < 2)) vis2 = 2; //can see only themselves
+-		explored |= ExploreMapChunk(actor->SMPos, vis2 + actor->GetAnims()->GetCircleSize(), 1, false);
++		int range = vis2 + actor->GetAnims()->GetCircleSize();
++		if (Flip::Enabled()) {
++			eyes.push_back({ actor->SMPos, range });
++		} else {
++			explored |= ExploreMapChunk(actor->SMPos, range, 1, false);
++		}
+ 
+ 		Spawn* sp = GetSpawnRadius(actor->Pos, SPAWN_RANGE); //30 * 12
+ 		if (sp) {
+@@ -3092,6 +3121,7 @@ void Map::UpdateFog()
+ 		}
+ 	}
+ 
++	if (Flip::Enabled()) explored = sight.Update(*this, eyes);
+ 	if (explored) {
+ 		core->GetAudioSpatialMonitor().UpdateSoundEffects();
+ 	}

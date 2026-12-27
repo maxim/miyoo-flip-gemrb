@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:30 -0500
+Subject: [PATCH] EFFImporter: preserve delayed effect durations
+
+Saving before a timed effect started could lose the duration it should
+have once active. Round-trip SecondaryDelay in four bytes of the
+version 2 record's padding, keeping its size unchanged.
+
+diff --git a/gemrb/plugins/EFFImporter/EFFImporter.cpp b/gemrb/plugins/EFFImporter/EFFImporter.cpp
+index 98adf0e3eef263f7e0f01f4598725d26b69bf102..31cf4c61bb0f7131110fe085cf7409e2db8595a5 100644
+--- a/gemrb/plugins/EFFImporter/EFFImporter.cpp
++++ b/gemrb/plugins/EFFImporter/EFFImporter.cpp
+@@ -180,7 +180,8 @@ std::unique_ptr<Effect> EFFImporter::GetEffectV20()
+ 		str->Seek(4, GEM_CURRENT_POS);
+ 	}
+ 	str->ReadDword(fx->SecondaryType);
+-	str->Seek(60, GEM_CURRENT_POS); // padding
++	str->ReadDword(fx->SecondaryDelay); // ours: how long it will last, if it hasn't started yet
++	str->Seek(56, GEM_CURRENT_POS); // padding
+ 
+ 	// fix some too high opcode numbers present in versions before 0.9.5
+ 	if (fx->Opcode >= 396) {
+@@ -281,7 +282,8 @@ void EFFImporter::PutEffectV2(DataStream* stream, const Effect* fx)
+ 		stream->WriteFilling(4);
+ 	}
+ 	stream->WriteDword(fx->SecondaryType);
+-	stream->WriteFilling(60);
++	stream->WriteDword(fx->SecondaryDelay);
++	stream->WriteFilling(56);
+ }
+ 
+ #include "plugindef.h"

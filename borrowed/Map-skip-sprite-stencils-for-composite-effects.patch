@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Fri, 25 Dec 2026 01:55:56 -0500
+Subject: [PATCH] Map: skip sprite stencils for composite effects
+
+Rune of Torment and Celestial Host could crash while drawing the map
+during a movie. GetSingleObject returns null for a composite effect.
+There is no single drawing region to test in that case.
+
+Adapted from b5635's GemRB fork (GPL-2.0-or-later):
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+
+diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
+index f01cc66815d28ceaed9e9b2ab6fad2bfd4d3760d..54a804dacdf98838b9e2a82a4eb055e1996da82b 100644
+--- a/gemrb/core/Map.cpp
++++ b/gemrb/core/Map.cpp
+@@ -1393,6 +1393,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons
+ // test case: vvc played when summoning a creature (it's not attached to the actor as most spell vfx)
+ BlitFlags Map::SetDrawingStencilForScriptedAnimation(const ScriptedAnimation* anim, const Region& viewPort, int height)
+ {
++	// Composite effects such as Rune of Torment have no single sprite to stencil.
++	if (!anim) return BlitFlags::NONE;
++
+ 	const Region& bbox = anim->DrawingRegion();
+ 	if (bbox.IntersectsRegion(viewPort) == false) {
+ 		return BlitFlags::NONE;

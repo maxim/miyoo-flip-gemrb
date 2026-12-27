@@ -1,0 +1,37 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/MoviePlayer.cpp b/gemrb/core/MoviePlayer.cpp
+index d54a26ad91c9026b2cc756b50338e35f4b4dd740..bc3d67fef1e9e45f1fece062766137fdc6f205bf 100644
+--- a/gemrb/core/MoviePlayer.cpp
++++ b/gemrb/core/MoviePlayer.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "Interface.h"
+ 
++#include "Flip/Place.h"
+ #include "GUI/Window.h"
+ #include "GUI/WindowManager.h"
+ 
+@@ -57,8 +58,9 @@ void MoviePlayer::Play(Window* win)
+ 	if (subtitles) {
+ 		// FIXME: arbitrary frame of my choosing, not sure there is a better method
+ 		// this should probably at least be sized according to line height
+-		int y = std::min<int>(winFrame.h - center.y, winFrame.h - 50.0);
+-		Region subFrame(0, y, winFrame.w, 50.0);
++		int height = Flip::Enabled() ? Flip::subtitleHeight : 50;
++		int y = std::min<int>(winFrame.h - center.y, winFrame.h - height);
++		Region subFrame(0, y, winFrame.w, height);
+ 		subBuf = VideoDriver->CreateBuffer(subFrame, Video::BufferFormat::DISPLAY_ALPHA);
+ 	}
+ 
+@@ -77,7 +79,7 @@ void MoviePlayer::Play(Window* win)
+ 		//win->Draw();
+ 
+ 		VideoDriver->PushDrawingBuffer(vb);
+-		if (DecodeFrame(*vb) == false) {
++		if (Flip::PoweringOff() || DecodeFrame(*vb) == false) {
+ 			Stop(); // error / end
+ 		}
+ 

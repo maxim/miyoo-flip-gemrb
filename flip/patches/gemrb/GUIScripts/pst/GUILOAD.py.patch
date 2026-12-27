@@ -1,0 +1,27 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUILOAD.py b/gemrb/GUIScripts/pst/GUILOAD.py
+index c2cb792a3a2a62c355467286b520c8e3b67609be..0a08b6c54eece17493ae4addca37f12a2da3d1f2 100644
+--- a/gemrb/GUIScripts/pst/GUILOAD.py
++++ b/gemrb/GUIScripts/pst/GUILOAD.py
+@@ -6,6 +6,7 @@
+ 
+ ###################################################
+ 
++import Flip
+ import GemRB
+ import GUICommon
+ import GUIOPT
+@@ -116,7 +117,9 @@ def ScrollBarPress ():
+ 	return
+ 
+ def LoadGamePress ():
+-	if GemRB.GetView ("GC"):
++	if Flip.Damaged (Games[GemRB.GetVar ("TopIndex") + GemRB.GetVar ("LoadIdx")]):
++		Flip.Warn ("This saved game is damaged and can't be loaded.")
++	elif GemRB.GetView ("GC"):
+ 		GUIOPT.OpenLoadMsgWindow (LoadChosenGame)
+ 	else:
+ 		LoadChosenGame ()

@@ -1,0 +1,3 @@
+# Others' fixes, adapted, and what goes with them. Each says where it's from.
+Map-skip-sprite-stencils-for-composite-effects.patch
+PST-use-RunAwayFrom-for-panic.patch

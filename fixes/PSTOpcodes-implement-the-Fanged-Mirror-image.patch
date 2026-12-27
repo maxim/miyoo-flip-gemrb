@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:32 -0500
+Subject: [PATCH] PSTOpcodes: implement the Fanged Mirror image
+
+Soul Exodus used up the item but never produced the hostile image
+described by FANGMIRR. Have a translucent copy attack the original and
+disappear afterward. Don't duplicate effects, gold, experience or
+droppable gear.
+
+In the classic game the identified description of FANGMIRR (41705)
+describes the reflection attacking. GemRB's handler was a stub. The
+cleanup rules here avoid giving the player duplicate loot.
+
+Reported in b5635's AI audit of Torment (E2):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index e4c9f5f865fc97aab855d6b8dd0059bd6efd0ecd..ac7060cf837223d46fe7329b16c744b8332a5fc5 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -1180,9 +1180,22 @@ int fx_iron_fist(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ }
+ 
+ //0xd1 fx_hostile_image (Spell Effect: Soul Exodus)
+-int fx_hostile_image(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
++int fx_hostile_image(Scriptable* /*Owner*/, Actor* target, Effect* /*fx*/)
+ {
+-	Log(ERROR, "PSTOpcodes", "fx_hostile_image: not implemented! Source: {}", fx->Source);
++	if (!target->GetCurrentArea() || STATE_GET(STATE_DEAD)) return FX_NOT_APPLIED;
++	auto attack = GenerateActionDirect("Attack([-1])", target);
++	if (!attack) return FX_NOT_APPLIED;
++
++	// The Fanged Mirror's reflection fights its original, not the party.
++	// CopySelf gives no XP and marks the duplicate gear undroppable, but copies the money.
++	// Don't copy running effects, including Soul Exodus itself.
++	Actor* image = target->CopySelf(false, false);
++	image->SetBase(IE_GOLD, 0);
++	image->SetBase(IE_EA, target->GetStat(IE_EA) <= EA_GOODCUTOFF ? EA_ENEMY : EA_ALLY);
++	image->SetBase(IE_SEX, SEX_ILLUSION);
++	image->SetBase(IE_TRANSLUCENT, 125);
++	image->AddAction(std::move(attack));
++	image->AddAction(GenerateAction("DestroySelf()"));
+ 	return FX_NOT_APPLIED;
+ }
+ 

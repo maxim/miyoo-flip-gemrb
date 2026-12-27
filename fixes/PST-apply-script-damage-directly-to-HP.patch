@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: apply script damage directly to HP
+
+Giving up 25 HP in dialog cost only nine and could kill the speaker.
+The packed dice decoder truncated literal amounts. Roll only when
+there is a dice count, apply the requested HP change and leave at
+least one HP. This also lets Trias set 50 HP.
+
+The classic 0901TRIA script requests 50 and DP_JRNL uses 25. The
+decoder turns those into 2 and 9. The one-HP floor follows the audit,
+not a run of the original executable.
+
+Reported in b5635's AI audit of Torment (A14):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index 80bfccd2d31017bfe51ecacc7e163611aede9727..15824508d87df2c859e3247624fc89dfc78ddb9d 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -5027,6 +5027,28 @@ void GameScript::Damage(Scriptable* Sender, Holder<Action> parameters)
+ 	int diceNum = (parameters->int1Parameter >> 12) & 15;
+ 	int diceSize = (parameters->int1Parameter >> 4) & 255;
+ 	int diceAdd = parameters->int1Parameter & 15;
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS) && parameters->int0Parameter != 4) {
++		// PST changes HP directly. Only a nonzero dice count denotes a roll.
++		int amount = diceNum ? core->Roll(diceNum, diceSize, diceAdd) : parameters->int1Parameter;
++		int hp = damagee->GetBase(IE_HITPOINTS);
++		switch (parameters->int0Parameter) {
++			case DM_SET:
++				hp = amount;
++				break;
++			case DM_RAISE:
++				hp += amount;
++				break;
++			case DM_LOWER:
++				hp -= amount;
++				break;
++			default:
++				hp -= parameters->int0Parameter;
++				break; // two-argument calls in DFORGE
++		}
++		damagee->SetBase(IE_HITPOINTS, std::max(1, hp));
++		return;
++	}
++
+ 	int damage = 0;
+ 	const Actor* damager2 = Scriptable::As<Actor>(Sender);
+ 

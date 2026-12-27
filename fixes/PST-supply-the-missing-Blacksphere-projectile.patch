@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:33 -0500
+Subject: [PATCH] PST: supply the missing Blacksphere projectile
+
+Without BSPHERE the mage could end up trapped instead of the targets.
+Keep the existing save against imprisonment and add the missing level
+plus 1d4 magic damage.
+
+In Python set the sounds, area and payload on GemRB's confus.pro and
+packed an SPL V1 with a delayed damage effect for each level.
+
+The classic SPWI401 headers contain the imprisonment effects but no
+damage. Description 51033 gives the level bonus and 1-4 damage. GemRB
+lists BSPHERE without supplying the projectile.
+
+Reported in b5635's AI audit of Torment (S2):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/bsphere.pro b/gemrb/unhardcoded/pst/bsphere.pro
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c87cbff38fcd71dd9f44a4e0d2dcb880e650c29
+GIT binary patch
+literal 768
+zcmWFt@>d8m)H7gafB+{SM`v#XV+IIq3KfM=94I_Yj#F@ehii~4ro<o?X#lz{B*-z$
+f)d#mD9Z;nhQMp5(SHVz$?uq{l4F2e1!;%jG)A9^j
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/bsphere.spl b/gemrb/unhardcoded/pst/bsphere.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..824c54399402da223d7ab8bd66d394bdea2d1011
+GIT binary patch
+literal 2754
+zcmbu<SxUoD0EOXuW1Q<ePbG8*?!X23APBC&6}W%U#6PLcIWGqcg${h@riJpqzrA)J
+z&t3ODUS+!4>Baw_zxpGVWwp&oO=;Fg)>=yc*tn*5wO4cZ_io^I+_~G@IBjt3+|7Sr
+zE$rNlUwb^Y7IyA-<i70O?TTaPZciLLcl+YlxjPWY&fTFncJ3D9*tt6r$IjicICkz%
+z#IbXCDvq7IGjZ(Por`1V?m`?pcbDSWxw{g_&fT>*cJ6M(v2%ATj-9(ZaqQgPi(}{R
+zK^!}GkK)+5dlJXa-BKL8S{9{gsnSbn>+mo7T+89}c}L2xr#ZQ&J-O$exu-?Br%Ab|
+zO}VF0xu;dRr&+nDUAd=Wxu<2hr)jyTZMmm$xu<oxr+K-jeYvNBxu=D>r-`|zjk%|h
+Yxu=!6r<u8@ow=u>xu>PMr^T870Yo+_5dZ)H
+
+literal 0
+HcmV?d00001
+

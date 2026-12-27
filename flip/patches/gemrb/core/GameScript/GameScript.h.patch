@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GameScript/GameScript.h b/gemrb/core/GameScript/GameScript.h
+index c404ba9605fed75b515346b6233c37add80de2b8..367b19ed23a2b7bc06f210842d8082872bbd67f5 100644
+--- a/gemrb/core/GameScript/GameScript.h
++++ b/gemrb/core/GameScript/GameScript.h
+@@ -357,6 +357,7 @@ extern int RandomNumValue;
+ extern unsigned int MAX_OPERATING_DISTANCE;
+ 
+ class GEM_EXPORT GameScript {
++	friend class Flip::Continuation;
+ public:
+ 	GameScript(const ResRef& ResRef, Scriptable* Myself,
+ 		   int ScriptLevel = 0, bool AIScript = false);
+@@ -928,6 +929,7 @@ public: //Script Functions
+ 	static void Enemy(Scriptable* Sender, Holder<Action> parameters);
+ 	static void EscapeArea(Scriptable* Sender, Holder<Action> parameters);
+ 	static void EscapeAreaDestroy(Scriptable* Sender, Holder<Action> parameters);
++	static void EscapeAreaRunning(Scriptable* Sender, Holder<Action> parameters);
+ 	static void EscapeAreaNoSee(Scriptable* Sender, Holder<Action> parameters);
+ 	static void EscapeAreaObject(Scriptable* Sender, Holder<Action> parameters);
+ 	static void EscapeAreaObjectNoSee(Scriptable* Sender, Holder<Action> parameters);

@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] ImportFile: return to the previous creation step
+
+Canceling an import could restart character creation. Return to the
+recorded step instead of opening the first screen unconditionally.
+
+diff --git a/gemrb/GUIScripts/bg2/ImportFile.py b/gemrb/GUIScripts/bg2/ImportFile.py
+index c0a90303227c6d9a618ec89e0f577e28cc965e5a..23c57cc8a008e5e13fca241c4a34ae2df8329fcc 100644
+--- a/gemrb/GUIScripts/bg2/ImportFile.py
++++ b/gemrb/GUIScripts/bg2/ImportFile.py
+@@ -61,5 +61,7 @@ def DonePress():
+ def CancelPress():
+ 	if ImportWindow:
+ 		ImportWindow.Close ()
+-	GemRB.SetNextScript("CharGen")
++	# CharGen starts over, so go back to the step we came from.
++	step = GemRB.GetVar ("Step")
++	GemRB.SetNextScript("CharGen" + (str (step) if step > 1 else ""))
+ 	return 

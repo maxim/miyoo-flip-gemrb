@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: check Intelligence for Tasha's Laughter
+
+Friends were excluded even when eligible, while targets with
+Intelligence 4 or less could be affected. Clear the allegiance filter
+in tlaugh.pro with Python and skip low-Intelligence victims
+individually after the existing gender and undead checks.
+
+Classic SPWI308 describes a low-Intelligence exception but names
+enemies. The broader eligibility follows the audit. Skip ineligible
+targets individually rather than ending the whole spell.
+
+Spell notes from b5635's AI audit of Torment (SPWI308):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index 31e0dcb54c6e77415f3d30f44ffe2164a3fbc362..b527b400b36305c5ff20987327a1ee573eab5368 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -1249,6 +1249,13 @@ void Projectile::SecondaryTarget()
+ 			continue;
+ 		}
+ 
++		// Tasha's gender and undead checks are in the projectile. The
++		// Intelligence check has to run separately for each victim.
++		if (projectileName == "tlaugh" && core->HasFeature(GFFlags::PST_STATE_FLAGS) &&
++		    actor->GetStat(IE_INT) <= 4) {
++			continue;
++		}
++
+ 		//IDS targeting for area projectiles
+ 		if (FailedIDS(actor)) {
+ 			continue;
+diff --git a/gemrb/unhardcoded/pst/tlaugh.pro b/gemrb/unhardcoded/pst/tlaugh.pro
+index cd6596a55bdd3088609975e2af79011af3ee0d2c..d829de84967281f18e22bc7500af4613db23bac7 100644
+GIT binary patch
+delta 13
+UcmZo*YhYWzG*N+dGAq+>02*rp`Tzg`
+
+delta 12
+TcmZo*YhYWz#ON@Yk?B7G6)FRT
+

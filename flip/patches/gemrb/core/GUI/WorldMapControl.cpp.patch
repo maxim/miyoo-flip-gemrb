@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/WorldMapControl.cpp b/gemrb/core/GUI/WorldMapControl.cpp
+index 5ae139b48b24a67bd7a108bbe5c08ad632636942..f30c337ad6e72b42fb01a525f35d63cbf93cb55c 100644
+--- a/gemrb/core/GUI/WorldMapControl.cpp
++++ b/gemrb/core/GUI/WorldMapControl.cpp
+@@ -13,6 +13,7 @@
+ #include "Interface.h"
+ #include "WorldMap.h"
+ 
++#include "Flip/Rest.h"
+ #include "GUI/EventMgr.h"
+ #include "GUI/TextSystem/Font.h"
+ 
+@@ -62,6 +63,7 @@ void WorldMapControl::WillDraw(const Region& /*drawFrame*/, const Region& /*clip
+ {
+ 	if (hoverAnim) {
+ 		hoverAnim.Next(GetMilliseconds());
++		Flip::Stir();
+ 	}
+ }
+ 

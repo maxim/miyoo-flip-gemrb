@@ -1,0 +1,25 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/MapControl.cpp b/gemrb/core/GUI/MapControl.cpp
+index 53eae9fabe6955acb5554697ddfca338cb714663..5237875ce7f68a50730ececf51fb0426f6adfd43 100644
+--- a/gemrb/core/GUI/MapControl.cpp
++++ b/gemrb/core/GUI/MapControl.cpp
+@@ -12,6 +12,7 @@
+ #include "Map.h"
+ #include "Sprite2D.h"
+ 
++#include "Flip/Flip.h"
+ #include "GUI/GameControl.h"
+ #include "GUI/TextEdit.h"
+ #include "Scriptable/Actor.h"
+@@ -44,6 +45,8 @@ void MapControl::UpdateMap()
+ // Draw fog on the small bitmap
+ void MapControl::DrawFog(const Region& rgn) const
+ {
++	if (Flip::Enabled()) return Flip::DrawMapFog(*MyMap, rgn, mosRgn.size);
++
+ 	const Size mapsize = MyMap->GetSize();
+ 	Point p;
+ 	Point gameP = p;

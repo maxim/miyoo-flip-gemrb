@@ -1,0 +1,93 @@
+#!/bin/bash
+# Build the engine for the Flip, into out/.
+#   ./build
+#   SOURCE=dir OUT=dir ./build   compile another copy of GemRB, into another folder
+# The second build is much quicker, because the first one leaves its work in
+# out-work/. CCACHE_DIR and JOBS (how many files to compile at once) are yours
+# to set.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+
+fail() { echo "$*" >&2; exit 1; }
+
+command -v docker > /dev/null || fail 'Install Docker first: https://docs.docker.com/get-docker/'
+docker info > /dev/null 2>&1 || fail "Docker isn't running, or you may not use it. Try: docker info"
+
+# A new name whenever the Dockerfile changes, so an old image is never used.
+image=miyoo-flip-gemrb:$(cksum < "$here/Dockerfile" | cut -d' ' -f1)
+if ! docker image inspect "$image" > /dev/null 2>&1; then
+  echo 'Making the build image. This downloads about 250 MB, once.'
+  docker build --platform linux/arm64 -t "$image" - < "$here/Dockerfile" ||
+    fail 'No build image. If it says "exec format error", see "Other computers" in README.md.'
+fi
+
+if [ "${SOURCE:-}" ]; then
+  source_dir=$(cd "$SOURCE" && pwd)
+else
+  echo 'Preparing the engine'
+  "$here/prepare"
+  source_dir=$here/engine
+fi
+
+out=${OUT:-$here/out}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+build=$out-work
+ccache=${CCACHE_DIR:-$build/ccache}
+mkdir -p "$build" "$ccache"
+ccache=$(cd "$ccache" && pwd)
+
+options=(--rm --platform linux/arm64 --network none --cap-drop ALL --security-opt no-new-privileges)
+# Your own user, so that you own what it makes.
+options+=(--user "$(id -u):$(id -g)" -e HOME=/tmp)
+options+=(-v "$source_dir:/src:ro" -v "$out:/engine" -v "$build:/build" -v "$ccache:/ccache")
+options+=(-e CCACHE_DIR=/ccache -e JOBS="${JOBS:-}")
+# GemRB's build puts a hook into its Git folder. Let it have an empty one.
+[ ! -d "$source_dir/.git" ] || options+=(--tmpfs /src/.git:mode=1777)
+
+echo "Compiling. Without earlier work to use, that takes a few minutes. The log is $build/build.log"
+docker run -i "${options[@]}" "$image" bash -se << 'INNER'
+# The Flip's own libstdc++ is older than this one, so link it in.
+libraries="-static-libstdc++ -static-libgcc"
+
+# Configure every time, to notice new files. -U plugins drops GemRB's cached
+# plugin list, which would otherwise get every plugin twice.
+# STATIC_LINK puts the plugins into the program, which starts faster from a card.
+cmake -U plugins -S /src -B /build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DLAYOUT=home -DCMAKE_INSTALL_PREFIX=/engine \
+  -DSTATIC_LINK=1 -DDISABLE_WERROR=1 -DUSE_LTO=OFF \
+  -DSDL_BACKEND=SDL2 -DOPENGL_BACKEND=None -DUSE_LIBVLC=OFF -DUSE_SDLMIXER=OFF \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+  -DCMAKE_CXX_FLAGS="-mtune=cortex-a55" \
+  -DCMAKE_EXE_LINKER_FLAGS="$libraries" > /build/configure.log 2>&1 ||
+  { grep -A8 'CMake Error' /build/configure.log; exit 1; }
+
+cmake --build /build --parallel ${JOBS:-$(nproc)} > /build/build.log 2>&1 ||
+  { grep -E 'error|Error|undefined|Killed' -A6 /build/build.log | head -80; exit 1; }
+
+# Files that the source no longer has would stay behind, and still be used.
+rm -rf /engine/GUIScripts /engine/override /engine/unhardcoded
+cmake --install /build > /build/install.log
+strip /engine/gemrb
+
+# GemRB's demo game isn't needed, and its art has other licenses.
+rm -rf /engine/demo
+
+# Parts of Debian go into the program, and ./package adds more of them. These
+# are their licenses, and what to look up at Debian for their source.
+rm -rf /engine/licenses
+mkdir /engine/licenses
+cp /usr/share/doc/libpython3.11/copyright /engine/licenses/python.txt
+cp /usr/share/doc/libc6/copyright /engine/licenses/glibc.txt
+cp /usr/share/doc/gcc-12-base/copyright /engine/licenses/gcc.txt
+cp /usr/share/common-licenses/LGPL-2.1 /engine/licenses/LGPL-2.1.txt
+cp /usr/share/common-licenses/GPL-3 /engine/licenses/GPL-3.txt
+dpkg-query -W -f '${source:Package} ${source:Version}\n' libpython3.11 libc6 gcc-12-base > /engine/licenses/debian-sources.txt
+INNER
+
+cp "$here"/licenses/* "$out/licenses/"
+cp "$here/LICENSE" "$out/licenses/GemRB.txt"
+cp "$here/upstream.env" "$out/licenses/gemrb-source.txt"
+cp "$here/MODIFIED.txt" "$here/THIRD-PARTY.md" "$out/"
+
+echo "Built $out/gemrb"

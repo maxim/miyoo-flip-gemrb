@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] GUISTORE: omit prices on the PST steal screen
+
+The party's inventory could show prices in a window where those items
+aren't for sale. Display only their names there.
+
+diff --git a/gemrb/GUIScripts/GUISTORE.py b/gemrb/GUIScripts/GUISTORE.py
+index 2d9c82c31895dbf80aecfdeb683d856bafe6b61d..ef2ab49900da074459367abb54893738649a38a2 100644
+--- a/gemrb/GUIScripts/GUISTORE.py
++++ b/gemrb/GUIScripts/GUISTORE.py
+@@ -1712,7 +1712,9 @@ def SetupItems (pc, Slot, Button, Label, i, storetype, steal = False):
+ 	GemRB.SetToken ("ITEMNAME", Name)
+ 	GemRB.SetToken ("ITEMCOST", str(Price))
+ 	# only show the item name?
+-	if (Inventory or steal) and not GameCheck.IsPST():
++	if steal and GameCheck.IsPST () and storetype == ITEM_PC:
++		LabelText = Name # nothing is sold here, so there's no price
++	elif (Inventory or steal) and not GameCheck.IsPST():
+ 		if GameCheck.IsIWD1() or GameCheck.IsIWD2():
+ 			LabelText = GemRB.GetString (24890)
+ 		elif GameCheck.IsBG2OrEE ():

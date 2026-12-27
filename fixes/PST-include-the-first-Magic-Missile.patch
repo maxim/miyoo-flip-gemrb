@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: include the first Magic Missile
+
+The projectile chain stopped before the first missile without the
+iteration flag. Set that flag in GemRB's mmiss.pro with Python so
+levels 1, 3, 5, 7 and 9 produce one through five shots.
+
+diff --git a/gemrb/unhardcoded/pst/mmiss.pro b/gemrb/unhardcoded/pst/mmiss.pro
+index 2910b6905e9b86307327559501d1ea58966dd72a..080522846e0ab485ef0a44e95ace8a1999eb9e76 100644
+GIT binary patch
+delta 15
+WcmZo*X<(V4%g8d(@chQV%!~jfd<6~w
+
+delta 15
+WcmZo*X<(V4JJI;;L<hD-jEn#&Tm;ep
+

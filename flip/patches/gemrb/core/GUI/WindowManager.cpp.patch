@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/WindowManager.cpp b/gemrb/core/GUI/WindowManager.cpp
+index bf4d1abbc97967f9d23b2b07b80539bfe58ed72c..c030aa61cd4f12d86de0800a57bd0df2028f7d21 100644
+--- a/gemrb/core/GUI/WindowManager.cpp
++++ b/gemrb/core/GUI/WindowManager.cpp
+@@ -13,6 +13,7 @@
+ #include "Tooltip.h"
+ #include "Window.h"
+ 
++#include "Flip/Rest.h"
+ #include "GUI/GUIFactory.h"
+ #include "GUI/GUIScriptInterface.h"
+ #include "GUI/GameControl.h"
+@@ -642,6 +643,7 @@ void WindowManager::DrawWindows() const
+ 			}
+ 		}
+ 
++		Flip::Unseen unseen(Flip::HidesWorld(windows, screen.size));
+ 		gameWin->Draw();
+ 
+ 		for (const Color& veil : { core->timer.Tint(), FadeColor }) {

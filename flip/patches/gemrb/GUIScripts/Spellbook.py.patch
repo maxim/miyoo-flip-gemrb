@@ -1,0 +1,26 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/Spellbook.py b/gemrb/GUIScripts/Spellbook.py
+index 8e41c00a7f5e5acf0a2796b41e3538d447a1d811..d0db42cd23fe174c4b0752b9377f6021b2afb08e 100644
+--- a/gemrb/GUIScripts/Spellbook.py
++++ b/gemrb/GUIScripts/Spellbook.py
+@@ -571,7 +571,7 @@ def GetMageSpells (Kit, Alignment, Level, baseClass = -1):
+ 		if HideSpellTable and HideSpellTable.GetValue (SpellName, "IS_HIDDEN", GTV_INT):
+ 			continue
+ 		ms = GemRB.GetSpell (SpellName, 1)
+-		if ms == None:
++		if ms == None or ms["SpellName"] == -1: # mods keep nameless helpers here
+ 			continue
+ 
+ 		SpellType = 1
+@@ -660,7 +660,7 @@ def GetLearnablePriestSpells (Class, Alignment, Level, booktype=0):
+ 		if HideSpellTable and HideSpellTable.GetValue (SpellName, "IS_HIDDEN", GTV_INT):
+ 			continue
+ 		ms = GemRB.GetSpell(SpellName, 1)
+-		if ms == None:
++		if ms == None or ms["SpellName"] == -1:
+ 			continue
+ 		if Class & ms['SpellDivine']:
+ 			continue

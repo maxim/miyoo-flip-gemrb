@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] LUSkillsSelection: use kit skill point rates
+
+Assassins and bounty hunters got as many points as ordinary thieves. A
+kit can share the class skill list but have its own point budget. Look
+up those tables separately and use the class to decide whether to
+display skills in the overview.
+
+diff --git a/gemrb/GUIScripts/LUSkillsSelection.py b/gemrb/GUIScripts/LUSkillsSelection.py
+index 9d63f294aeca573f7789359223ecbf994afccfc8..77e631a8adc1d675314cd73580f6fc177f3dd3ba 100644
+--- a/gemrb/GUIScripts/LUSkillsSelection.py
++++ b/gemrb/GUIScripts/LUSkillsSelection.py
+@@ -230,7 +230,8 @@ def GetAvailableSkillPoints (pc, classid, level1, level2, skillType):
+ 	else:
+ 		SkillsKitName = GUICommon.GetKitRowName (pc, True, Kit)
+ 
+-	# if a kit isn't listed (to reduce duplication or a mod doesn't care), look up the class value
++	# Kits can share the skill list but have their own points per level.
++	PointsName = SkillsKitName
+ 	# unfortunately the default value is the same as the disabling one
+ 	Cols = []
+ 	ColCount = SkillMapTable.GetColumnCount ()
+@@ -270,10 +271,12 @@ def GetAvailableSkillPoints (pc, classid, level1, level2, skillType):
+ 		for i in range (NumClasses):
+ 			LevelDiff.append (level2[i]-level1[i])
+ 		SkillPtsTable = GemRB.LoadTable ("thiefskl", False, True)
++		if SkillPtsTable.GetRowIndex (PointsName) is None:
++			PointsName = SkillsKitName
+ 		if level1[SkillIndex] == 0:
+-			SkillPointsLeft = SkillPtsTable.GetValue (SkillsKitName, "START_POINTS", GTV_INT)
++			SkillPointsLeft = SkillPtsTable.GetValue (PointsName, "START_POINTS", GTV_INT)
+ 			LevelDiff[SkillIndex] -= 1
+-		SkillPointsLeft += LevelDiff[SkillIndex] * SkillPtsTable.GetValue(SkillsKitName, "LEVEL_POINTS", GTV_INT)
++		SkillPointsLeft += LevelDiff[SkillIndex] * SkillPtsTable.GetValue(PointsName, "LEVEL_POINTS", GTV_INT)
+ 		TotalSkillsAssignable = 0
+ 
+ 		if SkillPointsLeft < 0:
+diff --git a/gemrb/GUIScripts/bg2/CharGenCommon.py b/gemrb/GUIScripts/bg2/CharGenCommon.py
+index 88735c938db3d6399fb83a84704962846ac161d5..7acb6102629af45f3b8a36a4b12bc544f16ab405 100644
+--- a/gemrb/GUIScripts/bg2/CharGenCommon.py
++++ b/gemrb/GUIScripts/bg2/CharGenCommon.py
+@@ -173,7 +173,7 @@ def DisplayOverview(step):
+ 			BardSkills = CommonTables.ClassSkills.GetValue (ClassName, "BARDSKILL")
+ 			KitName = GUICommon.GetKitRowName (MyChar)
+ 
+-			if SkillPtsTable.GetValue (KitName, "LEVEL_POINTS", GTV_INT) != 0 or BardSkills != "*" or RangerSkills != "*":
++			if SkillPtsTable.GetValue (ClassName, "LEVEL_POINTS", GTV_INT) != 0 or BardSkills != "*" or RangerSkills != "*":
+ 				for skill in range(SkillTable.GetRowCount ()):
+ 					skillRow = SkillTable.GetRowName (skill)
+ 					name = SkillTable.GetValue (skillRow, "CAP_REF", GTV_REF)

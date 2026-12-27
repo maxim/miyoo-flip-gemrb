@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] MenuWindow: handle an empty PST selection
+
+When all selected characters died, updating the spellbook buttons
+still queried player zero. Wait for a valid selection.
+
+diff --git a/gemrb/GUIScripts/MenuWindow.py b/gemrb/GUIScripts/MenuWindow.py
+index 0785339ae6392256cad0dd45da8e70267a83e155..0cfa342f2734bb0169908c0dc348406b94b45ef7 100644
+--- a/gemrb/GUIScripts/MenuWindow.py
++++ b/gemrb/GUIScripts/MenuWindow.py
+@@ -235,6 +235,8 @@ def UpdateMenuWindowControls ():
+ 
+ 	Window = GemRB.GetView ("OPTWIN")
+ 	pc = GemRB.GameGetFirstSelectedPC ()
++	if not pc: # everybody selected is dead
++		return
+ 
+ 	Button = Window.GetControl (OptionControl[MageSpellsKey])
+ 	if GUICommon.CantUseSpellbookWindow (pc):

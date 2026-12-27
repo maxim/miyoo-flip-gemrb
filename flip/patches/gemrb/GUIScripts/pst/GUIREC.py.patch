@@ -1,0 +1,34 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIREC.py b/gemrb/GUIScripts/pst/GUIREC.py
+index 223acff9f82879b5ba3f4b52eafe2e3a40c6a225..11494a6489dc649ce0184528255759048c46aa17 100644
+--- a/gemrb/GUIScripts/pst/GUIREC.py
++++ b/gemrb/GUIScripts/pst/GUIREC.py
+@@ -24,6 +24,7 @@
+ # 17 - some 2 panel window
+ 
+ ###################################################
++import Flip
+ import GemRB
+ import Game
+ import GUICommon
+@@ -882,6 +883,9 @@ def HandleSpecializationBonuses (pc, className, oldLevel, newLevel):
+ 
+ def RedrawSkills():
+ 	DoneButton = LevelUpWindow.GetControl(0)
++	if Flip.Enabled ():
++		import FlipWindows
++		FlipWindows.ShortenLevelUp (LevelUpWindow)
+ 
+ 	if GemRB.GetVar ("SkillPointsLeft") == 0:
+ 		DoneButton.SetState(IE_GUI_BUTTON_ENABLED)
+@@ -898,6 +902,7 @@ def OpenLevelUpWindow ():
+ 
+ 	global LevelDiff, Level, Classes, NumClasses, NewCharacteristicPts
+ 
++	Flip.LevelUp (True)
+ 	LevelUpWindow = Window = GemRB.LoadWindow (4, "GUIREC") # since we get called from NewLife
+ 
+ 	# Accept

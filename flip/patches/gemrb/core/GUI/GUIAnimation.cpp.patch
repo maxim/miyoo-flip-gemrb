@@ -1,0 +1,25 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/GUIAnimation.cpp b/gemrb/core/GUI/GUIAnimation.cpp
+index f278ad03eaccc07573b5d2361e0ae1427ffe3319..a9f6d2c85355bd0019a3b0075c35d488de7a6e0a 100644
+--- a/gemrb/core/GUI/GUIAnimation.cpp
++++ b/gemrb/core/GUI/GUIAnimation.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "GUIAnimation.h"
+ 
++#include "Flip/Rest.h"
++
+ namespace GemRB {
+ 
+ // so far everything we need uses this cycle
+@@ -17,6 +19,7 @@ void ColorCycle::AdvanceTime(tick_t time)
+ 
+ Color ColorCycle::Blend(const Color& c1, const Color& c2) const
+ {
++	Flip::Pulse();
+ 	Color mix;
+ 	// we dont waste our time with the alpha component
+ 	mix.a = c1.a;

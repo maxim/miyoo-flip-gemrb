@@ -1,0 +1,17 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GameData.h b/gemrb/core/GameData.h
+index d04eb2e4acc4b53fad9306e44032810067d8573f..437b9468e30bcde0e919e291f21f4a0f33b6e462 100644
+--- a/gemrb/core/GameData.h
++++ b/gemrb/core/GameData.h
+@@ -183,7 +183,7 @@ public:
+ 
+ 	Store* GetStore(const ResRef& resRef);
+ 	/// Saves a store to the cache and frees it.
+-	void SaveStore(Store* store);
++	void SaveStore(Store* store, bool release = true);
+ 	/// Saves all stores in the cache
+ 	void SaveAllStores();
+ 

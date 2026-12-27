@@ -1,0 +1,144 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/OpenALAudio/OpenALAudio.cpp b/gemrb/plugins/OpenALAudio/OpenALAudio.cpp
+index d62101ce925e85f667a65d8730e99f6ce16d1564..6c150ad90236875a98eb96f40ac63b8b122feabc 100644
+--- a/gemrb/plugins/OpenALAudio/OpenALAudio.cpp
++++ b/gemrb/plugins/OpenALAudio/OpenALAudio.cpp
+@@ -4,8 +4,14 @@
+ 
+ #include "OpenALAudio.h"
+ 
++#include "globals.h"
++
+ #include "Logging/Logging.h"
+ 
++#include <algorithm>
++#include <mutex>
++#include <set>
++
+ #ifdef HAVE_OPENAL_EFX_H
+ static LPALGENEFFECTS alGenEffects = nullptr;
+ static LPALDELETEEFFECTS alDeleteEffects = nullptr;
+@@ -29,6 +35,62 @@ static bool hasEFX = false;
+ static ALuint efxEffectSlot = 0;
+ static ALuint efxEffect = 0;
+ static ALuint efxLowPassFilter = 0;
++
++// OpenAL keeps processing reverb even in silence. Detach the effect
++// after the last sound fades and restore it when playback resumes.
++// Allow twice the expected decay time so the echo isn't cut short.
++struct Echo {
++	std::mutex mutex; // sounds start on several threads
++	std::set<ALuint> sources; // that may still play
++	tick_t heardAt = 0;
++	tick_t lookedAt = 0;
++	bool inPlace = true;
++
++	void Apply() const
++	{
++		alAuxiliaryEffectSloti(efxEffectSlot, AL_EFFECTSLOT_EFFECT, inPlace ? efxEffect : AL_EFFECT_NULL);
++	}
++
++	void Play(const ALPair& pair)
++	{
++		std::lock_guard<std::mutex> lock(mutex);
++		sources.insert(pair.first);
++		if (pair.second) sources.insert(pair.second);
++		heardAt = GetMilliseconds();
++		if (inPlace) return;
++		inPlace = true;
++		Apply();
++	}
++
++	void Forget(const ALPair& pair)
++	{
++		std::lock_guard<std::mutex> lock(mutex);
++		sources.erase(pair.first);
++		sources.erase(pair.second);
++	}
++
++	void Rest()
++	{
++		constexpr tick_t interval = 500;
++		constexpr tick_t fading = 5000; // allow for a 2.5-second reverb tail
++		tick_t now = GetMilliseconds();
++		std::lock_guard<std::mutex> lock(mutex);
++		// A sound that's only just starting doesn't count as playing yet.
++		if (!inPlace || now < std::max(lookedAt, heardAt) + interval) return;
++		lookedAt = now;
++
++		for (auto source = sources.begin(); source != sources.end();) {
++			ALint state = 0;
++			alGetSourcei(*source, AL_SOURCE_STATE, &state);
++			source = state == AL_PLAYING ? std::next(source) : sources.erase(source);
++		}
++		if (!sources.empty()) heardAt = now;
++		if (now < heardAt + fading) return;
++		inPlace = false;
++		Apply();
++	}
++};
++static Echo echo;
+ #endif
+ 
+ static ALenum GetFormatEnum(int channels, int bits)
+@@ -186,6 +248,9 @@ OpenALSourceHandle::OpenALSourceHandle(OpenALSourceHandle&& other) noexcept
+ 
+ OpenALSourceHandle::~OpenALSourceHandle()
+ {
++#ifdef HAVE_OPENAL_EFX_H
++	echo.Forget(sources);
++#endif
+ 	std::array<ALuint, 2> sourcesArray = { sources.first, sources.second };
+ 	auto numSources = sources.second != 0 ? 2 : 1;
+ 
+@@ -245,6 +310,9 @@ bool OpenALSourceHandle::Enqueue(Holder<SoundBufferHandle> handle)
+ 		alSourceQueueBuffers(sources.second, 1, &buffers.second);
+ 	}
+ 
++#ifdef HAVE_OPENAL_EFX_H
++	if (echoes && hasEFX) echo.Play(sources);
++#endif
+ 	std::array<ALuint, 2> sourcesArray = { sources.first, sources.second };
+ 	alSourcePlayv(sources.second != 0 ? 2 : 1, sourcesArray.data());
+ 
+@@ -260,6 +328,7 @@ void OpenALSourceHandle::Reconfigure(const AudioPlaybackConfig& config)
+ 	}
+ 
+ 	spatial = config.spatial;
++	echoes = config.efx;
+ 	position = config.position;
+ }
+ 
+@@ -660,6 +729,7 @@ void OpenALBackend::SetReverbProperties(const MapReverbProperties& props)
+ 	}
+ 
+ #ifdef HAVE_OPENAL_EFX_H
++	std::lock_guard<std::mutex> lock(echo.mutex);
+ 	alDeleteEffects(1, &efxEffect);
+ 	alGenEffects(1, &efxEffect);
+ 
+@@ -683,13 +753,20 @@ void OpenALBackend::SetReverbProperties(const MapReverbProperties& props)
+ 		alEffecti(efxEffect, AL_EFFECT_TYPE, 0);
+ 	}
+ 
+-	alAuxiliaryEffectSloti(efxEffectSlot, AL_EFFECTSLOT_EFFECT, efxEffect);
++	echo.Apply();
+ 	CheckALError("Unable to set reverb properties", WARNING);
+ #else
+ 	(void) props;
+ #endif
+ }
+ 
++void OpenALBackend::RestEcho()
++{
++#ifdef HAVE_OPENAL_EFX_H
++	if (hasEFX) echo.Rest();
++#endif
++}
++
+ }
+ 
+ #include "plugindef.h"

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Fri, 25 Dec 2026 01:56:07 -0500
+Subject: [PATCH] PST: use RunAwayFrom for panic
+
+Horror could abort the game. Torment has no RunAwayFromNoInterrupt
+action, so use the interruptible version for spell panic. Apply the
+same check to morale failures in Actor::Panic.
+
+Adapted from b5635's GemRB fork (GPL-2.0-or-later):
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index 86631f0c30a30e1c2b423a5ad720759503874d98..27c8346507f409cf06df53a05a57c70d823926a4 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -4091,7 +4091,8 @@ void Actor::Panic(const Scriptable* attacker, PanicMode mode, bool extraFeedback
+ 
+ 	switch (mode) {
+ 		case PanicMode::RunAway:
+-			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS)) { // iwd troll scripts are incompatible with full panic
++			// IWD troll scripts need interruptible panic. Torment only has RunAwayFrom.
++			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS) || core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
+ 				action = GenerateActionDirect("RunAwayFrom([-1],300)", attacker);
+ 			} else {
+ 				action = GenerateActionDirect("RunAwayFromNoInterrupt([-1],300)", attacker);
+diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+index a789ec22402a70c42dab08226476814102f5a700..1bfefbaf95ba78e43d1a385cdfd55b60ebd91f29 100644
+--- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
++++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+@@ -1895,7 +1895,8 @@ int fx_set_panic_state(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ 		Holder<Action> action;
+ 		const Actor* caster = GetCasterObject();
+ 		if (caster) {
+-			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS)) { // iwd troll scripts are incompatible with full panic
++			// IWD troll scripts need interruptible panic. Torment only has RunAwayFrom.
++			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS) || core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
+ 				action = GenerateActionDirect("RunAwayFrom([-1],300)", caster);
+ 			} else {
+ 				action = GenerateActionDirect("RunAwayFromNoInterrupt([-1],300)", caster);

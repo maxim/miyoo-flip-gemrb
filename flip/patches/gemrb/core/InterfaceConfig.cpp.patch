@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/InterfaceConfig.cpp b/gemrb/core/InterfaceConfig.cpp
+index 47a136ea2dfa17d935540e45a42ba1c61f6794d3..1307d6ed8b4ae15ad0fd9650b30623fc520db7f4 100644
+--- a/gemrb/core/InterfaceConfig.cpp
++++ b/gemrb/core/InterfaceConfig.cpp
+@@ -190,6 +190,7 @@ CoreSettings LoadFromDictionary(InterfaceConfig cfg)
+ 	CONFIG_INT("NumFingScroll", config.NumFingScroll);
+ 	CONFIG_INT("NumFingKboard", config.NumFingKboard);
+ 	CONFIG_INT("NumFingInfo", config.NumFingInfo);
++	CONFIG_INT("Handheld", config.Handheld);
+ 	CONFIG_INT("GamepadSupport", config.GamepadSupport);
+ 	CONFIG_INT("GamepadPointerSpeed", config.GamepadPointerSpeed);
+ 	CONFIG_INT("GamepadPointerAccel", config.GamepadPointerAccel);

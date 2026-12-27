@@ -1,0 +1,119 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:33 -0500
+Subject: [PATCH] PST: implement Abyssal Fury's missing impact
+
+SPWI912 has no payload. On impact check a death save and deal delayed
+hits from a 5-50 point pool to survivors. The rift animation is
+abbreviated.
+
+In Python set the impact spell on a copy of GemRB's invtrav.pro and
+packed a new SPL V1 with the rift, sounds and delayed opcode 213.
+
+The classic SPWI912 header has no effects. Its description (51093)
+says 5-510. The smaller 5-50 pool and the death check follow the audit
+of the executable, not a direct measurement.
+
+Spell notes from b5635's AI audit of Torment (SPWI912):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index b236c5f2b99a48d9dc753d0a0bc755ab8eceea27..f9b11f4316e1db42160cd5a7f762a5929d7f7de6 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -2,6 +2,7 @@
+ //
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ 
++#include "damages.h"
+ #include "ie_stats.h"
+ 
+ #include "EffectQueue.h"
+@@ -23,6 +24,7 @@
+ using namespace GemRB;
+ 
+ // TODO: recheck 0x52 is Incite Berserk Attack and implement; currently mapped to bg1 SetAIScript in effect.ids
++int fx_abyssal_fury(Scriptable* Owner, Actor* target, Effect* fx);
+ int fx_retreat_from(Scriptable* Owner, Actor* target, Effect* fx); //6e
+ int fx_set_status(Scriptable* Owner, Actor* target, Effect* fx); //ba
+ int fx_play_bam_blended(Scriptable* Owner, Actor* target, Effect* fx); //bb
+@@ -52,6 +54,7 @@ int fx_speak_with_dead(Scriptable* Owner, Actor* target, Effect* fx); //d4
+ 
+ //the engine sorts these, feel free to use any order
+ static EffectDesc effectnames[] = {
++	EffectDesc("AbyssalFury", fx_abyssal_fury, 0, -1),
+ 	EffectDesc("Bless", fx_bless, 0, -1), //82
+ 	EffectDesc("ChangeBackground", fx_change_background, EFFECT_NO_ACTOR, -1), //c6
+ 	EffectDesc("Curse", fx_curse, 0, -1), //cb
+@@ -567,6 +570,36 @@ int fx_tint_screen(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+ 	return FX_APPLIED;
+ }
+ 
++int fx_abyssal_fury(Scriptable* Owner, Actor* target, Effect* fx)
++{
++	if (STATE_GET(STATE_DEAD)) return FX_NOT_APPLIED;
++
++	Scriptable* caster = GetCasterObject();
++	if (!caster) caster = Owner;
++	// The Nameless One can be hurt but not killed outright by the rift.
++	constexpr int saveVsDeath = 2;
++	if (target->InParty != 1 && !target->GetSavingThrow(saveVsDeath, 0, fx)) {
++		static EffectRef death = { "Death", -1 };
++		auto kill = EffectQueue::CreateEffect(death, 0, 8, FX_DURATION_INSTANT_PERMANENT);
++		kill->Target = FX_TARGET_PRESET;
++		core->ApplyEffect(std::move(kill), target, caster);
++		return FX_NOT_APPLIED;
++	}
++
++	// Spread the reported 5-50 damage pool over several small hits.
++	static EffectRef damage = { "Damage", -1 };
++	int delay = 1;
++	for (int left = RAND(5, 50); left > 0; delay += 4) {
++		int hit = std::min(5, RAND(1, left));
++		auto cut = EffectQueue::CreateEffect(damage, hit, DAMAGE_MAGIC << 16, FX_DURATION_DELAY_PERMANENT);
++		cut->Target = FX_TARGET_PRESET;
++		cut->Duration = delay;
++		core->ApplyEffect(std::move(cut), target, caster);
++		left -= hit;
++	}
++	return FX_NOT_APPLIED;
++}
++
+ //0xc4 fx_special_effect
+ //it is a mystery, why they needed to make this effect
+ int fx_special_effect(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+diff --git a/gemrb/unhardcoded/pst/effects.ids b/gemrb/unhardcoded/pst/effects.ids
+index cd4aa1939f0bb744fdc37250d2c8e28b9ae46250..e00e7ec6bd1404b9a772ac5159e4af4354b2cba7 100644
+--- a/gemrb/unhardcoded/pst/effects.ids
++++ b/gemrb/unhardcoded/pst/effects.ids
+@@ -210,6 +210,7 @@ IDS
+ 0xd2	DetectEvil
+ 0xd3	JumbleCurse
+ 0xd4	SpeakWithDead
++0xd5	AbyssalFury
+ 
+ #these-are-not-supported-in-the-originals
+ 0x141	RemoveEffectsByResource
+diff --git a/gemrb/unhardcoded/pst/fury.pro b/gemrb/unhardcoded/pst/fury.pro
+new file mode 100644
+index 0000000000000000000000000000000000000000..826c310f8ce82dc6caff3c310c2f877727f66c85
+GIT binary patch
+literal 512
+zcmWFt@>d8m)H7gWuwh_gpbWT$21Qb4!eG(ez`)PI4R?$)gvDqD0jvznaH%2B005`v
+B1^EB~
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/fury.spl b/gemrb/unhardcoded/pst/fury.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e15dba297984ca9ea4159191b43c19bdd278bf8
+GIT binary patch
+literal 394
+zcmWFz@KFdeR8aU21q?920%K547Xgi6WS9jth>3v-ZX_ck1A`Ep2V$^7d5jFZ(bO?8
+zq%Z^<n43EXg$1K%fpXSiQSay!860e2giSe$`7DeaKs6Baog9OFv1vdyAEq8+z6mzv
+U3|ASLIAIbji~?ZuVSH>f0KL!{>i_@%
+
+literal 0
+HcmV?d00001
+

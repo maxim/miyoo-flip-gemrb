@@ -1,0 +1,30 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG2.py b/gemrb/GUIScripts/bg2/GUICG2.py
+index 7c032cabae01ebfda5d4f3fa0dd6a0fe8c4ebccb..de690ce7fcfec52c256fc9f6f3beffb4b0225d34 100644
+--- a/gemrb/GUIScripts/bg2/GUICG2.py
++++ b/gemrb/GUIScripts/bg2/GUICG2.py
+@@ -64,7 +64,11 @@ def OnLoad():
+ 		if j == 11 + int(GameCheck.IsAnyEE ()): # reached the last control
+ 			break
+ 		ClassName = CommonTables.Classes.GetRowName(i-1)
+-		Allowed = ClassRaceTable.GetValue (ClassName, RaceName, GTV_INT)
++		# BGT's table omits the barbarian (a fighter kit) and uses 1 for gnome mages.
++		if ClassName == "BARBARIAN" and ClassRaceTable.GetRowIndex (ClassName) is None:
++			Allowed = ClassRaceTable.GetValue ("FIGHTER", RaceName, GTV_INT)
++		else:
++			Allowed = ClassRaceTable.GetValue (ClassName, RaceName, GTV_INT)
+ 		if CommonTables.Classes.GetValue (ClassName, "MULTI"):
+ 			if Allowed!=0:
+ 				HasMulti = 1
+@@ -79,7 +83,7 @@ def OnLoad():
+ 
+ 		if Allowed==0:
+ 			continue
+-		if Allowed==2:
++		if Allowed == 2 or (GameCheck.HasBGT () and RaceName == "GNOME" and ClassName == "MAGE"):
+ 			GemRB.SetVar("MAGESCHOOL",5) #illusionist
+ 		Button.SetState(IE_GUI_BUTTON_ENABLED)
+ 		Button.OnPress (ClassPress)

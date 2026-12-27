@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/MapControl.h b/gemrb/core/GUI/MapControl.h
+index b1a6fa7905adec3402defca912fcf8a182e9e805..622d679f83b6120f76e2aaf98a074b6e1e6d7342 100644
+--- a/gemrb/core/GUI/MapControl.h
++++ b/gemrb/core/GUI/MapControl.h
+@@ -29,6 +29,7 @@ class MapNote;
+ 
+ class GEM_EXPORT MapControl : public Control {
+ private:
++	friend class Flip::Windows;
+ 	enum NOTE_STATE : Control::value_t {
+ 		NO_NOTES = 0,
+ 		VIEW_NOTES = 1,

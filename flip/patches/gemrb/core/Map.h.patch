@@ -1,0 +1,46 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Map.h b/gemrb/core/Map.h
+index fe5c89ebd9d2ae8fd2c24e2efa3925a60c4da560..f07dd157c3bc3917cc8abcf3fae7681dbf309c4e 100644
+--- a/gemrb/core/Map.h
++++ b/gemrb/core/Map.h
+@@ -20,6 +20,8 @@
+ #include "TraversabilityCache.h"
+ #include "WorldMap.h"
+ 
++#include "Flip/Sight.h"
++#include "Flip/Stencils.h"
+ #include "Scriptable/Scriptable.h"
+ #include "Video/Video.h"
+ 
+@@ -280,6 +282,8 @@ static const Size ZeroSize;
+  * the workers read, so no worker ever dereferences a Map or an Actor.
+  */
+ class GEM_EXPORT Map : public Scriptable {
++	friend class Flip::Continuation;
++	friend class Flip::Stencils;
+ public:
+ 	TileMap* TMap;
+ 	TileProps tileProps;
+@@ -332,6 +336,10 @@ private:
+ 
+ 	std::unordered_map<const void*, std::pair<VideoBufferPtr, Region>> objectStencils;
+ 
++	// They take the place of the stencils and the seeing above on the Flip.
++	Flip::Stencils stencils;
++	Flip::Sight sight;
++
+ 	class MapReverb {
+ 	public:
+ 		using id_t = ieDword;
+@@ -418,6 +426,8 @@ public:
+ 	void ResetStencilViewport()
+ 	{
+ 		stencilViewport = Region();
++		stencils.Reset();
++		sight.Disturb();
+ 	}
+ 	bool BehindWall(const Point&, const Region&) const;
+ 	void Shout(const Actor* actor, int shoutID, bool global) const;

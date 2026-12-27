@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:34 -0500
+Subject: [PATCH] PST: correct the fire damage animation name
+
+Fire hits looked for T_FIRE1, which the classic game doesn't supply.
+Use the zero-padded resource name T_FIRE01 in damage.2da.
+
+The classic resource index contains T_FIRE01.BAM, not T_FIRE1.BAM.
+GemRB's table asks for the latter.
+
+Reported in b5635's AI audit of Torment (S11):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/damage.2da b/gemrb/unhardcoded/pst/damage.2da
+index bdd1ed4465f7d328a55a9339585cfa33db4181c9..7eb360c4131222d52382ee8e30143d1ad17416e7 100644
+--- a/gemrb/unhardcoded/pst/damage.2da
++++ b/gemrb/unhardcoded/pst/damage.2da
+@@ -5,9 +5,9 @@ CRIT    BLOODCR   *       47        1
+ SMALL   BLOODS    *       47        1
+ MEDIUM  BLOODM    *       47        1
+ LARGE   BLOODL    *       47        1
+-FIRES   T_FIRE1   *       19        1
+-FIREM   T_FIRE1   *       19        1
+-FIREL   T_FIRE1   *       19        1
++FIRES   T_FIRE01  *       19        1
++FIREM   T_FIRE01  *       19        1
++FIREL   T_FIRE01  *       19        1
+ SPARKS  DMGSPARK  *       -1        1
+ SPARKM  DMGSPARK  *       -1        1
+ SPARKL  DMGSPARK  *       -1        1

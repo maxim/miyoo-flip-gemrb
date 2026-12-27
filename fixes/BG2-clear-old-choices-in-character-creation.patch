@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] BG2: clear old choices in character creation
+
+Starting over could carry a previous name, biography or portrait to
+the next character. Clear those tokens and reset the racial enemy when
+entering the skills step.
+
+diff --git a/gemrb/GUIScripts/bg2/CharGen.py b/gemrb/GUIScripts/bg2/CharGen.py
+index a5a163d390a51a8fe558de991d37f14b2e3114d7..00baf94568fd1cfbaee754759c48e829f0b30f51 100644
+--- a/gemrb/GUIScripts/bg2/CharGen.py
++++ b/gemrb/GUIScripts/bg2/CharGen.py
+@@ -14,6 +14,8 @@ def OnLoad():
+ 	GemRB.SetVar("Class Kit",0) #class
+ 	GemRB.SetVar("Alignment", None) #alignment
+ 
++	for token in ("CHARNAME", "BIO", "LargePortrait", "SmallPortrait"):
++		GemRB.SetToken (token, "")
+ 	GUICommonWindows.PortraitWindow = None
+ 
+ 	MyChar = GemRB.GetVar ("Slot")
+diff --git a/gemrb/GUIScripts/bg2/CharGen6.py b/gemrb/GUIScripts/bg2/CharGen6.py
+index 7eefc0b3693d95787f21f5d688233f3534445429..2d45a1e06e590a0ee2112aaf05d47796f3ae0d07 100644
+--- a/gemrb/GUIScripts/bg2/CharGen6.py
++++ b/gemrb/GUIScripts/bg2/CharGen6.py
+@@ -24,6 +24,7 @@ def OnLoad():
+ 
+ 	# nully other variables
+ 	GemRB.SetVar ("HatedRace", 0)
++	GemRB.SetPlayerStat (MyChar, IE_HATEDRACE, 0)
+ 
+ 	#remove all known spells and nullify the memorizable counts
+ 	Spellbook.RemoveKnownSpells (MyChar, IE_SPELL_TYPE_WIZARD, 1,9, 1)

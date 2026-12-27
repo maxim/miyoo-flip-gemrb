@@ -1,0 +1,96 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index a86cf5f916444116b8c0f3b9154d3525f8bcad5f..7a6054af45ac5b50834383c30895aa4b39b2b74e 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -36,6 +36,7 @@
+ #include "StringMgr.h"
+ #include "TableMgr.h"
+ 
++#include "Flip/Walking.h"
+ #include "GUI/GameControl.h"
+ #include "GameScript/GSUtils.h" //needed for DisplayStringCore
+ #include "GameScript/GameScript.h"
+@@ -2829,7 +2830,8 @@ void Actor::RefreshEffects(bool first, const stats_t& previous)
+ 		ieDword newHP = BaseStats[IE_HITPOINTS];
+ 		// almost all games start their clocks at 2100 GameTime seconds
+ 		// only fix up the bonus after character generation, not after every load
+-		if (core->GetGame()->GameTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
++		// BGT has moved the clock ahead by now, so go by when it began
++		if (Timers.checkHPTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
+ 			newHP += Timers.lastConBonus;
+ 		}
+ 		if (!(BaseStats[IE_STATE_ID] & STATE_DEAD)) {
+@@ -5394,7 +5396,7 @@ int Actor::CalculateSpeedFromINI(bool feedback) const
+ 	assert(animid < (ieDword) CharAnimations::GetAvatarsCount());
+ 	const AvatarStruct& avatar = CharAnimations::GetAvatarStruct(animid);
+ 	int newSpeed = 0;
+-	if (avatar.RunScale && (GetInternalFlag() & IF_RUNNING)) {
++	if (avatar.RunScale && (GetInternalFlag() & IF_RUNNING || Flip::Walking::Hastens(*this))) {
+ 		newSpeed = avatar.RunScale;
+ 	} else if (avatar.WalkScale) {
+ 		newSpeed = avatar.WalkScale;
+@@ -8601,7 +8603,7 @@ bool Actor::HasBodyHeat() const
+ 
+ int Actor::GetElevation() const
+ {
+-	return area ? area->GetHeight(Pos) : 0;
++	return area ? area->GetHeight(DrawnPos()) : 0;
+ }
+ 
+ bool Actor::UpdateDrawingState()
+@@ -8617,7 +8619,7 @@ bool Actor::UpdateDrawingState()
+ 		}
+ 
+ 		if ((vvc->SequenceFlags & IE_VVC_STATIC) == 0) {
+-			vvc->SetPos(Pos);
++			vvc->SetPos(DrawnPos());
+ 		}
+ 
+ 		bool endReached = vvc->UpdateDrawingState(GetOrientation());
+@@ -8648,16 +8650,17 @@ bool Actor::UpdateDrawingState()
+ 
+ void Actor::UpdateDrawingRegion()
+ {
+-	Region box(Pos, Size());
++	const Point pos = DrawnPos();
++	Region box(pos, Size());
+ 
+-	auto ExpandBoxForAnimationParts = [&box, this](const std::vector<AnimationPart>& parts) {
++	auto ExpandBoxForAnimationParts = [&box, &pos](const std::vector<AnimationPart>& parts) {
+ 		for (const auto& part : parts) {
+ 			const auto anim = part.first;
+ 			Holder<Sprite2D> animframe = anim->CurrentFrame();
+ 			if (!animframe) continue;
+ 			Region partBBox = animframe->Frame;
+-			partBBox.x = Pos.x - partBBox.x;
+-			partBBox.y = Pos.y - partBBox.y;
++			partBBox.x = pos.x - partBBox.x;
++			partBBox.y = pos.y - partBBox.y;
+ 			box.ExpandToRegion(partBBox);
+ 			assert(box.RectInside(partBBox));
+ 		}
+@@ -8771,9 +8774,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+ 		const GameControl* gc = core->GetGameControl();
+ 		// attacked, cast at, talked to
+ 		if (game->IsTargeted(GetGlobalID()) || gc->dialoghandler->GetTarget() == this) {
+-			gc->DrawTargetReticle(this, Pos - vp.origin, 5);
++			gc->DrawTargetReticle(this, DrawnPos() - vp.origin, 5);
+ 		} else {
+-			DrawCircle(vp.origin);
++			DrawCircle(vp.origin + Pos - DrawnPos());
+ 		}
+ 	}
+ 
+@@ -8801,7 +8804,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+ 
+ 	if (AppearanceFlags & APP_HALFTRANS) flags |= BlitFlags::HALFTRANS;
+ 
+-	Point drawPos = Pos - vp.origin;
++	Point drawPos = DrawnPos() - vp.origin;
+ 	drawPos.y -= GetElevation();
+ 
+ 	// mirror images behind the actor

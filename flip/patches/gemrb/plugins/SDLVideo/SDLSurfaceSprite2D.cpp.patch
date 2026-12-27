@@ -1,0 +1,57 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.cpp b/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.cpp
+index f6bcdd928fecc1a4e1bcc0d6f3b0eba2463b2622..aaaade8d5a109c9f662f897804b58d5ec70005a0 100644
+--- a/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.cpp
++++ b/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.cpp
+@@ -7,6 +7,7 @@
+ #include "SDLPixelIterator.h"
+ #include "SDLVideo.h"
+ 
++#include "Flip/Flip.h"
+ #include "Logging/Logging.h"
+ 
+ namespace GemRB {
+@@ -31,7 +32,7 @@ SDLSurfaceSprite2D::SDLSurfaceSprite2D(const Region& rgn, void* px, const PixelF
+ 	format = PixelFormatForSurface(surface, format.palette);
+ 
+ 	if (format.palette) {
+-		UpdatePalette();
++		ApplyPalette();
+ 	}
+ }
+ 
+@@ -42,6 +43,7 @@ SDLSurfaceSprite2D::SDLSurfaceSprite2D(const Region& rgn, const PixelFormat& fmt
+ SDLSurfaceSprite2D::SDLSurfaceSprite2D(const SDLSurfaceSprite2D& obj) noexcept
+ 	: SDLSurfaceSprite2D(obj.Frame, nullptr, obj.format)
+ {
++	if (format.palette) obj.ApplyPalette();
+ 	renderFlags = obj.renderFlags;
+ 	appliedBlitFlags = obj.appliedBlitFlags;
+ 	appliedTint = obj.appliedTint;
+@@ -117,6 +119,7 @@ bool SDLSurfaceSprite2D::ConvertFormatTo(const PixelFormat& tofmt) noexcept
+ 	if (tofmt.Bpp == 0) {
+ 		return false;
+ 	}
++	if (format.palette) ApplyPalette();
+ 
+ #if SDL_VERSION_ATLEAST(1, 3, 0)
+ 	Uint32 fmt = SDL_MasksToPixelFormatEnum(tofmt.Bpp * 8, tofmt.Rmask, tofmt.Gmask, tofmt.Bmask, tofmt.Amask);
+@@ -237,6 +240,15 @@ BlitFlags SDLSurfaceSprite2D::PrepareForRendering(BlitFlags renderflags, const C
+ }
+ 
+ void SDLSurfaceSprite2D::UpdatePalette() noexcept
++{
++	// People who look alike share their pictures, so a picture gets somebody's
++	// colors to be drawn, and its own back right after. Wait until it's drawn: it
++	// often has the right colors from the last frame, and needs no new texture.
++	if (Flip::Enabled()) return;
++	ApplyPalette();
++}
++
++void SDLSurfaceSprite2D::ApplyPalette() const noexcept
+ {
+ 	PrepareForRendering(appliedBlitFlags, &appliedTint);
+ }

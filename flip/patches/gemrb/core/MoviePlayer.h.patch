@@ -1,0 +1,42 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/MoviePlayer.h b/gemrb/core/MoviePlayer.h
+index d1bd6f8cbb1426c3287bd86324a69dab34f530bd..c48f5dbeec86318bc13ec44b8b30a4f2dc284acc 100644
+--- a/gemrb/core/MoviePlayer.h
++++ b/gemrb/core/MoviePlayer.h
+@@ -14,6 +14,7 @@
+ 
+ #include "Resource.h"
+ 
++#include "Flip/Flip.h"
+ #include "GUI/TextSystem/Font.h"
+ #include "GUI/View.h"
+ #include "Strings/String.h"
+@@ -40,6 +41,7 @@ public:
+ 	class SubtitleSet {
+ 		Color col;
+ 		Holder<Font> font;
++		mutable size_t hideAt = size_t(-1); // a frame, for Flip
+ 
+ 	public:
+ 		explicit SubtitleSet(Holder<Font> fnt, Color col = ColorWhite)
+@@ -58,8 +60,17 @@ public:
+ 			if (frame >= NextSubtitleFrame()) {
+ 				buffer.Clear();
+ 				const String& str = SubtitleAtFrame(frame);
++				if (Flip::Enabled()) {
++					Flip::DrawSubtitle(buffer.Size(), str);
++					// The game doesn't say when a line is over. At 15 frames per second,
++					// give it three seconds, and 80 ms more for each letter.
++					hideAt = frame + 45 + str.length() * 6 / 5;
++					return;
++				}
+ 				Region rect(Point(), buffer.Size());
+ 				font->Print(rect, str, IE_FONT_ALIGN_CENTER | IE_FONT_ALIGN_MIDDLE, { col, ColorBlack });
++			} else if (frame >= hideAt) {
++				buffer.Clear();
+ 			}
+ 		}
+ 	};

@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] PST: hide unused skill rows on level up
+
+Unused skill rows could leave labels in the level-up window. Follow
+the label increment when hiding a skill and clear all four rows when
+there are no skills to assign.
+
+diff --git a/gemrb/GUIScripts/LUSkillsSelection.py b/gemrb/GUIScripts/LUSkillsSelection.py
+index 227433ab2a3f82f5eb17bcab7463e16db38690de..69c44e8d9b8ad42672388f643cce50b1d8830918 100644
+--- a/gemrb/GUIScripts/LUSkillsSelection.py
++++ b/gemrb/GUIScripts/LUSkillsSelection.py
+@@ -439,7 +439,7 @@ def SkillsNullify (pc = None):
+ 			GemRB.SetPlayerStat (pc, SkillID, 0)
+ 
+ def SkillsHide (i):
+-	Label = SkillsWindow.GetControl (0x10000000+SkillsOffsetName+i)
++	Label = SkillsWindow.GetControl (0x10000000+SkillsOffsetName+(i*SkillsLabelIncrement))
+ 	Label.SetText ("")
+ 	Button1 = SkillsWindow.GetControlAlias ("PLUSBTN" + str(i))
+ 	Button1.SetState(IE_GUI_BUTTON_DISABLED)
+@@ -447,5 +447,5 @@ def SkillsHide (i):
+ 	Button2 = SkillsWindow.GetControlAlias ("MINUSBTN" + str(i))
+ 	Button2.SetState(IE_GUI_BUTTON_DISABLED)
+ 	Button2.SetFlags(IE_GUI_BUTTON_NO_IMAGE,OP_OR)
+-	Label = SkillsWindow.GetControl(0x10000000+SkillsOffsetPoints+i)
++	Label = SkillsWindow.GetControl(0x10000000+SkillsOffsetPoints+(i*SkillsLabelIncrement))
+ 	Label.SetText("")
+diff --git a/gemrb/GUIScripts/pst/GUIREC.py b/gemrb/GUIScripts/pst/GUIREC.py
+index fb6889f49bcbc26975f8e5eed072cff6d6ed1130..223acff9f82879b5ba3f4b52eafe2e3a40c6a225 100644
+--- a/gemrb/GUIScripts/pst/GUIREC.py
++++ b/gemrb/GUIScripts/pst/GUIREC.py
+@@ -991,6 +991,9 @@ def OpenLevelUpWindow ():
+ 	for i in range (len (Level)):
+ 		Level1.append (Level[i]-LevelDiff[i])
+ 	LUSkillsSelection.SetupSkillsWindow (pc, LUSkillsSelection.LUSKILLS_TYPE_LEVELUP, LevelUpWindow, RedrawSkills, Level1, Level, 0, False)
++	if not LUSkillsSelection.SkillsIndices:
++		for i in range (4):
++			LUSkillsSelection.SkillsHide (i)
+ 	RedrawSkills()
+ 
+ 	# Is avatar multi-class?

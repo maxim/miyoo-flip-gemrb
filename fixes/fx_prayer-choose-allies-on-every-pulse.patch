@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:32 -0500
+Subject: [PATCH] fx_prayer: choose allies on every pulse
+
+Prayer could bless enemies or curse allies depending on the order of
+actors. Compare each creature with the priest's allegiance and skip
+neutrals. Refresh six-second effects every five seconds within the
+aura so they wear off on leaving it.
+
+The classic SPPR303 description distinguishes friends from enemies in
+a 60-foot radius. The five-second pulse with six-second effects
+follows the audit. GemRB casts were checked on both sides.
+
+Reported in b5635's AI audit of Torment (E9):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 0ccf5422095878a0605ac58003c404e3051ba0ae..14941ab99648c966d86b64dd3063f38ac06f622c 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -1077,36 +1077,36 @@ int fx_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ static EffectRef fx_curse_ref = { "Curse", -1 };
+ static EffectRef fx_bless_ref = { "Bless", -1 };
+ 
+-int fx_prayer(Scriptable* Owner, Actor* target, Effect* fx)
++int fx_prayer(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+ {
+-	// print("fx_prayer(%2d): Par1: %d", fx->Opcode, fx->Parameter1);
+-	int ea = target->GetStat(IE_EA);
+-	int type;
+-	if (ea > EA_EVILCUTOFF)
+-		type = 1;
+-	else if (ea < EA_GOODCUTOFF)
+-		type = 0;
+-	else
+-		return FX_NOT_APPLIED; //what happens if the target goes neutral during the effect? if the effect remains, make this FX_APPLIED
+-
+ 	const Map* map = target->GetCurrentArea();
+-	int i = map->GetActorCount(true);
+-	while (i--) {
+-		Actor* tar = map->GetActor(i, true);
+-		ea = tar->GetStat(IE_EA);
+-		if (ea > EA_EVILCUTOFF)
+-			type ^= 1;
+-		else if (ea > EA_GOODCUTOFF)
++	if (!map) return FX_APPLIED;
++
++	// The aura follows the priest. Each pulse lasts just beyond the next one.
++	const ieDword now = core->GetGame()->GameTime;
++	if (fx->Parameter3 > now) return FX_APPLIED;
++	fx->Parameter3 = now + 5 * core->Time.defaultTicksPerSec;
++
++	const bool friendly = target->GetStat(IE_EA) <= EA_GOODCUTOFF;
++	constexpr int radius = 720;
++	for (int i = map->GetActorCount(true); i--;) {
++		auto actor = map->GetActor(i, true);
++		if (Distance(actor, target) > radius || actor->GetStat(IE_STATE_ID) & STATE_DEAD) continue;
++		auto ea = actor->GetStat(IE_EA);
++		if (ea > EA_GOODCUTOFF && ea < EA_EVILCUTOFF) continue;
++		bool ally = (ea <= EA_GOODCUTOFF) == friendly;
++		auto& effect = ally ? fx_bless_ref : fx_curse_ref;
++		auto current = actor->fxqueue.HasEffect(effect);
++		if (current && current->SourceRef == fx->SourceRef) {
++			current->Duration = now + 6 * core->Time.defaultTicksPerSec;
+ 			continue;
+-		//this isn't a real perma effect, just applying the effect now
+-		//no idea how this should work with spell resistances, etc
+-		//lets assume it is never resisted
+-		//the effect will be destructed by ApplyEffect (not anymore)
+-		//the effect is copied to a new memory area
+-		auto newfx = EffectQueue::CreateEffect(type ? fx_curse_ref : fx_bless_ref, fx->Parameter1, fx->Parameter2, FX_DURATION_INSTANT_LIMITED);
+-		newfx->Source = fx->Source;
+-		newfx->Duration = 60;
+-		core->ApplyEffect(std::move(newfx), tar, Owner);
++		}
++		auto pulse = EffectQueue::CreateEffect(effect, fx->Parameter1, 0, FX_DURATION_INSTANT_LIMITED);
++		pulse->Target = FX_TARGET_PRESET;
++		pulse->SourceRef = fx->SourceRef;
++		pulse->Power = 3;
++		pulse->Duration = 6;
++		core->ApplyEffect(std::move(pulse), actor, target);
+ 	}
+ 	return FX_APPLIED;
+ }

@@ -1,0 +1,17 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/GUIScript/CMakeLists.txt b/gemrb/plugins/GUIScript/CMakeLists.txt
+index 99c292e6a9a4fb5d1cc404346fe2b55b4171be83..d74a5a356d739048a45215d223cf8cacffd7ee4b 100644
+--- a/gemrb/plugins/GUIScript/CMakeLists.txt
++++ b/gemrb/plugins/GUIScript/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ # SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ INCLUDE_DIRECTORIES(${PYTHON_INCLUDE_DIRS} ${Iconv_INCLUDE_DIR})
+-ADD_GEMRB_PLUGIN (GUIScript GUIScript.cpp PythonErrors.cpp PythonConversions.cpp)
++ADD_GEMRB_PLUGIN (GUIScript GUIScript.cpp FlipModule.cpp PythonErrors.cpp PythonConversions.cpp)
+ IF(MINGW AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+ 	ADD_DEFINITIONS(-DMS_WIN64)
+ ENDIF()

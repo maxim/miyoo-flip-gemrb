@@ -1,0 +1,152 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: apply missile bursts at the point of impact
+
+Ice Knife, Force Missiles and Elemental Strike lacked splash damage.
+Give nearby victims separate saves on a hit. For Elysium's Tears,
+track the chosen target for each falling missile and deal one fire
+damage to nearby bystanders. Extra manual shots aren't implemented.
+
+In Python packed SPL V1 helpers for cold, magic and fire damage. Set
+the interval and child projectile in elytear.pro and made TEARDROP
+from GemRB's ebomb.pro with the falling and attack roll flags.
+
+The classic descriptions of SPWI207, SPWI405, SPWI410 and SPWI305
+support nearby damage. The detailed radii and meteor behavior draw on
+the audit. This leaves extra aimed shots for a separate change.
+
+Reported in b5635's AI audit of Torment (S23 and S33):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index b527b400b36305c5ff20987327a1ee573eab5368..fe84e5ccb6a66ff36ff6235b7cb9d1dd522a8d6c 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -474,6 +474,23 @@ void Projectile::Payload()
+ 			core->ApplySpell(successSpell, target, Owner, Level);
+ 		}
+ 
++		// These Torment missiles burst only on a hit. Bystanders save
++		// separately and never receive the missile's direct damage.
++		if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++			const bool ice = projectileName == "iknife";
++			const bool tear = projectileName == "teardrop";
++			if (ice || tear || projectileName == "fmiss" || projectileName == "estrike") {
++				const ResRef burst(ice ? "iceburst" : (tear ? "tearspla" : "concuss"));
++				const unsigned int range = ice ? 60 : (tear ? 80 : 72);
++				for (int i = area->GetActorCount(true); i--;) {
++					auto actor = area->GetActor(i, true);
++					if (tear && (actor == target || actor == Owner)) continue;
++					if (actor->GetStat(IE_STATE_ID) & STATE_DEAD || Distance(actor, target) > range) continue;
++					core->ApplySpell(burst, actor, Owner, Level);
++				}
++			}
++		}
++
+ 		if (ExtFlags & PEF_RGB) {
+ 			target->SetColorMod(0xff, RGBModifier::ADD, ColorSpeed, RGB);
+ 		}
+@@ -624,6 +641,10 @@ ProjectileState Projectile::GetNextTravelState()
+ //Call this only if Extension exists!
+ int Projectile::CalculateExplosionCount() const
+ {
++	if (projectileName == "elytear" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		return std::min<int>(10, std::max<int>(1, Level));
++	}
++
+ 	// A stationary globe refreshes everyone inside for five seconds per level.
+ 	if (projectileName == "goinvul" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
+ 		int ticks = 5 * Level * core->Time.defaultTicksPerSec;
+@@ -1230,7 +1251,16 @@ void Projectile::SecondaryTarget()
+ 	}
+ 	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
+ 	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;
+-	std::vector<Actor*> actors = area->GetAllActorsInRadius(Pos, CalculateTargetFlag(), radius);
++	std::vector<Actor*> actors;
++	if (projectileName == "elytear" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		// Follow the original target for each meteor, not whoever happens
++		// to stand at the point where the first one landed.
++		auto actor = area->GetActorByGlobalID(Target);
++		if (!actor || actor->GetStat(IE_STATE_ID) & STATE_DEAD) return;
++		actors.push_back(actor);
++	} else {
++		actors = area->GetAllActorsInRadius(Pos, CalculateTargetFlag(), radius);
++	}
+ 	const bool holdUndead = projectileName == "holdund" && core->HasFeature(GFFlags::PST_STATE_FLAGS);
+ 	int hitDice = Level;
+ 	if (holdUndead) {
+diff --git a/gemrb/unhardcoded/pst/concuss.spl b/gemrb/unhardcoded/pst/concuss.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d6ec8fc1f198a077e0cbf6e2165bb60c4bda1ed
+GIT binary patch
+literal 2754
+zcmeIyNlHUe7)0U!#@NTc@4_QHa0gDriHIP$0$1SvK@-l4NvZ}GIQ0=o9(?Dffz;dU
+zbN7DVbzl8e^J_SN@%QJ?=@H|ataH+!20ur(RyBPrUGuv(RjY1sH{-4E+^sF0Hgk0D
+zR=;2?I(PlY?oVw+=WavZm(Ja$I68M*;^^FMi=%V5BaY79t~fe(BXM-@_QcV-+ZRXY
+z?m!%!yF+nw?vBLKxjPm|=k7!tox4+Ubnec?(YZSpN9XQB9G$yMadhsk#L>CC7Dwmq
+zMjV~HTXA&m?!?i#8;hfBHLAgo|K3B*_NwZmULK!BFK+++@4pWlmH(b>RqolW+_PP|
+zXTx&OmgSyJ%RSqcdp0ijY+dfzyxg;Wxn~1&&lcvMP0T&pn0q!d_iSbE+05Ltow;X2
+MbI+FMo-NM&H;X$!9smFU
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/elytear.pro b/gemrb/unhardcoded/pst/elytear.pro
+index 58594348e54723e449dd3a4fd47634ee76db7264..595b0cb2b7571a5712940cda827c8aa8796dbe9c 100644
+GIT binary patch
+delta 27
+gcmZo*Yhc?Tz{JDH00NBv85lGeCkm=ec3?UH07UHtZ2$lO
+
+delta 27
+gcmZo*Yhc?Tz{DfR00NBv85ooqCkm=ec3?UH07dWxcmMzZ
+
+diff --git a/gemrb/unhardcoded/pst/gemprjtl.ids b/gemrb/unhardcoded/pst/gemprjtl.ids
+index aa584976a1a143a42ffdac932eb5e2b6ecba00b3..d18e2e4f8bb211dda0453e16c546702331c6aad2 100644
+--- a/gemrb/unhardcoded/pst/gemprjtl.ids
++++ b/gemrb/unhardcoded/pst/gemprjtl.ids
+@@ -290,3 +290,4 @@ IDS V1.0
+ 292 LSTORM2
+ 293 CHOST2
+ 294 BSTORM2
++295 TEARDROP
+diff --git a/gemrb/unhardcoded/pst/iceburst.spl b/gemrb/unhardcoded/pst/iceburst.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..f91933214e618b1fe0557b53371775695fa7228e
+GIT binary patch
+literal 4194
+zcmd_rTT8=05C!1VvEJ+bekGQoA}Zb}DuN&s1*Is8g3tX0{(sc$OpZpv;DgMQOX;NK
+z%jsq}yLr67%bpLj?4xL4tMlOR^(~KBN3-9O1o9PGs{#3^)OfCzD<0=2N8i5^=h>?3
+zE2Sl8H&S&!Z%{Cx*HvB7?IKk$<T$&Ye=Znt+#rcoLBnzOKg5D@#|@Kc6-+wL`a>+3
+zcHAh5R>7>}tlz|fdB=^BXca6v&hC#`u<W=A60L$&$Jsa#Oa26=R-NA|60L$vYt`9!
+z5eu4*n<3FEXgSWtl~}OpxH%H7f^Emy_!A3u9JfHCRj}(gn<rwyzT=iiv<eO!XY)xc
+zIC9(yiB`dh<80oE1#QQzk!Tg1I?kRCV!?Ug8W3(h^|TKGJ#;(Q#aZb7Qr=72xqr`h
+zQv+#r_Vlp)RrdcoKkXus<CAua$o#Y`MCPZ}ADN$4d1QWC&5`+O)kfxT1n0Mc^S6TY
+z(_1ET{P%+M)7vVt|Hr}k>8%&p|Fhuyi{Sjr;QXuL{7!KGO>q8gaDF#9{~<X4DLDTn
+JIREw6{7-lk$+Z9g
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/teardrop.pro b/gemrb/unhardcoded/pst/teardrop.pro
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3a65a5c454645c94186d99bf3c42a7fb8f26a0b
+GIT binary patch
+literal 512
+zcmWFt@>d8m)H7gW&|m-oSD(n>5Cao18-oyHV8##w3b=VjMftd5lNtPC4L~Ob8<-n7
+S`TIKIa;+;j7~ql~(&7L+ZwU|p
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/tearspla.spl b/gemrb/unhardcoded/pst/tearspla.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..3478977639cf4db522be28c574c3d2d9e71084a2
+GIT binary patch
+literal 202
+zcmWFz@KFdeR8aU21q?920%K547Xgi6WS9jth>3v-ZX_ckNCp|ec#I4@3{1=r9tQ(R
+M9RouOvO)|t0NPy(X#fBK
+
+literal 0
+HcmV?d00001
+

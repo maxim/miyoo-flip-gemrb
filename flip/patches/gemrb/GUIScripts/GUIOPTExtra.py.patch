@@ -1,0 +1,37 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/GUIOPTExtra.py b/gemrb/GUIScripts/GUIOPTExtra.py
+index ed492ed6aec32f686bf4ce1ecfa0998d4eefc840..2c1cb17b728207592e9aeb9411142250946e2fca 100644
+--- a/gemrb/GUIScripts/GUIOPTExtra.py
++++ b/gemrb/GUIScripts/GUIOPTExtra.py
+@@ -7,6 +7,7 @@
+ 
+ import configparser
+ 
++import Flip
+ import GemRB
+ import GameCheck
+ import GUIOPTControls
+@@ -53,6 +54,10 @@ def OpenGemRBOptionsWindow ():
+ 	Button2 = Window.GetControl (1)
+ 	Button2.OnPress (OpenINIConfigWindow)
+ 	Button2.SetText ("Hidden options")
++	if Flip.Enabled ():
++		# The rows don't fit on the handheld screen. An invalid frame rate
++		# here can prevent the game from starting.
++		Button2.SetDisabled (True)
+ 
+ 	Back = Window.GetControl (2)
+ 	Back.OnPress (Window.Close)
+@@ -346,7 +351,8 @@ def OpenGUIEnhancementsWindow ():
+ 	GUIOPTControls.OptHelpText (controlIDs["help"], desc[0])
+ 
+ 	GUIOPTControls.OptDone (CloseConfigWindow, controlIDs["done"])
+-	GUIOPTControls.OptCancel (Window.Close, controlIDs["cancel"])
++	# what changed stays changed either way, so keep it for the next time
++	GUIOPTControls.OptCancel (CloseConfigWindow, controlIDs["cancel"])
+ 
+ 	GUIOPTControls.OptCheckbox (desc[1], controlIDs["1"], controlIDs["1t"], title[1], 'GUIEnhancements', None, GE_CONTAINERS, True)
+ 	GUIOPTControls.OptCheckbox (desc[2], controlIDs["2"], controlIDs["2t"], title[2], 'GUIEnhancements', None, GE_TRY_IDENTIFY_ON_TRANSFER, True)

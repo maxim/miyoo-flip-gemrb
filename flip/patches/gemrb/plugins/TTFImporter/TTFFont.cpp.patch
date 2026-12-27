@@ -1,0 +1,26 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/TTFImporter/TTFFont.cpp b/gemrb/plugins/TTFImporter/TTFFont.cpp
+index 5f364159dde83079cba26c51ef1a0704c34ffc7c..128ee13d20226b108a885e0dece5f6c20440656a 100644
+--- a/gemrb/plugins/TTFImporter/TTFFont.cpp
++++ b/gemrb/plugins/TTFImporter/TTFFont.cpp
+@@ -7,6 +7,7 @@
+ #include "Interface.h"
+ #include "Sprite2D.h"
+ 
++#include "Flip/Flip.h"
+ #include "Logging/Logging.h"
+ #include "Strings/Iconv.h"
+ #include "Video/Video.h"
+@@ -28,7 +29,8 @@ const Glyph& TTFFont::AliasBlank(ieWord chr) const
+ 
+ const Glyph& TTFFont::GetGlyph(ieWord chr) const
+ {
+-	if (!core->TLKEncoding.multibyte) {
++	// Handheld text is already UTF-16. Converting it again would break accents.
++	if (!core->TLKEncoding.multibyte && !Flip::Enabled()) {
+ 		char* oldchar = (char*) &chr;
+ 		ieWord unicodeChr = 0;
+ 		char* newchar = (char*) &unicodeChr;

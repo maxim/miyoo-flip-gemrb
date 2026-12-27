@@ -1,0 +1,141 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] PST: keep playing on canceled saves and loads
+
+Opening Load from Options quit the current game before the player
+picked a save. Show the confirmation after selection and only load
+that slot if the player agrees.
+
+Canceling a save or failing to write it could still return to the
+title screen. Check whether saving is allowed, distinguish ordinary
+saves from Save and Quit, and quit only on success.
+
+diff --git a/gemrb/GUIScripts/pst/GUILOAD.py b/gemrb/GUIScripts/pst/GUILOAD.py
+index 06028a02ca4bad32149cf0d959bfbbfe5ac0717d..c2cb792a3a2a62c355467286b520c8e3b67609be 100644
+--- a/gemrb/GUIScripts/pst/GUILOAD.py
++++ b/gemrb/GUIScripts/pst/GUILOAD.py
+@@ -8,6 +8,7 @@
+ 
+ import GemRB
+ import GUICommon
++import GUIOPT
+ import LoadScreen
+ from GameCheck import MAX_PARTY_SIZE
+ from GUIDefines import *
+@@ -115,6 +116,12 @@ def ScrollBarPress ():
+ 	return
+ 
+ def LoadGamePress ():
++	if GemRB.GetView ("GC"):
++		GUIOPT.OpenLoadMsgWindow (LoadChosenGame)
++	else:
++		LoadChosenGame ()
++
++def LoadChosenGame ():
+ 	if LoadWindow:
+ 		LoadWindow.Close ()
+ 	Pos = GemRB.GetVar ("TopIndex")+GemRB.GetVar ("LoadIdx")
+diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
+index 71e27f27b60501786e0cbac66e3c3580fe8a035d..0649341a2ecedd833651fcfcd1aa719f5dd83c86 100644
+--- a/gemrb/GUIScripts/pst/GUIOPT.py
++++ b/gemrb/GUIScripts/pst/GUIOPT.py
+@@ -52,10 +52,10 @@ def InitOptionsWindow (Window):
+ 	LoadGameString = GemRB.GetString (2592)
+ 	NewString = " ".join(LoadGameString.split())
+ 	LoadButton.SetText (NewString)
+-	LoadButton.OnPress (OpenLoadMsgWindow)
++	LoadButton.OnPress (LoadGame)
+ 
+ 	# Save Game
+-	ConfigOptButton(Window.GetControl (3), 20639, GUISAVE.OpenSaveWindow)
++	ConfigOptButton(Window.GetControl (3), 20639, SaveGame)
+ 
+ 	# Video Options
+ 	ConfigOptButton(Window.GetControl (4), 28781, OpenVideoOptionsWindow)
+@@ -268,13 +268,13 @@ def OpenAutopauseOptionsWindow ():
+ ###################################################
+ ###################################################
+ 
+-def OpenLoadMsgWindow ():
++def OpenLoadMsgWindow (load):
+ 	Window = GemRB.LoadWindow (3, "GUIOPT")
+ 
+ 	# Load
+ 	Button = Window.GetControl (0)
+ 	Button.SetText (28648)
+-	Button.OnPress (LoadGame)
++	Button.OnPress (load)
+ 
+ 	# Cancel
+ 	Button = Window.GetControl (1)
+@@ -289,7 +289,7 @@ def OpenLoadMsgWindow ():
+ 
+ 
+ def LoadGame ():
+-	GemRB.QuitGame ()
++	# the game goes on if they cancel
+ 	GemRB.SetNextScript ('GUILOAD')
+ 
+ 
+@@ -302,8 +302,9 @@ def OpenQuitMsgWindow ():
+ 	# Save
+ 	Button = Window.GetControl (0)
+ 	Button.SetText (28645)
+-	Button.OnPress (SaveGame)
+-	if GemRB.GetView("GC") is not None:
++	Button.OnPress (SaveAndQuit)
++	canSave = GemRB.CanSave ()
++	if canSave:
+ 		Button.SetState (IE_GUI_BUTTON_ENABLED)
+ 	else:
+ 		Button.SetState (IE_GUI_BUTTON_DISABLED)
+@@ -321,7 +322,7 @@ def OpenQuitMsgWindow ():
+ 
+ 	# The game has not been saved ....
+ 	Text = Window.GetControl (3)
+-	Text.SetText (39430)  # or 39431 - cannot be saved atm
++	Text.SetText (39430 if canSave else 39431)
+ 
+ 	Window.ShowModal (MODAL_SHADOW_GRAY)
+ 	return
+@@ -331,6 +332,11 @@ def QuitGame ():
+ 	GemRB.SetNextScript ('Start')
+ 
+ def SaveGame ():
++	GemRB.SetVar ("QuitAfterSave", 0)
++	if GemRB.CanSave ():
++		GUISAVE.OpenSaveWindow ()
++
++def SaveAndQuit ():
+ 	GemRB.SetVar ("QuitAfterSave", 1)
+ 	GUISAVE.OpenSaveWindow ()
+ 
+diff --git a/gemrb/GUIScripts/pst/GUISAVE.py b/gemrb/GUIScripts/pst/GUISAVE.py
+index 5af2cad63da86fb0dec16ff6c9a76c8270888351..54d3618ececed68f993e33692f8dfc1b1e94bc3e 100644
+--- a/gemrb/GUIScripts/pst/GUISAVE.py
++++ b/gemrb/GUIScripts/pst/GUISAVE.py
+@@ -280,18 +280,15 @@ def ConfirmedSaveGame ():
+ 	game = None
+ 	if Pos < len(Games):
+ 		game = Games[Pos]
+-	GemRB.SaveGame (game, Slotname, -1, CurrentPreview)
++	failed = GemRB.SaveGame (game, Slotname, -1, CurrentPreview)
++	if GemRB.GetVar ("QuitAfterSave") and not failed:
++		GUIOPT.QuitGame ()
+ 
+ def QuickSavePressed():
+ 	if GemRB.CanSave():
+ 		GemRB.SaveGame (1, -1, GemRB.GetGamePreview ())
+ 
+-# Exit either back to game or to the Start window
+ def CloseSaveWindow ():
+ 	OpenSaveWindow ()
+-	if GemRB.GetVar ("QuitAfterSave"):
+-		GemRB.QuitGame ()
+-		GemRB.SetNextScript ("Start")
+-		return
+-
+-	GUIOPT.OpenOptionsWindow ()
++	if GemRB.GetView ("WIN_TOP"): # or it was opened straight from the game
++		GUIOPT.OpenOptionsWindow ()

@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: remember position and facing for SavePlace
+
+Guards could return to the wrong spot. SavePlace takes no arguments,
+unlike SaveLocation. Store the current position and restore the saved
+orientation on arrival.
+
+Classic ACTION.IDS declares SavePlace() without arguments. Twelve
+original scripts call it, including 0600AELN. A GemRB test checked the
+saved coordinates. Restoring the saved facing follows the audit.
+
+Reported in b5635's AI audit of Torment (A19):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index afbeeca7fa493d4d7aad1af8c2b418adfd2ddc90..7c960409bb87b43b2cb5d113691b7f9b130ae244 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -992,6 +992,11 @@ void GameScript::VerbalConstant(Scriptable* Sender, Holder<Action> parameters)
+ //bg2 - variable
+ void GameScript::SaveLocation(Scriptable* Sender, Holder<Action> parameters)
+ {
++	// PST calls this SavePlace(), with no variable or point.
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		SetSavedLocation(Sender, std::move(parameters));
++		return;
++	}
+ 	if (parameters->variable0Parameter.IsEmpty()) {
+ 		parameters->variable0Parameter = "LOCALSsavedlocation";
+ 	}
+@@ -1393,6 +1398,9 @@ void GameScript::ReturnToSavedLocation(Scriptable* Sender, Holder<Action> parame
+ 	if (!actor->InMove()) {
+ 		// we should probably instead keep retrying until we reach dest
+ 		actor->ClearPath();
++		if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++			actor->SetOrientation(ClampToOrientation(actor->GetBase(IE_SAVEDFACE)), false);
++		}
+ 		Sender->ReleaseCurrentAction();
+ 	}
+ }

@@ -1,0 +1,74 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/DialogHandler.cpp b/gemrb/core/DialogHandler.cpp
+index bc8ce3b6ece212f0702f35287e689cf9108e7714..d961f71c764e51de72cf8f6d52e514c3bc9c58ea 100644
+--- a/gemrb/core/DialogHandler.cpp
++++ b/gemrb/core/DialogHandler.cpp
+@@ -15,6 +15,8 @@
+ #include "ScriptEngine.h"
+ #include "TableMgr.h"
+ 
++#include "Flip/Flip.h"
++#include "Flip/Place.h"
+ #include "GUI/GameControl.h"
+ #include "GUI/TextArea.h"
+ #include "GameScript/GameScript.h"
+@@ -95,7 +97,11 @@ bool DialogHandler::InitDialog(Scriptable* spk, Scriptable* tgt, const ResRef& d
+ 	if (initialState == -1) {
+ 		initialState = dlg->FindFirstState(tgt);
+ 	} else {
+-		if (originalTargetID == targetID) {
++		// When two NPCs alternate lines in a PST scene, follow the explicit link
++		// back to the original speaker. Re-evaluating starts the scene over.
++		bool npcScene = si != ieDword(-1) && core->HasFeature(GFFlags::PST_STATE_FLAGS) &&
++				spk->Type == ST_ACTOR && !spk->As<Actor>()->InParty;
++		if (originalTargetID == targetID && !npcScene) {
+ 			initialState = dlg->FindFirstState(tgt);
+ 			if (initialState < 0) {
+ 				initialState = si;
+@@ -382,7 +388,7 @@ static constexpr int GE_DIM_SPOKEN_CHOICES = 128;
+ 
+ const std::unordered_set<ieStrRef>* DialogHandler::SpokenChoices() const
+ {
+-	if (!(core->GetDictionary().Get("GUIEnhancements", 0) & GE_DIM_SPOKEN_CHOICES)) {
++	if (!Flip::Enabled() && !(core->GetDictionary().Get("GUIEnhancements", 0) & GE_DIM_SPOKEN_CHOICES)) {
+ 		return nullptr;
+ 	}
+ 	const auto it = spokenChoices.find(dlg->resRef);
+@@ -424,7 +430,7 @@ bool DialogHandler::DialogChoose(unsigned int choose)
+ 			EndDialog();
+ 			return false;
+ 		}
+-		DialogChooseInitial(target, tgta);
++		if (!Flip::RestoringDialogue()) DialogChooseInitial(target, tgta);
+ 	} else {
+ 		if (!ds || ds->transitionsCount <= choose) {
+ 			return false;
+@@ -453,10 +459,12 @@ bool DialogHandler::DialogChoose(unsigned int choose)
+ 	}
+ 
+ 	std::vector<SelectOption> dialogOptions;
+-	int idx = GetDialogOptions(ds, dialogOptions, target, SpokenChoices());
++	int idx = Flip::RestoringDialogue() ? Flip::RestoreReplies(*ds, dialogOptions) : GetDialogOptions(ds, dialogOptions, target, SpokenChoices());
++	if (Flip::Enabled()) Flip::RememberReplies(dialogOptions);
+ 	String tmp;
+ 	ta->SetColor(displaymsg->GetSpeakerColor(tmp, speaker), TextArea::COLOR_SELECTED);
+ 	ta->SetSelectOptions(dialogOptions, true);
++	Flip::Speech(*target, ds->StrRef, dialogOptions);
+ 	ControlEventHandler handler = [this](const Control* c) {
+ 		DialogChoose(c->GetValue());
+ 	};
+@@ -534,6 +542,11 @@ bool DialogHandler::IsTarget(const Scriptable* scr) const
+ 	return targetID == scr->GetGlobalID();
+ }
+ 
++ResRef DialogHandler::GetDialogName() const
++{
++	return dlg ? dlg->resRef : ResRef();
++}
++
+ ScriptID DialogHandler::SetTarget(const Scriptable* scr)
+ {
+ 	return SetVar("DLG_TARGET", targetID, scr);

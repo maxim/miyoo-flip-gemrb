@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:36 -0500
+Subject: [PATCH] PST: limit Hold Undead by distance and hit dice
+
+Hold Undead could affect too many creatures. Take the nearest undead
+up to the target count and caster's HD budget.
+
+Packed a new SPL V1 in Python using two level ranges so only stronger
+undead save. Approximate the random 5-20 extra seconds with 12.
+
+The classic SPWI307 description gives a shared HD limit, one to three
+victims and extra time of 5-20 seconds. The nearest-first choice
+follows the audit. The fixed extra time here is an approximation.
+
+Reported in b5635's AI audit of Torment (S18):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index 78ba96af68b2e4f894d611acb48431878517a3eb..31e0dcb54c6e77415f3d30f44ffe2164a3fbc362 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -1231,6 +1231,13 @@ void Projectile::SecondaryTarget()
+ 	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
+ 	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;
+ 	std::vector<Actor*> actors = area->GetAllActorsInRadius(Pos, CalculateTargetFlag(), radius);
++	const bool holdUndead = projectileName == "holdund" && core->HasFeature(GFFlags::PST_STATE_FLAGS);
++	int hitDice = Level;
++	if (holdUndead) {
++		std::stable_sort(actors.begin(), actors.end(), [this](const Actor* a, const Actor* b) {
++			return Distance(Pos, a->Pos) < Distance(Pos, b->Pos);
++		});
++	}
+ 	bool first = true;
+ 	uint32_t time = core->GetGame()->GameTime;
+ 	for (const Actor* actor : actors) {
+@@ -1247,6 +1254,12 @@ void Projectile::SecondaryTarget()
+ 			continue;
+ 		}
+ 
++		// Hold the closest 1d3 undead that fit the caster's HD budget.
++		if (holdUndead) {
++			hitDice -= int(actor->GetXPLevel(true));
++			if (hitDice < 0 || extensionTargetCount <= 0) break;
++		}
++
+ 		if (Extension->AFlags & PAF_CONE && !InCone(actor, cone)) {
+ 			continue;
+ 		}
+diff --git a/gemrb/unhardcoded/pst/holdund.spl b/gemrb/unhardcoded/pst/holdund.spl
+index ff2e72c2543f93181cd10ad9ad2b7b8746e12a01..073430626b3cc3166de22be041619a2ad249968d 100644
+GIT binary patch
+literal 4194
+zcmbu<xl6=Q5XbRf#{0hSgRrQGh!-MiVPj*VAPU;p2x23G2sSo0Ha0dkHa7mFn)hBt
+zcZ}mO7#3!a&we*~$>#WQKR;Q`^N(@^Z;kxq|MRv;OrzG6N(A~!W*JaC>Nfr?D-=I3
+zOo6^%1<s#VT|-?hxO5;@Cl8R&9KTm}<!+Z%LaXA^_xZ;O?TTw*5+|Wkap`v$6S@`G
+z#w1Qcuj11FFedaXu7gROgh9on{bo!UR$Ld8I0>VQOUK8UFs`^BCUFub6_?h5F%?%}
+z*sABZk4c<_JkF|1>&2K*Q``WPI0-X~OY6#*FsHa7CUFwx6_?hZF=0V*BTV8XEGjOY
+zC&q*&#f>qEldz(=bUqmq))Y6vBu>J*;?j9%OxRG|6q7g!n~F=<2V=r^>8?Qy;a(B%
+zD_OW&E*Sl|C#ARl@<D`7{XI|ma27p%>Fs`4T~A+nyPrGz(%b!6XJ2}|AO1C-^^xB0
+zFFX6v+x_rw@$A3!c7My+m)`F0IQ!Du{at5Ydb_{p>`QO=51f7J?f#LoFTLGAb@rvV
+z`)AI+^mhN;*_Yn#Upo8J+x;tNUwXTL<Lpas_wSs2>Fxf#voF2fe{lAtxBHLIzVvqg
+m$=R3Q?ms*G(%bzPXJ2}||LW{ZZ};Dved+D~yR$F-Z~afpKw5<W
+
+literal 818
+zcmWFz@KFdeR8U|5g8FGQKokV9z!=zRM(o01Q5184B1J&V!LSL77EB>b5s;A}Q8o|*
+z4j92=a4wVqQpbrR$jHEi!iR7`>UdDZ85x*S_y~3UDB_F^*a8M*o(P&cRun#j15zi6
+zBF>2BFN8WdG<EDyelE~QAU8nVYXoGapr}OWpsEL{B}M%-64jp|QT;Cx)$0I*kQDdF
+Kk*IzGLG=I*s1e@)
+

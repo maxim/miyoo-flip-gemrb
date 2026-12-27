@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] Spell: honor the friendly header flag in PST
+
+Damaging spells that should count as attacks were marked friendly.
+Torment sets bit 2 for friendly abilities, so skip the hostile flag
+when that bit is set rather than when it's clear.
+
+diff --git a/gemrb/core/Spell.cpp b/gemrb/core/Spell.cpp
+index a3188db66edd0bd1b976581f46e81fe76c46d8de..3c9cb96dde1cabcbec7a9530ffa1d23ef88b691d 100644
+--- a/gemrb/core/Spell.cpp
++++ b/gemrb/core/Spell.cpp
+@@ -202,7 +202,7 @@ EffectQueue Spell::GetEffectBlock(Scriptable* self, const Point& pos, int block_
+ 		} else {
+ 			features = &ext_headers[block_index].features;
+ 			count = ext_headers[block_index].features.size();
+-			if (tables.pstflags && !(ext_headers[block_index].Hostile & 4)) {
++			if (tables.pstflags && (ext_headers[block_index].Hostile & 4)) {
+ 				pstFriendly = true;
+ 			}
+ 		}

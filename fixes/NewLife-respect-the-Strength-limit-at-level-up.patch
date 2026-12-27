@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] NewLife: respect the Strength limit at level up
+
+The exception for exceptional Strength allowed another increase even
+at the higher level-up cap. Only allow it at 18.
+
+diff --git a/gemrb/GUIScripts/pst/NewLife.py b/gemrb/GUIScripts/pst/NewLife.py
+index 235ec870aeab59761971de6ba564566a6248ccb7..abfd6fefa006c4ee322516ebe6fd0b4062d7476d 100644
+--- a/gemrb/GUIScripts/pst/NewLife.py
++++ b/gemrb/GUIScripts/pst/NewLife.py
+@@ -364,7 +364,7 @@ def IncreasePress():
+ 		return
+ 	Pressed = GemRB.GetVar("Pressed")
+ 	Sum = GemRB.GetPlayerStat(1, StatIDs[Pressed], 1)
+-	if Sum >= StatLimit[Pressed] and (StatIDs[Pressed] != IE_STR or GemRB.GetPlayerStat(1, IE_STREXTRA, 1) == 100):
++	if Sum >= StatLimit[Pressed] and (StatIDs[Pressed] != IE_STR or Sum > 18 or GemRB.GetPlayerStat(1, IE_STREXTRA, 1) == 100):
+ 		return
+ 
+ 	TotPoints = TotPoints-1

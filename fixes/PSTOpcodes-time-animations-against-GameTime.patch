@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:31 -0500
+Subject: [PATCH] PSTOpcodes: time animations against GameTime
+
+A spell animation could outlast its effect. Duration is an expiry on
+the game clock, not a count from the current session. Subtract
+GameTime when setting the remaining animation lifetime.
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 3328450d1a69d64e90a7da84c84dcc7b12dc7822..c693c88e8861da37234cc11dc82b7b8b4e5bf538 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -185,7 +185,7 @@ int fx_play_bam_blended(Scriptable* Owner, Actor* target, Effect* fx)
+ 			//four cycles, duration is in millisecond
+ 			sca->SetDefaultDuration(sca->GetSequenceDuration(core->Time.defaultTicksPerSec));
+ 		} else {
+-			sca->SetDefaultDuration(fx->Duration - core->GetGame()->Ticks);
++			sca->SetDefaultDuration(fx->Duration - core->GetGame()->GameTime);
+ 		}
+ 	}
+ 	//convert it to an area VVC
+@@ -283,7 +283,7 @@ int fx_play_bam_not_blended(Scriptable* Owner, Actor* target, Effect* fx)
+ 	if (playonce) {
+ 		sca->PlayOnce();
+ 	} else {
+-		sca->SetDefaultDuration(fx->Duration - core->GetGame()->Ticks);
++		sca->SetDefaultDuration(fx->Duration - core->GetGame()->GameTime);
+ 	}
+ 	auto twin = sca->DetachTwin();
+ 
+@@ -1000,7 +1000,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 			if (!target->HasVVCCell("S061GLWB")) {
+ 				auto sca = gamedata->GetScriptedAnimation("S061GLWB", false);
+ 				if (sca) {
+-					sca->SetDefaultDuration(fx->Duration - core->GetGame()->Ticks);
++					sca->SetDefaultDuration(fx->Duration - core->GetGame()->GameTime);
+ 					target->AddVVCell(std::move(sca));
+ 				}
+ 			}

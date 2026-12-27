@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] GUIOPT: pass integer gamma values in PST
+
+The brightness and gamma sliders passed floats to an integer API under
+Python 3. Use integer division for both settings.
+
+diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
+index 658cc71e10b412339063683034b8a39703816b86..71e27f27b60501786e0cbac66e3c3580fe8a035d 100644
+--- a/gemrb/GUIScripts/pst/GUIOPT.py
++++ b/gemrb/GUIScripts/pst/GUIOPT.py
+@@ -117,7 +117,7 @@ def OpenVideoOptionsWindow ():
+ 	
+ def GammaFeedback (feedback_ref):
+ 	GemRB.GetView ("OPTHELP").SetText (feedback_ref)
+-	GemRB.SetGamma (GemRB.GetVar("Brightness Correction")/5,GemRB.GetVar("Gamma Correction")/20)
++	GemRB.SetGamma (GemRB.GetVar ("Brightness Correction") // 5, GemRB.GetVar ("Gamma Correction") // 20)
+ 	return
+ 
+ ###################################################

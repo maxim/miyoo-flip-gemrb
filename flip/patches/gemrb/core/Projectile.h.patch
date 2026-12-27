@@ -1,0 +1,21 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Projectile.h b/gemrb/core/Projectile.h
+index 78974b8e1bc0a9914892e672ee4e4b5dc2e9248c..e7b315b0453acd06ede197cfab4a53cc09f4ef64 100644
+--- a/gemrb/core/Projectile.h
++++ b/gemrb/core/Projectile.h
+@@ -209,7 +209,12 @@ struct ProjectileExtension {
+ 	Gem_Polygon wall;
+ };
+ 
++namespace Flip {
++	class Continuation;
++}
++
+ class GEM_EXPORT Projectile {
++	friend class Flip::Continuation;
+ public:
+ 	Projectile() noexcept;
+ #if _MSC_VER

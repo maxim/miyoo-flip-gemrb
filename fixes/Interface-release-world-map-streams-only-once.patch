@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:19 -0500
+Subject: [PATCH] Interface: release world map streams only once
+
+Loading a damaged world map could delete the same stream twice. The
+importer takes ownership even if Open fails, so clear both pointers
+before jumping to cleanup.
+
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index d73381b8203f1a21f279fba46aff9fd7b317c2d1..a9e2572afa66739addf2115c70e87146686c7744 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -2591,11 +2591,15 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
+ 
+ 	// Load WMP (WorldMap) file
+ 	if (!wmpMgr) goto cleanup;
+-	if (!wmpMgr->Open(wmpStr1, wmpStr2)) goto cleanup;
++	{
++		// it deletes both, even when they're broken
++		bool opened = wmpMgr->Open(wmpStr1, wmpStr2);
++		wmpStr1 = nullptr;
++		wmpStr2 = nullptr;
++		if (!opened) goto cleanup;
++	}
+ 
+ 	newWorldmap = wmpMgr->GetWorldMapArray();
+-	wmpStr1 = nullptr;
+-	wmpStr2 = nullptr;
+ 
+ 	LoadProgress(20);
+ 	// Unpack SAV (archive) file to Cache dir, if we haven't done it above

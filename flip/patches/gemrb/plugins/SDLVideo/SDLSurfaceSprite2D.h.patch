@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.h b/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.h
+index c99568289af53d12e789dff48503932ff41fe244..d311a2383204eeb71e467a0e675692fc800458db 100644
+--- a/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.h
++++ b/gemrb/plugins/SDLVideo/SDLSurfaceSprite2D.h
+@@ -33,6 +33,7 @@ protected:
+ 	virtual void OnSurfaceUpdate() const noexcept {}
+ 
+ private:
++	void ApplyPalette() const noexcept;
+ 	void EnsureShadedPalette() const noexcept;
+ 	bool NeedToReshade(const Color* tint, BlitFlags flags) const noexcept;
+ 	bool NeedToUpdatePalette() const noexcept;

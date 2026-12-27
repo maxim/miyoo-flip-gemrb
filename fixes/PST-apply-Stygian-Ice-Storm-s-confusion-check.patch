@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:34 -0500
+Subject: [PATCH] PST: apply Stygian Ice Storm's confusion check
+
+The falling ice never tested for confusion. Set the impact spell in
+GemRB's istorm.pro to ISTORM with Python so it uses the existing
+helper.
+
+The classic SPWI705 description (51083) calls for a confusion check.
+The existing GemRB helper was not connected to the projectile.
+
+Reported in b5635's AI audit of Torment (S20):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/istorm.pro b/gemrb/unhardcoded/pst/istorm.pro
+index 7a91404d97488f088ee55b6a3dc792d7e1a7dee8..99f9de85d86499d8feedcfc094dbfeb3d46f4c71 100644
+GIT binary patch
+delta 19
+acmZo*Yhat;!{!+r;veKY(Qw@&MkW9{c?IGC
+
+delta 13
+UcmZo*Yhat;GueS@%OXZ503J#N7XSbN
+

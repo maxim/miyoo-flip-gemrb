@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] GUIMG: respect contingency targets and exclusions
+
+A contingency for the caster could help a nearby creature instead.
+Select the only available target by its zero-based index. Match
+exclusions without regard to case and only grant a manual release
+ability for sequencers.
+
+diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
+index 22ad53bbd553f888e6b9ef7b96e8080b61483472..87740b76f4f1490db75f2b434780e3ccb6b912dc 100644
+--- a/gemrb/GUIScripts/GUIMG.py
++++ b/gemrb/GUIScripts/GUIMG.py
+@@ -504,7 +504,7 @@ def OpenSequencerWindow ():
+ 
+ 		TargSelect.OnSelect (ContingencyHelpTarget)
+ 		if Target:
+-			TargSelect.SetOptions ([ContTarg[0][0]], "ContTarg", 1)
++			TargSelect.SetOptions ([ContTarg[0][0]], "ContTarg", 0)
+ 		else:
+ 			TargSelect.SetOptions ([elem[0] for elem in ContTarg], "ContTarg", 0)
+ 
+@@ -639,7 +639,7 @@ def BuildSpellList (pc, spelltype, level):
+ 			continue
+ 
+ 		spell = s["SpellResRef"]
+-		if spell in Exclusions[level]:
++		if spell.upper () in Exclusions[level]:
+ 			continue
+ 		SpellList[spell] = s["MemoCount"]
+ 	return
+@@ -667,8 +667,8 @@ def ContingencyOk ():
+ 		GemRB.ApplyEffect (pc, "Sequencer:Store", 0, 0, Spell1, Spell2, Spell3, Source)
+ 	else:
+ 		GemRB.ApplyEffect (pc, "CastSpellOnCondition", GemRB.GetVar ("ContTarg"), GemRB.GetVar ("ContCond"), Spell1, Spell2, Spell3, Source)
+-	#set the innate
+-	if GemRB.LearnSpell (pc, Source+"d", LS_MEMO):
++	#set the innate that releases it, contingencies go off by themselves
++	if Target == 2 and GemRB.LearnSpell (pc, Source+"d", LS_MEMO):
+ 		GemRB.Log (LOG_ERROR, "ContingencyOk", "Failed to learn sequencer/contingency!")
+ 	OtherWindow.Close ()
+ 	return
+@@ -750,7 +750,7 @@ def LoadExclusions():
+ 			spell = ExclusionTable.GetValue (j, i, GTV_STR)
+ 			if spell[0]=="*":
+ 				break
+-			Exclusions[i].append (spell.lower())
++			Exclusions[i].append (spell.upper())
+ 
+ 	return
+ 

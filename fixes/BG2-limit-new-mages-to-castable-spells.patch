@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] BG2: limit new mages to castable spells
+
+First-level mages could learn spells from all nine levels. Set the
+first row of splwizkn to two first-level spells and ignore learnable
+levels without a matching spell slot.
+
+diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
+index 92742fa98a938629e5bd6907045ac91bcd468493..6ee5a4698f6b71ae7bf34abf0df7a54b825ad169 100644
+--- a/gemrb/GUIScripts/LUSpellSelection.py
++++ b/gemrb/GUIScripts/LUSpellSelection.py
+@@ -188,6 +188,10 @@ def OpenSpellsWindow (actor, table, level, diff, kit=0, gen=0, recommend=True, b
+ 		PreviousPoints = SpellLearnTable.GetValue (str(level - diff), str(i + 1), GTV_INT)
+ 		SpellsSelectPointsLeft[i] = SpellLearnTable.GetValue (str(level), str(i + 1), GTV_INT) - PreviousPoints
+ 
++		# the table has numbers for all nine spell levels, whatever the mage's own level
++		if GameCheck.IsBG2OrEE () and not SpellsToMemoTable.GetValue (str(level), str(i + 1), GTV_INT):
++			SpellsSelectPointsLeft[i] = 0
++
+ 		if SpellsSelectPointsLeft[i] <= 0:
+ 			continue
+ 		SpellsSelectPointsLeft[i] += GetBonusSlots (KitMask, SpellBookType, i, className)
+diff --git a/gemrb/unhardcoded/bg2/splwizkn.2da b/gemrb/unhardcoded/bg2/splwizkn.2da
+index 611e20ec553e828b7a03a5864ad37d15a2c084da..804478f1136d0ea1189397d814903cfc5ab86830 100644
+--- a/gemrb/unhardcoded/bg2/splwizkn.2da
++++ b/gemrb/unhardcoded/bg2/splwizkn.2da
+@@ -1,7 +1,7 @@
+ 2DA V1.0
+ 0
+         1   2   3   4   5   6   7   8   9
+-1       7   6   5   5   4   4   3   2   2
++1       2   0   0   0   0   0   0   0   0
+ 2       7   6   5   5   4   4   3   2   2
+ 3       7   6   5   5   4   4   3   2   2
+ 4       7   6   5   5   4   4   3   2   2

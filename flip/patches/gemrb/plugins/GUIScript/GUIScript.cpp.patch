@@ -1,0 +1,40 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
+index ad9f9e43d0106303c70c39306eb953e83f18390a..394d07c1c4a38d2dbc4bd6545cfe60031c8c402b 100644
+--- a/gemrb/plugins/GUIScript/GUIScript.cpp
++++ b/gemrb/plugins/GUIScript/GUIScript.cpp
+@@ -10,6 +10,7 @@
+ #include "DataFileMgr.h"
+ #include "DisplayMessage.h"
+ #include "EffectQueue.h"
++#include "FlipModule.h"
+ #include "Game.h"
+ #include "GameData.h"
+ #include "Interface.h"
+@@ -13202,6 +13203,7 @@ bool GUIScript::Init(void)
+ 	if (PyImport_AppendInittab("_GemRB", PyInit__GemRB) == -1) {
+ 		return false;
+ 	}
++	if (PyImport_AppendInittab("Flip", PyInit_Flip) == -1) return false;
+ 
+ 	Py_Initialize();
+ 	if (!Py_IsInitialized()) {
+@@ -13437,6 +13439,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
+ 	}
+ 	if (!pyModule) {
+ 		PyErr_Print();
++		Flip::ScriptFailed();
+ 		return nullptr;
+ 	}
+ 	PyObject* dict = PyModule_GetDict(pyModule);
+@@ -13456,6 +13459,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
+ 	if (!pValue) {
+ 		if (PyErr_Occurred()) {
+ 			PyErr_Print();
++			Flip::ScriptFailed();
+ 		}
+ 	}
+ 	Py_DECREF(pyModule);

@@ -1,0 +1,35 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/Container.py b/gemrb/GUIScripts/Container.py
+index 467d8b2c67bc014956217eed77d3929498783cea..3dd82adc03cf46de695ace340d23e8af6597a65c 100644
+--- a/gemrb/GUIScripts/Container.py
++++ b/gemrb/GUIScripts/Container.py
+@@ -3,6 +3,8 @@
+ # SPDX-License-Identifier: GPL-2.0-or-later
+ 
+ import GemRB
++import Flip
++import FlipLoot
+ import GameCheck
+ import GUICommon
+ import InventoryCommon
+@@ -107,6 +109,9 @@ def RedrawContainerWindow ():
+ def OpenContainerWindow ():
+ 	global ContainerWindow, Container
+ 
++	if Flip.Enabled ():
++		return FlipLoot.Open ()
++
+ 	if ContainerWindow:
+ 		return
+ 
+@@ -222,6 +227,7 @@ def OpenContainerWindow ():
+ def CloseContainerWindow ():
+ 	global ContainerWindow
+ 
++	FlipLoot.Close ()
+ 	if not ContainerWindow:
+ 		return
+ 

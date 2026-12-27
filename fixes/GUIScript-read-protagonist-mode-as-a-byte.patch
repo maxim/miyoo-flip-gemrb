@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] GUIScript: read protagonist mode as a byte
+
+Torment could use the wrong death rule and look for a window it
+doesn't have. The B format writes one byte, leaving the rest of the
+enum uninitialized. Read a byte and convert it to ProtagonistMode.
+
+diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
+index d8e5dca7229e0a50cd65c8f59e89e0b73ca53870..e1d90a8fb5d8f5fd91ba939183fba312c83ad084 100644
+--- a/gemrb/plugins/GUIScript/GUIScript.cpp
++++ b/gemrb/plugins/GUIScript/GUIScript.cpp
+@@ -3052,12 +3052,12 @@ works only after a LoadGame().\n\
+ 
+ static PyObject* GemRB_GameSetProtagonistMode(PyObject* /*self*/, PyObject* args)
+ {
+-	ProtagonistMode mode;
++	unsigned char mode = 0;
+ 	PARSE_ARGS(args, "B", &mode);
+ 
+ 	GET_GAME();
+ 
+-	game->SetProtagonistMode(mode);
++	game->SetProtagonistMode(ProtagonistMode(mode));
+ 
+ 	Py_RETURN_NONE;
+ }

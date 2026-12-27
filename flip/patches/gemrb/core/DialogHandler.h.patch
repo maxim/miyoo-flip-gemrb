@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/DialogHandler.h b/gemrb/core/DialogHandler.h
+index 91507caf4637b5f620cede53035a78b98a0dfbac..95cb1aa961507baa079c7a0eee6d9035f61e7012 100644
+--- a/gemrb/core/DialogHandler.h
++++ b/gemrb/core/DialogHandler.h
+@@ -22,6 +22,7 @@ struct DialogState;
+ struct DialogTransition;
+ 
+ class GEM_EXPORT DialogHandler {
++	friend class Flip::Continuation;
+ public:
+ 	DialogHandler();
+ 	DialogHandler(const DialogHandler&) = delete;
+@@ -32,6 +33,7 @@ public:
+ 	bool InDialog(const Scriptable* scr) const { return IsSpeaker(scr) || IsTarget(scr); }
+ 	bool IsSpeaker(const Scriptable* scr) const;
+ 	bool IsTarget(const Scriptable* scr) const;
++	ResRef GetDialogName() const;
+ 	ScriptID SetSpeaker(const Scriptable* scr);
+ 	ScriptID SetTarget(const Scriptable* scr);
+ 

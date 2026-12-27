@@ -1,0 +1,17 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-24
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG22.py b/gemrb/GUIScripts/bg2/GUICG22.py
+index a28b432c87b9556eb42d0295a551161376ae73d6..0b445485baad840ca140269e3655dd97c452975a 100644
+--- a/gemrb/GUIScripts/bg2/GUICG22.py
++++ b/gemrb/GUIScripts/bg2/GUICG22.py
+@@ -117,6 +117,8 @@ def RaceAllowsKit (KitName):
+ 		CRKitName = ClassName
+ 	else:
+ 		CRKitName = KitName
++	if CRKitName == "BARBARIAN" and ClassRaceTable.GetRowIndex (CRKitName) is None:
++		CRKitName = "FIGHTER"
+ 	return ClassRaceTable.GetValue (CRKitName, RaceName, GTV_INT)
+ 
+ def RedrawKits():

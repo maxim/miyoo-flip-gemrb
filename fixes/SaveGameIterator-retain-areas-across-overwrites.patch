@@ -1,0 +1,447 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:19 -0500
+Subject: [PATCH] SaveGameIterator: retain areas across overwrites
+
+Unvisited areas can still be read from the save that was loaded.
+Deleting or moving it could leave those areas inaccessible. Copy them
+to the cache first and use offsets into that copy from then on.
+
+Write a replacement in a separate directory before removing the old
+save. Check for write failures and probe for space before switching
+directories. This doesn't protect against a failed final rename.
+
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index c11f43cb3231727368914417ac77ccaa46398d5e..c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -3896,7 +3896,7 @@ static bool IsBlobSaveItem(const path_t& path)
+ 	return areExt != path_t::npos && areExt == pathLength - 4;
+ }
+ 
+-int Interface::CompressSave(const path_t& folder, bool overrideRunning)
++int Interface::CompressSave(const path_t& folder)
+ {
+ 	FileStream str;
+ 
+@@ -3909,9 +3909,7 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
+ 	ai->CreateArchive(&str);
+ 
+ 	tick_t startTime = GetMilliseconds();
+-	// If we override the savegame we are running to fetch AREs from, it has already dumped
+-	// itself as "ares.blb" into the cache folder. Otherwise, just copy directly.
+-	if (!overrideRunning && saveGameAREExtractor.copyRetainedAREs(&str) == GEM_ERROR) {
++	if (saveGameAREExtractor.copyRetainedAREs(&str) == GEM_ERROR) {
+ 		Log(ERROR, "Interface", "Failed to copy ARE files into new save game.");
+ 		return GEM_ERROR;
+ 	}
+@@ -3929,12 +3927,8 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
+ 					Log(ERROR, "Interface", "Failed to open \"{}\".", dtmp);
+ 				}
+ 
+-				if (IsBlobSaveItem(dtmp)) {
+-					if (overrideRunning) {
+-						saveGameAREExtractor.updateSaveGame(str.GetPos());
+-						ai->AddToSaveGameCompressed(&str, &fs);
+-					}
+-				} else {
++				// the extractor has just copied what it needs from its blob
++				if (!IsBlobSaveItem(dtmp)) {
+ 					ai->AddToSaveGame(&str, &fs);
+ 				}
+ 			}
+diff --git a/gemrb/core/Interface.h b/gemrb/core/Interface.h
+index 7b58e964bbac0ec8ae70ca69b79e2d8511f406ed..4d8fee500b9be91f8c75d9c57a794859534a5ee9 100644
+--- a/gemrb/core/Interface.h
++++ b/gemrb/core/Interface.h
+@@ -596,7 +596,7 @@ public:
+ 	/** saves the worldmap object to the destination folder */
+ 	int WriteWorldMap(const path_t& folder);
+ 	/** saves the .are and .sto files to the destination folder */
+-	int CompressSave(const path_t& folder, bool overrideRunning);
++	int CompressSave(const path_t& folder);
+ 	/** toggles the pause. returns either PAUSE_ON or PAUSE_OFF to reflect the script state after toggling. */
+ 	PauseState TogglePause() const;
+ 	/** returns true the passed pause setting was applied. false otherwise. */
+diff --git a/gemrb/core/SaveGameAREExtractor.cpp b/gemrb/core/SaveGameAREExtractor.cpp
+index 8b20641e5b1038786a6888bcd81c313cca7cd585..9c9c2afafa70d175ff24e74ec6d7324ca7238d65 100644
+--- a/gemrb/core/SaveGameAREExtractor.cpp
++++ b/gemrb/core/SaveGameAREExtractor.cpp
+@@ -16,21 +16,28 @@ SaveGameAREExtractor::SaveGameAREExtractor(Holder<SaveGame> saveGame)
+ 	: saveGame(std::move(saveGame))
+ {}
+ 
+-int32_t SaveGameAREExtractor::copyRetainedAREs(DataStream* destStream, bool trackLocations)
++DataStream* SaveGameAREExtractor::openSource() const
+ {
+-	if (saveGame == nullptr) {
++	return blob.empty() ? saveGame->GetSave() : FileStream::OpenFile(blob);
++}
++
++int32_t SaveGameAREExtractor::copyRetainedAREs(DataStream* destStream) const
++{
++	RegistryT unused;
++	return copyRetainedAREs(destStream, unused);
++}
++
++int32_t SaveGameAREExtractor::copyRetainedAREs(DataStream* destStream, RegistryT& newLocations) const
++{
++	if (areLocations.empty()) {
+ 		return GEM_OK;
+ 	}
+ 
+-	auto saveGameStream = saveGame->GetSave();
++	auto saveGameStream = openSource();
+ 	if (saveGameStream == nullptr) {
+ 		return GEM_ERROR;
+ 	}
+ 
+-	if (trackLocations) {
+-		newAreLocations.clear();
+-	}
+-
+ 	using BufferT = std::array<uint8_t, 4096>;
+ 	BufferT buffer {};
+ 	int32_t i = 0;
+@@ -52,16 +59,17 @@ int32_t SaveGameAREExtractor::copyRetainedAREs(DataStream* destStream, bool trac
+ 		destStream->WriteDword(declen);
+ 		destStream->WriteDword(complen);
+ 
+-		if (trackLocations) {
+-			newAreLocations.emplace(it->first, relativeLocation);
+-			relativeLocation += 8 + complen; // skip past the two length dwords and compressed data
+-		}
++		newLocations.emplace(it->first, relativeLocation);
++		relativeLocation += 8 + complen; // skip past the two length dwords and compressed data
+ 
+ 		BufferT::size_type remaining = complen;
+ 		while (remaining > 0) {
+ 			auto copySize = std::min(buffer.size(), remaining);
+ 			saveGameStream->Read(buffer.data(), copySize);
+-			destStream->Write(buffer.data(), copySize);
++			if (destStream->Write(buffer.data(), copySize) == DataStream::Error) {
++				delete saveGameStream;
++				return GEM_ERROR;
++			}
+ 			remaining -= copySize;
+ 		}
+ 	}
+@@ -71,10 +79,11 @@ int32_t SaveGameAREExtractor::copyRetainedAREs(DataStream* destStream, bool trac
+ 	return i;
+ }
+ 
+-int32_t SaveGameAREExtractor::createCacheBlob()
++int32_t SaveGameAREExtractor::detach()
+ {
+-	if (areLocations.empty()) {
+-		return 0;
++	if (areLocations.empty() || !blob.empty()) {
++		saveGame.reset();
++		return GEM_OK;
+ 	}
+ 
+ 	const path_t& blobFile = "ares.blb";
+@@ -87,9 +96,15 @@ int32_t SaveGameAREExtractor::createCacheBlob()
+ 		return GEM_ERROR;
+ 	}
+ 
+-	int32_t areEntries = copyRetainedAREs(&cacheStream, true);
++	RegistryT newLocations;
++	if (copyRetainedAREs(&cacheStream, newLocations) == GEM_ERROR) {
++		return GEM_ERROR;
++	}
+ 
+-	return areEntries;
++	areLocations = std::move(newLocations);
++	blob = std::move(path);
++	saveGame.reset();
++	return GEM_OK;
+ }
+ 
+ int32_t SaveGameAREExtractor::extractARE(const ResRef& key)
+@@ -104,7 +119,7 @@ int32_t SaveGameAREExtractor::extractARE(const ResRef& key)
+ 
+ int32_t SaveGameAREExtractor::extractByEntry(const ResRef& key, RegistryT::const_iterator it)
+ {
+-	auto saveGameStream = saveGame->GetSave();
++	auto saveGameStream = openSource();
+ 	if (saveGameStream == nullptr) {
+ 		return GEM_ERROR;
+ 	}
+@@ -136,7 +151,7 @@ bool SaveGameAREExtractor::isRunningSaveGame(const SaveGame& otherGame) const
+ 		return false;
+ 	}
+ 
+-	return saveGame->GetSaveID() == otherGame.GetSaveID();
++	return saveGame->GetPath() == otherGame.GetPath();
+ }
+ 
+ void SaveGameAREExtractor::registerLocation(const ResRef& resRef, unsigned long pos)
+@@ -144,17 +159,4 @@ void SaveGameAREExtractor::registerLocation(const ResRef& resRef, unsigned long
+ 	areLocations.emplace(resRef, pos);
+ }
+ 
+-void SaveGameAREExtractor::updateSaveGame(size_t offset)
+-{
+-	if (saveGame == nullptr) {
+-		return;
+-	}
+-
+-	areLocations = std::move(newAreLocations);
+-
+-	for (auto it = areLocations.begin(); it != areLocations.end(); ++it) {
+-		it->second += offset;
+-	}
+-}
+-
+ }
+diff --git a/gemrb/core/SaveGameAREExtractor.h b/gemrb/core/SaveGameAREExtractor.h
+index 1774fe7f23b7812ce7aa91e393ceb5e3b675ea97..6fe54cce5c60fa4c173508bdfe52669f19e6f3c8 100644
+--- a/gemrb/core/SaveGameAREExtractor.h
++++ b/gemrb/core/SaveGameAREExtractor.h
+@@ -21,21 +21,21 @@ private:
+ 	using RegistryT = ResRefMap<unsigned long>;
+ 
+ 	Holder<SaveGame> saveGame;
++	path_t blob; // our own copy of the areas, once the saved game is gone
+ 	RegistryT areLocations;
+-	RegistryT newAreLocations;
+ 
++	DataStream* openSource() const;
+ 	int32_t extractByEntry(const ResRef&, RegistryT::const_iterator);
++	int32_t copyRetainedAREs(DataStream*, RegistryT& newLocations) const;
+ 
+ public:
+ 	explicit SaveGameAREExtractor(Holder<SaveGame> saveGame = nullptr);
+ 
+-	int32_t copyRetainedAREs(DataStream*, bool trackLocations = false);
+-	int32_t createCacheBlob();
++	int32_t copyRetainedAREs(DataStream*) const;
++	int32_t detach(); // call before the running save is deleted or moved
+ 	int32_t extractARE(const ResRef& resRef);
+ 	bool isRunningSaveGame(const SaveGame&) const;
+ 	void registerLocation(const ResRef& resRef, unsigned long);
+-	void registerNewLocation(const path_t&, unsigned long);
+-	void updateSaveGame(size_t offset);
+ };
+ 
+ }
+diff --git a/gemrb/core/SaveGameIterator.cpp b/gemrb/core/SaveGameIterator.cpp
+index 7bf9f3f49d7337194aa2a2a1f0c407e74becc5b2..e49be699335780bab510c95367e5843b4f5dcbdd 100644
+--- a/gemrb/core/SaveGameIterator.cpp
++++ b/gemrb/core/SaveGameIterator.cpp
+@@ -353,6 +353,10 @@ void SaveGameIterator::PruneQuickSave(StringView folder) const
+ 	for (const auto& saveSlot : save_slots) {
+ 		int tmp = IsQuickSaveSlot(folder, saveSlot->GetSlotName());
+ 		if (tmp) {
++			// the slots are about to be renamed
++			if (core->saveGameAREExtractor.isRunningSaveGame(*saveSlot)) {
++				core->saveGameAREExtractor.detach();
++			}
+ 			size_t pos = myslots.size();
+ 			while (pos-- && myslots[pos] > tmp);
+ 			myslots.insert(myslots.begin() + pos + 1, tmp);
+@@ -387,7 +391,7 @@ void SaveGameIterator::PruneQuickSave(StringView folder) const
+ }
+ 
+ /** Save game to given directory */
+-static bool DoSaveGame(const path_t& Path, bool overrideRunning, Holder<Sprite2D> preview)
++static bool DoSaveGame(const path_t& Path, Holder<Sprite2D> preview)
+ {
+ 	const Game* game = core->GetGame();
+ 	//saving areas to cache currently in memory
+@@ -413,7 +417,7 @@ static bool DoSaveGame(const path_t& Path, bool overrideRunning, Holder<Sprite2D
+ 
+ 	//compress files in cache named: .STO and .ARE
+ 	//no .CRE would be saved in cache
+-	if (core->CompressSave(Path, overrideRunning)) {
++	if (core->CompressSave(Path)) {
+ 		return false;
+ 	}
+ 
+@@ -448,8 +452,16 @@ static bool DoSaveGame(const path_t& Path, bool overrideRunning, Holder<Sprite2D
+ 	FileStream outfile;
+ 	outfile.Create(Path, core->GameNameResRef.c_str(), IE_BMP_CLASS_ID);
+ 	im->PutImage(&outfile, std::move(preview));
++	outfile.Close();
+ 
+-	return true;
++	// Not every write above is checked. If there's still room for a bit more,
++	// then the rest has fit too.
++	path_t probe = PathJoin(Path, "probe");
++	const std::vector<char> bit(65536);
++	bool fits = outfile.Create(probe) && outfile.Write(bit.data(), bit.size()) != DataStream::Error;
++	outfile.Close();
++	UnlinkFile(probe);
++	return fits;
+ }
+ 
+ static EffectRef fx_disable_rest_ref = { "DisableRest", -1 };
+@@ -556,7 +568,7 @@ int SaveGameIterator::CanSave()
+ 	return 0;
+ }
+ 
+-static bool CreateSavePath(path_t& path, int index, StringView slotname)
++static bool CreateSavePath(path_t& path, const path_t& dir)
+ {
+ 	path = PathJoin(core->config.SavePath, SaveDir());
+ 
+@@ -567,9 +579,8 @@ static bool CreateSavePath(path_t& path, int index, StringView slotname)
+ 	}
+ 	//keep the first part we already determined existing
+ 
+-	path_t dir = fmt::format("{:09d}-{}", index, slotname);
+ 	path = PathJoin(path, dir);
+-	//this is required in case the old slot wasn't recognised but still there
++	//there can be an unfinished one
+ 	DelTree(path, false);
+ 	if (!MakeDirectory(path)) {
+ 		Log(ERROR, "SaveGameIterator", "Unable to create save game directory '{}'", path);
+@@ -578,6 +589,30 @@ static bool CreateSavePath(path_t& path, int index, StringView slotname)
+ 	return true;
+ }
+ 
++// Writes the new save to a folder of its own first, so that the old one isn't
++// lost if this fails.
++int SaveGameIterator::WriteSaveGame(const Holder<SaveGame>& old, int index, StringView slotname, Holder<Sprite2D> preview) const
++{
++	// the dot keeps an unfinished one out of the list of saves
++	path_t draft;
++	if (!CreateSavePath(draft, ".draft") || !DoSaveGame(draft, std::move(preview)) || !DeleteSaveGame(old)) {
++		DelTree(draft, false);
++		RemoveDirectory(draft);
++		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
++		return GEM_ERROR;
++	}
++
++	path_t path = PathJoin(core->config.SavePath, SaveDir(), fmt::format("{:09d}-{}", index, slotname));
++	// this is required in case the old slot wasn't recognised but still there
++	DelTree(path, false);
++	RemoveDirectory(path);
++	if (rename(draft.c_str(), path.c_str()) != 0) {
++		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
++		return GEM_ERROR;
++	}
++	return GEM_OK;
++}
++
+ int SaveGameIterator::CreateSaveGame(int index, bool mqs, Holder<Sprite2D> preview) const
+ {
+ 	AutoTable tab = gamedata->LoadTable("savegame");
+@@ -597,29 +632,15 @@ int SaveGameIterator::CreateSaveGame(int index, bool mqs, Holder<Sprite2D> previ
+ 	if (int cansave = CanSave())
+ 		return cansave;
+ 
+-	bool overrideRunning = false;
+ 	//if index is not an existing savegame, we create a unique slotname
++	Holder<SaveGame> old;
+ 	for (const auto& save : save_slots) {
+-		if (save->GetSaveID() != index) continue;
+-
+-		if (core->saveGameAREExtractor.isRunningSaveGame(*save)) {
+-			overrideRunning = true;
+-			if (core->saveGameAREExtractor.createCacheBlob() == GEM_ERROR) {
+-				return GEM_ERROR;
+-			}
++		if (save->GetSaveID() == index) {
++			old = save;
++			break;
+ 		}
+-
+-		DeleteSaveGame(save);
+-		break;
+ 	}
+-	path_t Path;
+-	if (!CreateSavePath(Path, index, slotname)) {
+-		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
+-		return GEM_ERROR;
+-	}
+-
+-	if (!DoSaveGame(Path, overrideRunning, std::move(preview))) {
+-		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
++	if (WriteSaveGame(old, index, slotname, std::move(preview)) != GEM_OK) {
+ 		return GEM_ERROR;
+ 	}
+ 
+@@ -650,20 +671,9 @@ int SaveGameIterator::CreateSaveGame(Holder<SaveGame> save, StringView slotname,
+ 	}
+ 
+ 	int index;
+-	bool overrideRunning = false;
+ 
+ 	if (save) {
+ 		index = save->GetSaveID();
+-		if (core->saveGameAREExtractor.isRunningSaveGame(*save)) {
+-			overrideRunning = true;
+-
+-			if (core->saveGameAREExtractor.createCacheBlob() == GEM_ERROR) {
+-				return GEM_ERROR;
+-			}
+-		}
+-
+-		DeleteSaveGame(save);
+-		save.reset();
+ 	} else {
+ 		//leave space for autosaves
+ 		//probably the hardcoded slot names should be read by this object
+@@ -693,14 +703,7 @@ int SaveGameIterator::CreateSaveGame(Holder<SaveGame> save, StringView slotname,
+ 		}
+ 	}
+ 
+-	path_t Path;
+-	if (!CreateSavePath(Path, index, slotname)) {
+-		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
+-		return GEM_ERROR;
+-	}
+-
+-	if (!DoSaveGame(Path, overrideRunning, std::move(preview))) {
+-		displaymsg->DisplayMsgCentered(HCStrings::CantSave, FT_ANY, GUIColors::XPCHANGE);
++	if (WriteSaveGame(save, index, slotname, std::move(preview)) != GEM_OK) {
+ 		return GEM_ERROR;
+ 	}
+ 
+@@ -709,14 +712,21 @@ int SaveGameIterator::CreateSaveGame(Holder<SaveGame> save, StringView slotname,
+ 	return GEM_OK;
+ }
+ 
+-void SaveGameIterator::DeleteSaveGame(const Holder<SaveGame>& game) const
++bool SaveGameIterator::DeleteSaveGame(const Holder<SaveGame>& game) const
+ {
+ 	if (!game) {
+-		return;
++		return true;
++	}
++
++	// The areas we haven't visited yet are still in the save we're playing from.
++	auto& extractor = core->saveGameAREExtractor;
++	if (extractor.isRunningSaveGame(*game) && extractor.detach() == GEM_ERROR) {
++		return false;
+ 	}
+ 
+ 	DelTree(game->GetPath(), false); // remove all files from folder
+ 	RemoveDirectory(game->GetPath());
++	return true;
+ }
+ 
+ }
+diff --git a/gemrb/core/SaveGameIterator.h b/gemrb/core/SaveGameIterator.h
+index 1c742f760b07da23db08e1a86960e3290191ad13..dd67ecb4cbcfef47009c49ab22b9131f2f572abe 100644
+--- a/gemrb/core/SaveGameIterator.h
++++ b/gemrb/core/SaveGameIterator.h
+@@ -24,7 +24,7 @@ public:
+ 	SaveGameIterator() noexcept = default;
+ 	~SaveGameIterator() noexcept = default;
+ 	const charlist& GetSaveGames();
+-	void DeleteSaveGame(const Holder<SaveGame>&) const;
++	bool DeleteSaveGame(const Holder<SaveGame>&) const;
+ 	int CreateSaveGame(Holder<SaveGame> save, const String& slotname, Holder<Sprite2D> preview, bool force = false) const;
+ 	int CreateSaveGame(Holder<SaveGame>, StringView slotname, Holder<Sprite2D> preview, bool force = false) const;
+ 	int CreateSaveGame(int index, bool mqs, Holder<Sprite2D> preview) const;
+@@ -36,6 +36,7 @@ private:
+ 	bool RescanSaveGames();
+ 	static Holder<SaveGame> BuildSaveGame(std::string slotname);
+ 	void PruneQuickSave(StringView folder) const;
++	int WriteSaveGame(const Holder<SaveGame>& old, int index, StringView slotname, Holder<Sprite2D> preview) const;
+ };
+ 
+ }

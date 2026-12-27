@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] GUISAVE: omit the current chapter on old saves
+
+Every BG2 save showed the chapter being played, even if the party was
+in a different chapter when it was saved. Show the date without a
+chapter until that information is available for each slot. In BG1,
+don't look up a chapter for a damaged save.
+
+diff --git a/gemrb/GUIScripts/GUISAVE.py b/gemrb/GUIScripts/GUISAVE.py
+index e3dc02f3eed0669b06a76d4a9a558c838e6d8a64..d4099d4d0a6b4ffabc44132818bc3dd8e2a08639 100644
+--- a/gemrb/GUIScripts/GUISAVE.py
++++ b/gemrb/GUIScripts/GUISAVE.py
+@@ -21,8 +21,6 @@ SaveButton = 0
+ Games = ()
+ CurrentPreview = None
+ ScrollBar = 0
+-# this lookup table is used only by bg2
+-str_chapter = (48007, 48006, 16205, 16206, 16207, 16208, 16209, 71020, 71021, 71022)
+ num_rows = 4
+ ctrl_offset = (26, 30, 40, 0x10000008, 0x10000010, 25, 34, 3, 0x10000004, 40, 7, 8, 2)
+ sav_version = 0
+@@ -94,10 +92,9 @@ def OpenSaveWindow ():
+ 
+ def GetSaveTime (Pos):
+ 	GameDate = Games[Pos].GetGameDate ()
+-	if GameCheck.IsBG2OrEE ():
+-		Chapter = GemRB.GetGameVar ("CHAPTER") & 0x7fffffff
+-		GameDate = GemRB.GetString (str_chapter[Chapter-1]) + " " + GameDate
+-	elif GameCheck.IsBG1 ():
++	# BG2 would show the chapter too, but we only know the current one, not
++	# the one in that save
++	if GameCheck.IsBG1 () and GameDate != "Damaged":
+ 		ChapterTitle = GemRB.GetString (16202 + int(GemRB.GetToken ("CHAPTER0")))
+ 		GameDate = ChapterTitle + ". " + GameDate
+ 	return GameDate

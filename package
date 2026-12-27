@@ -1,0 +1,61 @@
+#!/bin/bash
+# Put the built engine and your own copy of a game into card/, ready for the Flip's card.
+#   ./package baldur GAME       Baldur's Gate 2, or 1 and 2 joined by the mod BGT
+#   ./package planescape GAME   Planescape: Torment
+#
+# GAME is the folder where the game is installed. It's only read. This checks its
+# edition and archives, but not every file, so use a complete English installation.
+#
+# After a new ./build, these put only the engine into update/, for a game that is
+# on the card already. README.md says how to copy it.
+#   ./package baldur
+#   ./package planescape
+#
+# Run ./build first. README.md says which edition you need, and which mods.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+
+fail() { echo "$*" >&2; exit 1; }
+usage() { sed -n '2,/^set/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 1; }
+
+port=${1:-} game=${2:-}
+case $port in baldur | planescape) ;; *) usage ;; esac
+[ $# -le 2 ] || usage
+[ -x "$here/out/gemrb" ] || fail 'Run ./build first'
+
+docker info > /dev/null 2>&1 || fail "Docker isn't running, or you may not use it. Try: docker info"
+image=miyoo-flip-gemrb:$(cksum < "$here/Dockerfile" | cut -d' ' -f1)
+docker image inspect "$image" > /dev/null 2>&1 || fail 'The build image is missing. Run ./build again.'
+
+mounts=(-v "$here:/repo:ro" -v "$here/out:/engine:ro")
+# Not with the name it has on the card. There, a computer may offer to replace
+# the whole folder, and then the game and its saves would be gone.
+folder=$here/update/$port-engine
+if [ $# = 2 ]; then
+  [ -d "$game" ] || fail "No such folder: $game"
+  game=$(cd "$game" && pwd)
+  mounts+=(-v "$game:/game:ro")
+  folder=$here/card/Roms/ports/$port
+
+  # Someone may have played this copy, and then their saves are in it.
+  [ ! -e "$folder" ] || fail "$folder is there already. Move it away, or delete it if you don't need it."
+fi
+
+# Under another name until it's complete, so a failed run can't pass for a good one.
+unfinished=$folder.unfinished
+rm -rf "$unfinished"
+mkdir -p "$unfinished"
+trap 'rm -rf "$unfinished"' EXIT
+
+docker run --rm --platform linux/arm64 --network none --cap-drop ALL --security-opt no-new-privileges \
+  --user "$(id -u):$(id -g)" -e HOME=/tmp "${mounts[@]}" -v "$unfinished:/out" \
+  "$image" python3 -I -B /repo/package.py "$port"
+
+# The launcher belongs next to the game's folder.
+launcher=$(cd "$unfinished" && ls ./*.sh)
+mv "$unfinished/$launcher" "$(dirname "$folder")/$launcher"
+rm -rf "$folder"
+mv "$unfinished" "$folder"
+
+echo
+echo "Done: $folder. README.md says how to copy it to the card."

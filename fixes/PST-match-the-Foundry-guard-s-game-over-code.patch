@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:22 -0500
+Subject: [PATCH] PST: match the Foundry guard's game over code
+
+0500GGRD sets Game_Over to 7. The check for 6 missed it, leaving the
+game running instead of explaining why the Foundry was lost. Update
+both the source and the compiled script.
+
+In the classic game 0500GGRD writes 7. GemRB's BALDUR tests 6 for the
+same event.
+
+Reported in b5635's AI audit of Torment (B2):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/baldur.bcs b/gemrb/unhardcoded/pst/baldur.bcs
+index 6a2230a7bad2ef771bfc6c6cdfaff191d2cf9f3a..a36c0dec4cab05965b72d4a67dacd8e2e7cb4a58 100644
+--- a/gemrb/unhardcoded/pst/baldur.bcs
++++ b/gemrb/unhardcoded/pst/baldur.bcs
+@@ -278,7 +278,7 @@ CR
+ CR
+ CO
+ TR
+-16399 6 0 0 0 [0,0] "GLOBALgame_over" "" OB
++16399 7 0 0 0 [0,0] "GLOBALgame_over" "" OB
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 [-1.-1.-1.-1] ""OB
+ TR
+ CO
+diff --git a/gemrb/unhardcoded/pst/source/baldur.baf b/gemrb/unhardcoded/pst/source/baldur.baf
+index 6626cd2a27488bf61114c39ea9e7c325f59aa915..badec863e4e5b353ab1f5a1532c8647735619376 100644
+--- a/gemrb/unhardcoded/pst/source/baldur.baf
++++ b/gemrb/unhardcoded/pst/source/baldur.baf
+@@ -83,7 +83,7 @@ THEN
+ END
+ 
+ IF
+-  Global("game_over","GLOBAL",6)
++  Global("game_over","GLOBAL",7)
+ THEN
+   RESPONSE #100
+     GlobalSet("game_over","GLOBAL",0)

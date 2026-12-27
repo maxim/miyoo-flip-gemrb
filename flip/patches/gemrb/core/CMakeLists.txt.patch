@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/CMakeLists.txt b/gemrb/core/CMakeLists.txt
+index eca4864696be7edda1b3dba34a629a4f573bfd0f..22f53f7a379c9d5bbd847cde36ca0be64c98665b 100644
+--- a/gemrb/core/CMakeLists.txt
++++ b/gemrb/core/CMakeLists.txt
+@@ -24,6 +24,7 @@ FILE(GLOB gemrb_core_LIB_SRCS
+ 	Effect.cpp
+ 	EffectQueue.cpp
+ 	Factory.cpp
++	Flip/*.cpp
+ 	FogRenderer.cpp
+ 	FontManager.cpp
+ 	Game.cpp

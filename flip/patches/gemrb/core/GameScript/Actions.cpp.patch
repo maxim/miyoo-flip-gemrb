@@ -1,0 +1,60 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index 6d728c097f4be90afc41c05db72cebc2bf150811..7eb00b61cdaba618740879a9a9faebcccb8d1885 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -26,6 +26,7 @@
+ #include "TileMap.h"
+ #include "WorldMap.h"
+ 
++#include "Flip/Flip.h"
+ #include "GUI/EventMgr.h"
+ #include "GUI/GameControl.h"
+ #include "GUI/WindowManager.h"
+@@ -1768,7 +1769,6 @@ void GameScript::DisplayStringHeadNoLog(Scriptable* Sender, Holder<Action> param
+ 	target->overHead.SetText(std::move(msg));
+ }
+ 
+-//apparently this should not display over head (for actors)
+ void GameScript::DisplayString(Scriptable* Sender, Holder<Action> parameters)
+ {
+ 	Scriptable* target = GetScriptableFromObject(Sender, parameters);
+@@ -1776,7 +1776,8 @@ void GameScript::DisplayString(Scriptable* Sender, Holder<Action> parameters)
+ 		target = Sender;
+ 	}
+ 
+-	int flags = DS_CONSOLE;
++	// PST has no message console. DisplayString is used for cutscene subtitles.
++	int flags = core->HasFeature(GFFlags::ONSCREEN_TEXT) ? DS_HEAD : DS_CONSOLE;
+ 
+ 	if (Sender->Type != ST_ACTOR) {
+ 		flags |= DS_AREA;
+@@ -3158,6 +3159,7 @@ void GameScript::JoinParty(Scriptable* Sender, Holder<Action> parameters)
+ 	if (parameters->actionID > 19) { // ugly way to distinguish JoinPartyOverride
+ 		flags |= JP_OVERRIDE;
+ 	}
++	if (Flip::Together()) flags |= JP_SELECT;
+ 	game->JoinParty(act, flags);
+ }
+ 
+@@ -6294,6 +6296,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
+ 	return true;
+ }
+ 
++// Qwinn's Torment Fixpack registers action 313. b5635's Torment audit
++// (A1) also reports it missing in GemRB. Use EscapeArea's exit but run.
++void GameScript::EscapeAreaRunning(Scriptable* Sender, Holder<Action> parameters)
++{
++	EscapeArea(Sender, std::move(parameters));
++	Actor* actor = Scriptable::As<Actor>(Sender);
++	if (actor && actor->InMove()) {
++		actor->SetRunFlags(actor->GetInternalFlag() | IF_RUNNING);
++	}
++}
++
+ /*EscapeAreaMove(S:Area*,I:X*,I:Y*,I:Face*)*/
+ void GameScript::EscapeArea(Scriptable* Sender, Holder<Action> parameters)
+ {

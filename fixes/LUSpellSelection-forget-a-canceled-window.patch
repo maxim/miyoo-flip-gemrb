@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:27 -0500
+Subject: [PATCH] LUSpellSelection: forget a canceled window
+
+After going back and choosing a class without spells the game could
+try to close the same window again. Drop the reference on cancel.
+
+diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
+index 1738279915f749fef95055cc4a65505bdaf6c080..88bede4a30e09d7bffa125ecf91860dad42503e0 100644
+--- a/gemrb/GUIScripts/LUSpellSelection.py
++++ b/gemrb/GUIScripts/LUSpellSelection.py
+@@ -661,12 +661,15 @@ def SpellsCancelPress ():
+ 
+ 	This is only callable within character generation."""
+ 
++	global SpellsWindow
++
+ 	# remove all learned spells
+ 	Spellbook.RemoveKnownSpells (pc, SpellBookType, 1, 9, 1)
+ 
+ 	# unload the window and go back
+ 	if SpellsWindow:
+ 		SpellsWindow.Close ()
++		SpellsWindow = None # or a class without spells would close it again
+ 
+ 	if GameCheck.IsBG2OrEE ():
+ 		GemRB.SetNextScript("CharGen6") #haterace

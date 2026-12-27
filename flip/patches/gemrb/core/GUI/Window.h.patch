@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/Window.h b/gemrb/core/GUI/Window.h
+index 3a1a4e0371ff652999e59e1760a53b740dd370d6..ae541fb10dd857211cce06816b4add27ea7d3bed 100644
+--- a/gemrb/core/GUI/Window.h
++++ b/gemrb/core/GUI/Window.h
+@@ -34,6 +34,7 @@ using WindowActionResponder = View::ActionResponder<Window*>;
+ class GEM_EXPORT Window : public ScrollView,
+ 			  public WindowActionResponder {
+ public:
++	friend class Flip::Windows;
+ 	// !!! Keep these synchronized with GUIDefines.py !!!
+ 	enum WindowPosition {
+ 		PosTop = 1, // top

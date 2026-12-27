@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:30 -0500
+Subject: [PATCH] EffectQueue: initialize delayed effects on expiry
+
+Saving before a delayed effect started could leave a glow without its
+protection. Saves don't record FirstApply. Set it when the delay ends
+so the effect still initializes after a reload.
+
+diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
+index aa7cf25632f7d269d44d23c08568ed067b755119..2884bd372b4e7a5a6af2258040c8ea83c8a13a7c 100644
+--- a/gemrb/core/EffectQueue.cpp
++++ b/gemrb/core/EffectQueue.cpp
+@@ -1211,6 +1211,8 @@ int EffectQueue::ApplyEffect(Actor* target, Effect* fx, ieDword first_apply, ieD
+ 				return FX_NOT_APPLIED;
+ 			}
+ 			//effect triggered
++			// Only now does it start to work, even if it waited through a save, which doesn't store this.
++			fx->FirstApply = 1;
+ 			//delayed duration (3)
+ 			if (NeedPrepare(fx->TimingMode)) {
+ 				//prepare for delayed duration effects

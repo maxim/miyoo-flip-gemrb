@@ -1,0 +1,54 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-26
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
+index 957f61572d17aacce859c092f0f597c21352c968..9fefc81e3138280a0fa1182d245d78aaf373bea5 100644
+--- a/gemrb/GUIScripts/pst/GUIOPT.py
++++ b/gemrb/GUIScripts/pst/GUIOPT.py
+@@ -18,6 +18,7 @@
+ 
+ ###################################################
+ import Container
++import Flip
+ import GemRB
+ import GUICommon
+ import GUICommonWindows
+@@ -28,9 +29,14 @@ from ie_sounds import *
+ from GUIDefines import *
+ 
+ ###################################################
++JustOpened = False # and not come back to, from one of its pages
++
+ def InitOptionsWindow (Window):
+ 	"""Open main options window (peacock tail)"""
+ 
++	global JustOpened
++
++	JustOpened = True
+ 	TrySavingConfiguration ()
+ 
+ 	Container.CloseContainerWindow ()
+@@ -192,7 +198,12 @@ def OpenGameplayOptionsWindow ():
+ 
+ 	GUIOPTControls.OptCheckbox (31222, 5, 17, 31217, "Always Dither")
+ 	GUIOPTControls.OptCheckbox (31223, 6, 18, 31218, "Gore")
+-	GUIOPTControls.OptCheckbox (62419, 22, 23, 62418, "Always Run", GUICommonWindows.ToggleAlwaysRun)
++	RunHelp = 62419
++	if Flip.Enabled ():
++		# the rest of it is about the Shift key
++		RunHelp = GemRB.GetString (62419).split (".")[0] + ". When it's off, hold Y to run."
++	Button = GUIOPTControls.OptCheckbox (RunHelp, 22, 23, 62418, "Always Run", GUICommonWindows.ToggleAlwaysRun)
++	Button.OnMouseEnter (lambda: GemRB.GetView ("OPTHELP").SetText (RunHelp))
+ 
+ 	PSTOptButton (31213, 8, 20, 31478, OpenFeedbackOptionsWindow)
+ 	PSTOptButton (31214, 9, 21, 31470, OpenAutopauseOptionsWindow)
+@@ -334,6 +345,8 @@ def SaveGame ():
+ 	GemRB.SetVar ("QuitAfterSave", 0)
+ 	if GemRB.CanSave ():
+ 		GUISAVE.OpenSaveWindow ()
++	else:
++		Flip.Warn ("") # brings the reason out from behind this window
+ 
+ def SaveAndQuit ():
+ 	GemRB.SetVar ("QuitAfterSave", 1)

@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/InterfaceConfig.h b/gemrb/core/InterfaceConfig.h
+index 7a59b43b379f3e3dfaf3328adddaba37d9dba3f0..b3c246af588836a3d983f15a4646daccc6741135 100644
+--- a/gemrb/core/InterfaceConfig.h
++++ b/gemrb/core/InterfaceConfig.h
+@@ -67,6 +67,7 @@ struct CoreSettings {
+ 	std::string GameType = "auto";
+ 	std::string Encoding = "default";
+ 
++	bool Handheld = false; // see core/Flip/Flip.h
+ 	int GamepadSupport = 1;
+ 	int GamepadPointerSpeed = 10;
+ 	int GamepadPointerAccel = 103;

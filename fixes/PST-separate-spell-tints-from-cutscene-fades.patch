@@ -1,0 +1,194 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:32 -0500
+Subject: [PATCH] PST: separate spell tints from cutscene fades
+
+Spell darkness used the same fade as scripts, blocking controls and
+sometimes leaving the screen dark when the caster disappeared. Draw
+spell tints beneath scripted fades and renew them only while the
+effect is active. Let the tint fade out during dialog too.
+
+diff --git a/gemrb/core/GUI/WindowManager.cpp b/gemrb/core/GUI/WindowManager.cpp
+index c69ae3c3580594dc93a5f178710d0c493c3dd852..bf4d1abbc97967f9d23b2b07b80539bfe58ed72c 100644
+--- a/gemrb/core/GUI/WindowManager.cpp
++++ b/gemrb/core/GUI/WindowManager.cpp
+@@ -644,8 +644,8 @@ void WindowManager::DrawWindows() const
+ 
+ 		gameWin->Draw();
+ 
+-		if (FadeColor.a > 0) {
+-			video->DrawRect(screen, FadeColor, true, BlitFlags::BLENDED);
++		for (const Color& veil : { core->timer.Tint(), FadeColor }) {
++			if (veil.a > 0) video->DrawRect(screen, veil, true, BlitFlags::BLENDED);
+ 		}
+ 	} else {
+ 		// something must get drawn or else we get smearing
+diff --git a/gemrb/core/GlobalTimer.cpp b/gemrb/core/GlobalTimer.cpp
+index a938305c52fa796fddecc26ea992b79569feecab..dce10ae8b48c09f4b765d01451dc4bcc5ab7709e 100644
+--- a/gemrb/core/GlobalTimer.cpp
++++ b/gemrb/core/GlobalTimer.cpp
+@@ -23,6 +23,11 @@ void GlobalTimer::Freeze()
+ 	}
+ 
+ 	startTime = thisTime;
++
++	// No spell acts during a conversation, so the light comes back.
++	const GameControl* gc = core->GetGameControl();
++	if (gc && gc->InDialog()) DoTintStep();
++
+ 	Game* game = core->GetGame();
+ 	if (!game) {
+ 		return;
+@@ -169,6 +174,7 @@ bool GlobalTimer::Update()
+ 	if (!gc->InDialog() || !(gc->GetDialogueFlags() & DF_FREEZE_SCRIPTS)) {
+ 		map->UpdateFog();
+ 		map->UpdateEffects();
++		DoTintStep();
+ 		map->UpdateProjectiles();
+ 
+ 		if (thisTime) {
+@@ -265,6 +271,25 @@ void GlobalTimer::SetFadeFromColor(tick_t Count, unsigned short factor)
+ 	fadeFromFactor = factor;
+ }
+ 
++void GlobalTimer::HoldTint(const Color& color, int ticks)
++{
++	tint = Color(color.r, color.g, color.b, tint.a);
++	tintTicks = std::max(tintTicks, ticks);
++}
++
++void GlobalTimer::DoTintStep()
++{
++	constexpr int full = 128;
++	int step = full / core->Time.defaultTicksPerSec + 1; // about a second each way
++
++	if (tintTicks > 0) {
++		--tintTicks;
++		tint.a = std::min(tint.a + step, full);
++	} else {
++		tint.a = std::max(tint.a - step, 0);
++	}
++}
++
+ void GlobalTimer::SetScreenShake(const Point& shake, int count)
+ {
+ 	shakeVec.x = std::abs(shake.x);
+diff --git a/gemrb/core/GlobalTimer.h b/gemrb/core/GlobalTimer.h
+index db44789f052923643c52fdf3d3467f219081b713..4b4e2c38d263c175d7123af98d32b3477375a76f 100644
+--- a/gemrb/core/GlobalTimer.h
++++ b/gemrb/core/GlobalTimer.h
+@@ -4,6 +4,7 @@
+ #ifndef GLOBALTIMER_H
+ #define GLOBALTIMER_H
+ 
++#include "RGBAColor.h"
+ #include "exports.h"
+ #include "globals.h"
+ 
+@@ -23,6 +24,8 @@ private:
+ 	tick_t fadeFromMax = 0;
+ 	unsigned short fadeToFactor = 1; // divisor to limit maximum target opacity by
+ 	unsigned short fadeFromFactor = 1; // divisor to limit starting opacity by
++	Color tint; // its alpha moves towards the full tint while tintTicks last, then back to none
++	int tintTicks = 0;
+ 	int shakeCounter = 0;
+ 	Point shakeVec;
+ 
+@@ -32,6 +35,7 @@ private:
+ 	Region currentVP;
+ 
+ 	void DoFadeStep(ieDword count);
++	void DoTintStep();
+ 	bool UpdateViewport(tick_t time);
+ 
+ 	friend class GlobalTimerTest;
+@@ -50,6 +54,9 @@ public:
+ 	void SetMoveViewPort(Point p, int spd, bool center);
+ 	void SetFadeToColor(tick_t Count, unsigned short factor = 1);
+ 	void SetFadeFromColor(tick_t Count, unsigned short factor = 1);
++	// Some spells of Torment darken the world for a while. Unlike a fade, that doesn't stop the game.
++	void HoldTint(const Color& color, int ticks);
++	const Color& Tint() const { return tint; }
+ 	void SetScreenShake(const Point&, int Count);
+ };
+ 
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 2a8dcaa584947d5452852d1dc271968a9641c5c9..bb9bbd7ca3718eaee3a2edb228266af44f29b91a 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -456,6 +456,18 @@ int fx_tint_screen(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+ 		fadeColor.a = 0x80;
+ 	}
+ 
++	// These two kinds are the ones that spells use, and life goes on meanwhile. A lasting tint is held
++	// anew on every tick, so it ends even if the one who carries the effect is gone.
++	bool flash = type <= 1; // quick fade from light to dark, then quick fade to light
++	bool lasting = type >= 4 && type <= 7; // fade from light to dark, for the duration of the effect, then fade to light
++	if (flash || lasting) {
++		if (fx->FirstApply) {
++			core->GetAudioPlayback().Play(fx->Resource, AudioPreset::ScreenAction, SFXChannel::Hits);
++		}
++		core->timer.HoldTint(fadeColor, flash ? core->Time.defaultTicksPerSec : 1);
++		return flash ? FX_NOT_APPLIED : FX_APPLIED;
++	}
++
+ 	Color tintMin;
+ 	Color tintMax;
+ 	static const Color tintNone {};
+@@ -506,16 +518,6 @@ int fx_tint_screen(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+ 	// NOTE: not really treating them as bits
+ 	// the original only used type 1 and type 5
+ 	switch (type) {
+-		case 0:
+-		case 1: // quick fade from light to dark, then quick fade to light
+-			// order matters here, as SetFadeToColor resets fadeFromCounter
+-			core->timer.SetFadeToColor(toTime, 2);
+-			core->timer.SetFadeFromColor(fromTime, 2);
+-			// we don't have to worry about these bit 1 details:
+-			// temporary durations maintain starting global lighting on bounds infringement.
+-			// if duration expires before a bound is infringed, fades back to starting global lighting.
+-			// permanent duration (1) terminates on bounds infringement.
+-			return FX_NOT_APPLIED;
+ 		case 2:
+ 		case 3: // quick fade from light to dark, then instant light
+ 			core->timer.SetFadeToColor(toTime, 2);
+@@ -526,39 +528,6 @@ int fx_tint_screen(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+ 			// this mode is permanent and does not terminate on its own, unless the infringed bound
+ 			// happens to be the starting global lighting.
+ 			return FX_NOT_APPLIED;
+-		case 4:
+-		case 5:
+-		case 6:
+-		case 7: // fade from light to target color, goes for duration of effect, then fade to light
+-			// extend the duration for some time of the fade-in
+-			if (fx->FirstApply) {
+-				core->timer.SetFadeToColor(toTime, 2);
+-				fx->Parameter6 = static_cast<ieDword>(toTime) + 1;
+-				fx->Duration += toTime;
+-			} else if (fx->Parameter6 != 0) {
+-				fx->Parameter6--;
+-				fx->Duration++;
+-			}
+-
+-			// maintain color after fade-in
+-			if (!fx->Parameter6) {
+-				core->GetWindowManager()->FadeColor = fadeColor;
+-				if (fx->Duration == core->GetGame()->GameTime) core->timer.SetFadeFromColor(fromTime, 2);
+-			}
+-
+-			// bit (4) Temporary durations maintain first bound infringement, then fade back to starting global
+-			// lighting when duration is expired.
+-			//
+-			// Permanent duration (1) inverts stepping and fades to the opposite bound on bounds infringement.
+-			// This mode is permanent and does not terminate on its own.
+-
+-			// bit (6) Temporary durations maintain first bound infringement, then fade back to starting global
+-			// lighting when duration is expired.
+-			//
+-			// Permanent duration (1) maintains bounds infringement.
+-			// This mode is permanent and does not terminate on its own, unless the infringed bound
+-			// happens to be the starting global lighting.
+-			break;
+ 		case 8: // no effect
+ 			return FX_NOT_APPLIED;
+ 		case 9: // very fast light to black shift and back / Instant inverted 'RGB Colour' for the duration of the effect

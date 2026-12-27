@@ -1,0 +1,36 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/Scriptable.cpp b/gemrb/core/Scriptable/Scriptable.cpp
+index d62146546cea872e444baf490e035bb2342dfffb..6fd7ac55fa2e7301abf979e26b6ec278f98b74af 100644
+--- a/gemrb/core/Scriptable/Scriptable.cpp
++++ b/gemrb/core/Scriptable/Scriptable.cpp
+@@ -16,6 +16,7 @@
+ #include "Projectile.h"
+ #include "Spell.h"
+ 
++#include "Flip/Walking.h"
+ #include "GUI/GameControl.h"
+ #include "GameScript/GSUtils.h"
+ #include "GameScript/Matching.h" // MatchActor
+@@ -26,7 +27,7 @@
+ namespace GemRB {
+ 
+ // we start this at a non-zero value to make debugging easier
+-static ieDword globalActorCounter = 10000;
++ieDword Scriptable::globalActorCounter = 10000;
+ static bool startActive = false;
+ static bool third = false;
+ static bool pst_flags = false;
+@@ -338,9 +339,7 @@ void Scriptable::ExecuteScript(int scriptCount)
+ 		if (act->InParty && !(game->ControlStatus & CS_PARTY_AI)) scriptCount = 1;
+ 
+ 		// Torment's companions attack without checking whether we gave them an order.
+-		Holder<Action> order = GetCurrentAction();
+-		if (!order) order = GetNextAction();
+-		ordered = core->HasFeature(GFFlags::PST_STATE_FLAGS) && act->InParty && order && !(order->flags & ACF_PRECOMPILED);
++		ordered = core->HasFeature(GFFlags::PST_STATE_FLAGS) && act->InParty && Flip::Walking::Ordered(*act);
+ 		if (ordered) scriptCount = 1;
+ 
+ 		// hardcoded action overrides like charm, confusion, panic and berserking

@@ -1,0 +1,40 @@
+BACKUP ~handover/backup~
+AUTHOR ~https://github.com/maxim/miyoo-flip-gemrb~
+VERSION ~2~
+BEGIN ~Use GemRB's race table and restore control after the BGT handover~
+DESIGNATED 0
+
+// Ascension adds a ToBEx one-column table. GemRB's FixRaceTable only
+// recognizes this file loose, but once biffed it masks the native ID table.
+ACTION_IF FILE_EXISTS ~override/racetext.2da~ BEGIN
+  ACTION_IF FILE_CONTAINS ~override/racetext.2da~ ~STRREF~ BEGIN
+    MOVE ~override/racetext.2da~ ~handover/racetext.tobex~
+  END
+END
+
+// AMBTHIF2 stays in ARAM00. GemRB's MultiPlayerSync waits two ticks,
+// but the old map stops updating as soon as the party leaves for AR0602.
+// In single player, let the thief end cutscene mode in the same tick.
+COPY_EXISTING ~amnscene.bcs~ ~override~
+  DECOMPILE_AND_PATCH BEGIN
+    COUNT_REGEXP_INSTANCES ~MultiPlayerSync()~ waits
+    PATCH_IF waits != 1 BEGIN
+      PATCH_FAIL ~Unexpected AMNSCENE: recheck the handover patch against BGT~
+    END
+    REPLACE_TEXTUALLY ~MultiPlayerSync()~ ~~
+  END
+
+// In both starts, Imoen's attempted walk from (3198,2837) to the locked
+// cage can fail. Dialog(Player1) then runs out of range and drops the
+// conversation that restores control. Stage her beside the cage, keeping
+// the same door actions, Imoen10 dialogue and join decision.
+COPY_EXISTING ~newgame.bcs~ ~override~
+  DECOMPILE_AND_PATCH BEGIN
+    COUNT_REGEXP_INSTANCES ~ActionOverride("Imoen2",Dialog(Player1))~ dialogs
+    COUNT_REGEXP_INSTANCES ~ActionOverride("Imoen2",MoveToObject(Player1))~ walks
+    PATCH_IF dialogs != 1 OR walks != 1 BEGIN
+      PATCH_FAIL ~Unexpected NEWGAME: recheck Imoen's cutscene~
+    END
+    REPLACE_TEXTUALLY ~ActionOverride("Imoen2",MoveToObject(Player1))~ ~ActionOverride("Imoen2",JumpToPoint([3640.2838]))~
+    REPLACE_TEXTUALLY ~ActionOverride("Imoen2",Dialog(Player1))~ ~ActionOverride("Imoen2",StartDialogueNoSet(Player1))~
+  END

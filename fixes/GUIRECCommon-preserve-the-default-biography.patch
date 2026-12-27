@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] GUIRECCommon: preserve the default biography
+
+Editing the default biography without first clearing it could write
+back to the shared string. Allocate the character's own reference as
+soon as the text changes.
+
+diff --git a/gemrb/GUIScripts/GUIRECCommon.py b/gemrb/GUIScripts/GUIRECCommon.py
+index 8fbbc9e9adffb91d56b1e57f5751eed2852a8be3..764f6e052aefb1da78fefa53ac32a35b1769e26a 100644
+--- a/gemrb/GUIScripts/GUIRECCommon.py
++++ b/gemrb/GUIScripts/GUIRECCommon.py
+@@ -393,8 +393,11 @@ def DoneBiographyWindow (ta):
+ 	global BioStrRef
+ 
+ 	pc = GemRB.GameGetSelectedPCSingle ()
++	text = ta.QueryText ()
++	if BioStrRef == 33347 and text != GemRB.GetString (BioStrRef):
++		BioStrRef = 62015 + pc # changed without clearing it first
+ 	if BioStrRef != 33347:
+-		GemRB.CreateString (BioStrRef, ta.QueryText())
++		GemRB.CreateString (BioStrRef, text)
+ 	GemRB.SetPlayerString (pc, BioStrRefSlot, BioStrRef)
+ 	GemRB.GetView("SUB_WIN", 0).Close()
+ 	return

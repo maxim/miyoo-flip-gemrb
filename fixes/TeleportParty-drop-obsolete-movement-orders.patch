@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] TeleportParty: drop obsolete movement orders
+
+After a portal moved the party within the Lady's Maze they could walk
+straight back to it. Release player orders to walk or run to the old
+point but keep precompiled and override actions.
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index 659b5c2971f044280cf26c2de33452ce1e345694..afbeeca7fa493d4d7aad1af8c2b418adfd2ddc90 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -646,6 +646,20 @@ void GameScript::JumpToObject(Scriptable* Sender, Holder<Action> parameters)
+ void GameScript::TeleportParty(Scriptable* /*Sender*/, Holder<Action> parameters)
+ {
+ 	const Game* game = core->GetGame();
++
++	// Our order to walk to the portal would go on, and take them all the way back.
++	// The numbers are Torment's, the only game with this action.
++	constexpr unsigned short moveToPoint = 23;
++	constexpr unsigned short runToPoint = 248;
++	for (int i = 0; i < game->GetPartySize(false); ++i) {
++		Actor* pc = game->GetPC(i, false);
++		Holder<Action> action = pc->GetCurrentAction();
++		if (!action || action->flags & (ACF_PRECOMPILED | ACF_OVERRIDE)) continue; // a script's order
++
++		bool walking = action->actionID == moveToPoint || action->actionID == runToPoint;
++		if (walking) pc->ReleaseCurrentAction();
++	}
++
+ 	game->MovePCs(parameters->resref0Parameter, parameters->pointParameter, parameters->int0Parameter);
+ 	game->MoveFamiliars(parameters->resref0Parameter, parameters->pointParameter, parameters->int0Parameter);
+ }

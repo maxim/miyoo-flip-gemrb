@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:24 -0500
+Subject: [PATCH] PartyReform: keep the Nameless One in the party
+
+Torment let the player select its protagonist for removal. Check who
+can leave when drawing and selecting portraits, start on a companion
+and disable reforming a party of one. Clear unused portrait slots and
+use the button's selection border.
+
+diff --git a/gemrb/GUIScripts/PartyReform.py b/gemrb/GUIScripts/PartyReform.py
+index 62678065945cb502a5ce4f90b4e7db6631a23460..b865b87622b343e6154106744e9d2bb8060791ae 100644
+--- a/gemrb/GUIScripts/PartyReform.py
++++ b/gemrb/GUIScripts/PartyReform.py
+@@ -14,6 +14,13 @@ import PortraitWindow
+ from GUIDefines import *
+ from ie_stats import *
+ 
++SELECTED = 0 # the border of the portrait
++
++def CanLeave (pc):
++	if GameCheck.IsPST () and GUICommon.IsNamelessOne (pc):
++		return False
++	return not GemRB.GetPlayerStat (pc, IE_MC_FLAGS) & MC_EXPORTABLE
++
+ def UpdateReformWindow (Window, select):
+ 	needToDrop = max(0, GemRB.GetPartySize () - GameCheck.MAX_PARTY_SIZE)
+ 
+@@ -31,7 +38,7 @@ def UpdateReformWindow (Window, select):
+ 	# remove
+ 	Button = Window.GetControl (15)
+ 	Button.SetText (42514 if GameCheck.IsPST () else 17507)
+-	if not GemRB.GetPlayerStat (select, IE_MC_FLAGS) & MC_EXPORTABLE:
++	if CanLeave (select):
+ 		Button.OnPress (lambda: RemovePlayer(select))
+ 
+ 	canRemove = False
+@@ -42,7 +49,7 @@ def UpdateReformWindow (Window, select):
+ 			Button.SetVisible(False)
+ 			break
+ 
+-		if GemRB.GetPlayerStat (pc, IE_MC_FLAGS) & MC_EXPORTABLE:
++		if not CanLeave (pc):
+ 			Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_SET)
+ 			Button.SetState (IE_GUI_BUTTON_LOCKED)
+ 		else:
+@@ -51,7 +58,7 @@ def UpdateReformWindow (Window, select):
+ 				Button.SetState (IE_GUI_BUTTON_ENABLED)
+ 			else:
+ 				Button.SetState (IE_GUI_BUTTON_DISABLED)
+-			Button.EnableBorder (PortraitWindow.FRAME_PC_SELECTED, select == pc)
++			Button.EnableBorder (SELECTED, select == pc)
+ 
+ 		portrait = GemRB.GetPlayerPortrait (pc, 1)
+ 		Button.SetVisible(True)
+@@ -111,7 +118,7 @@ def OpenReformPartyWindow ():
+ 	for Button in PortraitButtons:
+ 		Button.SetFlags (IE_GUI_BUTTON_PICTURE | IE_GUI_BUTTON_ALIGN_BOTTOM | IE_GUI_BUTTON_ALIGN_LEFT, OP_SET)
+ 		color = {'r' : 0, 'g' : 255, 'b' : 0, 'a' : 255}
+-		Button.SetBorder (PortraitWindow.FRAME_PC_SELECTED, color, 0, 0, Button.GetInsetFrame (1, 1, 2, 2))
++		Button.SetBorder (SELECTED, color, 0, 0, Button.GetInsetFrame (1, 1, 2, 2))
+ 		Button.OnPress (lambda btn: UpdateReformWindow (Window, btn.Value))
+ 
+ 	# Done
+@@ -121,8 +128,16 @@ def OpenReformPartyWindow ():
+ 	# deliberately (re)bind escape, so it doesn't close the window if there is party overflow to resolve
+ 	Button.MakeEscape ()
+ 
++	first = 1
++	if GameCheck.IsPST ():
++		first = 2 # after the Nameless One
++		for Button in PortraitButtons:
++			Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_OR)
++		for i in range (GemRB.GetPartySize (), 7):
++			Window.GetControl (i).SetVisible (False)
++
+ 	CommonWindow.SetGameGUIHidden (hideFlag)
+ 	Window.ShowModal (MODAL_SHADOW_GRAY)
+ 
+-	UpdateReformWindow (Window, 1)
++	UpdateReformWindow (Window, first)
+ 	return
+diff --git a/gemrb/GUIScripts/pst/GUIREC.py b/gemrb/GUIScripts/pst/GUIREC.py
+index f42a3cfc249af8da425d7d95e599af9fafdc958b..fb6889f49bcbc26975f8e5eed072cff6d6ed1130 100644
+--- a/gemrb/GUIScripts/pst/GUIREC.py
++++ b/gemrb/GUIScripts/pst/GUIREC.py
+@@ -72,6 +72,8 @@ def InitRecordsWindow (Window):
+ 	Button = Window.GetControl (8)
+ 	Button.SetText (4244)
+ 	Button.OnPress (PartyReform.OpenReformPartyWindow)
++	if GemRB.GetPartySize () < 2: # the Nameless One can't be sent away
++		Button.SetState (IE_GUI_BUTTON_DISABLED)
+ 
+ 	# Level Up
+ 	Button = Window.GetControl (9)

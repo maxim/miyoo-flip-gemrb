@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] LUSkillsSelection: show the available points
+
+The skill prompt could show the wrong number during character creation
+or dual-classing. Set the number token after calculating the points
+and fill in the prompt there rather than in each caller.
+
+diff --git a/gemrb/GUIScripts/DualClass.py b/gemrb/GUIScripts/DualClass.py
+index a54c1a127c1a9bbddbb6acb3be202b2313c478ae..788067b8d43077f498194fa112af5121c5a14b78 100644
+--- a/gemrb/GUIScripts/DualClass.py
++++ b/gemrb/GUIScripts/DualClass.py
+@@ -589,10 +589,6 @@ def OpenSkillsWindow ():
+ 	DCSkillsDoneButton.OnPress (DCSkillsDonePress)
+ 	DCSkillsDoneButton.SetState(IE_GUI_BUTTON_DISABLED)
+ 
+-	# setup the default text area
+-	TextArea = DCSkillsWindow.GetControl(22)
+-	TextArea.SetText(17248)
+-
+ 	DCSkillsWindow.ShowModal (MODAL_SHADOW_GRAY)
+ 	DCSkillsRedraw ()
+ 	return
+diff --git a/gemrb/GUIScripts/LUSkillsSelection.py b/gemrb/GUIScripts/LUSkillsSelection.py
+index 6bb96f82c97e857446ba0e6d7e47d1785119d6ed..9d63f294aeca573f7789359223ecbf994afccfc8 100644
+--- a/gemrb/GUIScripts/LUSkillsSelection.py
++++ b/gemrb/GUIScripts/LUSkillsSelection.py
+@@ -113,7 +113,6 @@ def SetupSkillsWindow (pc, skilltype, window, callback, level1=[0,0,0], level2=[
+ 		SkillsOffsetPoints = 9
+ 		SkillsNumButtons = 4
+ 		SkillsTextArea = SkillsWindow.GetControl (22)
+-		SkillsTextArea.SetText(17248)
+ 		if (scroll):
+ 			ScrollBar = SkillsWindow.GetControl (26)
+ 			SkillsWindow.SetEventProxy(ScrollBar)
+@@ -125,7 +124,6 @@ def SetupSkillsWindow (pc, skilltype, window, callback, level1=[0,0,0], level2=[
+ 		SkillsOffsetPoints = 1
+ 		SkillsNumButtons = 6 if GameCheck.IsAnyEE () else 4
+ 		SkillsTextArea = SkillsWindow.GetControl (19)
+-		SkillsTextArea.SetText(17248)
+ 		if (scroll):
+ 			ScrollBar = SkillsWindow.GetControl (26)
+ 			SkillsWindow.SetEventProxy(ScrollBar)
+@@ -163,6 +161,10 @@ def SetupSkillsWindow (pc, skilltype, window, callback, level1=[0,0,0], level2=[
+ 		SkillSumLabel.SetText ("")
+ 		return
+ 
++	if skilltype in (LUSKILLS_TYPE_CHARGEN, LUSKILLS_TYPE_DUALCLASS):
++		GemRB.SetToken ("number", str(SkillPointsLeft))
++		SkillsTextArea.SetText (17248)
++
+ 	# skills scrollbar
+ 	if len(SkillsIndices) > SkillsNumButtons:
+ 		ScrollBar.OnChange (lambda: SkillsRedraw())

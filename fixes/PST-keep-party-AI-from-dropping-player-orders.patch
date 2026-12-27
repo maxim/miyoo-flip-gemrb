@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] PST: keep party AI from dropping player orders
+
+A companion could stop following a command to retaliate when hit.
+While a player order is pending, run only the override script. Discard
+stale attack and help triggers so they don't interrupt the next
+command.
+
+diff --git a/gemrb/core/Scriptable/Scriptable.cpp b/gemrb/core/Scriptable/Scriptable.cpp
+index c030ec4f8942cd3d48c5a86345a7ec1094096537..8aa009baafdcb5b4e9b4402dcbb5176fc8feffe3 100644
+--- a/gemrb/core/Scriptable/Scriptable.cpp
++++ b/gemrb/core/Scriptable/Scriptable.cpp
+@@ -303,6 +303,7 @@ void Scriptable::ExecuteScript(int scriptCount)
+ 	}
+ 
+ 	bool changed = false;
++	bool ordered = false;
+ 	Actor* act = Scriptable::As<Actor>(this);
+ 	if (act && (act->GetStat(IE_CASTERHOLD) || act->GetStat(IE_SUMMONDISABLE))) return;
+ 
+@@ -336,6 +337,12 @@ void Scriptable::ExecuteScript(int scriptCount)
+ 		// if party AI is disabled, don't run non-override scripts
+ 		if (act->InParty && !(game->ControlStatus & CS_PARTY_AI)) scriptCount = 1;
+ 
++		// Torment's companions attack without checking whether we gave them an order.
++		Holder<Action> order = GetCurrentAction();
++		if (!order) order = GetNextAction();
++		ordered = core->HasFeature(GFFlags::PST_STATE_FLAGS) && act->InParty && order && !(order->flags & ACF_PRECOMPILED);
++		if (ordered) scriptCount = 1;
++
+ 		// hardcoded action overrides like charm, confusion, panic and berserking
+ 		if (act->OverrideActions()) {
+ 			// we just need to execute, no more processing needed
+@@ -360,6 +367,11 @@ void Scriptable::ExecuteScript(int scriptCount)
+ 
+ 	if (changed) {
+ 		ClearTriggers();
++	} else if (ordered) {
++		// Someone with an order shouldn't run back later to whoever hit them on the way.
++		triggers.remove_if([](const TriggerEntry& trigger) {
++			return trigger.triggerID == trigger_attackedby || trigger.triggerID == trigger_help;
++		});
+ 	}
+ 
+ 	if (act) {

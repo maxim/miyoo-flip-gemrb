@@ -1,0 +1,39 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/GameControl.h b/gemrb/core/GUI/GameControl.h
+index 6fd23602c5b5646750ce2de8bd8280bb1f8c1dbc..5ba981d464c2cabc071c9996fc8fdd723b541d30 100644
+--- a/gemrb/core/GUI/GameControl.h
++++ b/gemrb/core/GUI/GameControl.h
+@@ -33,6 +33,10 @@ class InfoPoint;
+ class Map;
+ class Movable;
+ 
++namespace Flip {
++class World;
++}
++
+ /**
+  * @class GameControl
+  * Widget displaying areas, where most of the game 'happens'.
+@@ -42,6 +46,8 @@ class Movable;
+  */
+ 
+ class GEM_EXPORT GameControl : public View {
++	friend class Flip::World;
++
+ private:
+ 	ieDword lastActorID = 0;
+ 	ieDword trackerID = 0;
+@@ -204,8 +210,8 @@ public:
+ 	void CreateMovement(Actor* actor, const Point& p, bool append = true, bool tryToRun = false) const;
+ 	bool ShouldTriggerWorldMap(const Actor* pc) const;
+ 	/** checks if the actor should be running instead of walking */
+-	bool CanRun(const Actor* actor) const;
+-	bool ShouldRun(const Actor* actor) const;
++	bool CanRun(const Actor* actor, bool feedback = true) const;
++	bool ShouldRun(const Actor* actor, bool feedback = true) const;
+ 	/** Displays a string over an object */
+ 	void DisplayString(Scriptable* target) const;
+ 	/** Displays a string on screen */

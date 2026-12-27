@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/TextArea.h b/gemrb/core/GUI/TextArea.h
+index 8b3bdf8770a20b1339d54aad9a866af907aed9ac..23cc4022eada0563ad150865afe81233fc2b443e 100644
+--- a/gemrb/core/GUI/TextArea.h
++++ b/gemrb/core/GUI/TextArea.h
+@@ -70,6 +70,7 @@ private:
+ 	};
+ 
+ 	class SpanSelector : public ContentContainer {
++		friend class Flip::Windows;
+ 		struct OptSpan : public TextContainer {
+ 			OptSpan(const Region& frame, Holder<Font> font, const Color& fg, const Color& bg)
+ 				: TextContainer(frame, std::move(font))
+@@ -198,6 +199,7 @@ private: // Private attributes
+ 	int dialogScrollTarget = -1;
+ 	Holder<Sprite2D> speakerPic;
+ 	// dialog options container
++	friend class Flip::Windows;
+ 	SpanSelector* selectOptions = nullptr;
+ 	OptionContext optionContext;
+ 	// standard text display container

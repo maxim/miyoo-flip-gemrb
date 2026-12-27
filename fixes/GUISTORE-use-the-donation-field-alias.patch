@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] GUISTORE: use the donation field alias
+
+Torment uses a different control number for the amount. Read the same
+field when updating the window and donating as when initializing it.
+
+diff --git a/gemrb/GUIScripts/GUISTORE.py b/gemrb/GUIScripts/GUISTORE.py
+index 55609fb6f5208d25ea1ad8b8700036a2313eee8e..2d9c82c31895dbf80aecfdeb683d856bafe6b61d 100644
+--- a/gemrb/GUIScripts/GUISTORE.py
++++ b/gemrb/GUIScripts/GUISTORE.py
+@@ -686,7 +686,7 @@ def InitStoreDonateWindow (Window):
+ 
+ def UpdateStoreDonateWindow (Window):
+ 	UpdateStoreCommon (Window, "STOTITLE", None, "STOGOLD")
+-	Field = Window.GetControl (5)
++	Field = Window.GetControlAlias ("STOTEDIT")
+ 	donation = int("0"+Field.QueryText ())
+ 	gold = GemRB.GameGetPartyGold ()
+ 	if donation>gold:
+@@ -1811,7 +1811,7 @@ def DonateGold ():
+ 	if Button:
+ 		Button.SetAnimation ("DONATE", 0, A_ANI_PLAYONCE)
+ 
+-	Field = Window.GetControl (5)
++	Field = Window.GetControlAlias ('STOTEDIT')
+ 	donation = int("0"+Field.QueryText ())
+ 
+ 	# for some reason temple donations get a boost to rumour generation,

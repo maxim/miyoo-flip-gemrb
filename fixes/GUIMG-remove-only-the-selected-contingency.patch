@@ -1,0 +1,129 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] GUIMG: remove only the selected contingency
+
+Removing a stored spell by condition could also remove another one.
+Return the source resref from GetEffects and use it to remove the
+chosen effect and its release ability. Skip expired entries when
+refreshing the list while paused.
+
+diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
+index 87740b76f4f1490db75f2b434780e3ccb6b912dc..62574776689a5911dd8cf7816e3cf0a3187229bf 100644
+--- a/gemrb/GUIScripts/GUIMG.py
++++ b/gemrb/GUIScripts/GUIMG.py
+@@ -779,7 +779,9 @@ def OpenContingenciesWindow():
+ 	OkButton.SetText (11973)
+ 	OkButton.OnPress (Window.Close)
+ 	OkButton.MakeDefault ()
++	UpdateContingenciesWindow (Window)
+ 
++def UpdateContingenciesWindow (Window):
+ 	pc = GemRB.GameGetSelectedPCSingle ()
+ 	contingencies = GemRB.GetEffects (pc, "CastSpellOnCondition")
+ 	sequencers = GemRB.GetEffects (pc, "Sequencer:Store")
+@@ -799,6 +801,9 @@ def OpenContingenciesWindow():
+ 		spellBtn1.SetState (IE_GUI_BUTTON_LOCKED)
+ 		spellBtn2.SetState (IE_GUI_BUTTON_LOCKED)
+ 		spellBtn3.SetState (IE_GUI_BUTTON_LOCKED)
++		spellBtn1.SetBAM ("", 0, 0)
++		spellBtn2.SetBAM ("", 0, 0)
++		spellBtn3.SetBAM ("", 0, 0)
+ 		if cidx < len(contingencies):
+ 			rowID1.SetText (str(cidx + 1))
+ 			cont = contingencies[cidx]
+@@ -811,8 +816,7 @@ def OpenContingenciesWindow():
+ 			if cont["Resource3"] != "":
+ 				spellBtn3.SetBAM (cont["Spell3Icon"][:-1] + "b", 0, 0)
+ 
+-			# warning: can take out too many
+-			handBtn.OnPress (lambda ctg = cont: GemRB.DispelEffect (pc, "CastSpellOnCondition", ctg["Param2"]))
++			handBtn.OnPress (lambda btn, ctg = cont: RemoveContingency (pc, ctg["Source"]))
+ 		elif cidx < len(contingencies) + len(sequencers):
+ 			rowID1.SetText (str(cidx + 1))
+ 			cont = sequencers[cidx - len(contingencies)]
+@@ -825,8 +829,7 @@ def OpenContingenciesWindow():
+ 			if cont["Resource3"] != "":
+ 				spellBtn3.SetBAM (cont["Spell3Icon"][:-1] + "b", 0, 0)
+ 
+-			# warning: can take out too many
+-			handBtn.OnPress (lambda ctg = cont: GemRB.DispelEffect (pc, "CastSpellOnCondition", ctg["Param2"]))
++			handBtn.OnPress (lambda btn, ctg = cont: RemoveContingency (pc, ctg["Source"]))
+ 		else:
+ 			rowID1.SetText (None)
+ 			rowID2.SetText (None)
+@@ -838,7 +841,12 @@ def OpenContingenciesWindow():
+ 			spellBtn3.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_SET)
+ 			spellBtn3.SetState (IE_GUI_BUTTON_DISABLED)
+ 			handBtn.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_OR)
++			handBtn.OnPress (None)
+ 
++def RemoveContingency (pc, source):
++	GemRB.RemoveEffects (pc, source)
++	GemRB.RemoveSpell (pc, source + "d") # what releases a sequencer
++	UpdateContingenciesWindow (OtherWindow)
+ 
+ ###################################################
+ # End of file GUIMG.py
+diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
+index e1d90a8fb5d8f5fd91ba939183fba312c83ad084..ad9f9e43d0106303c70c39306eb953e83f18390a 100644
+--- a/gemrb/plugins/GUIScript/GUIScript.cpp
++++ b/gemrb/plugins/GUIScript/GUIScript.cpp
+@@ -11944,6 +11944,7 @@ PyDoc_STRVAR(GemRB_GetEffects__doc,
+ **Return value:** tuple of dicts with these keys derived from the effect:\n\
+   * Param1: first parameter\n\
+   * Param2: second parameter\n\
++  * Source: the spell or item it came from\n\
+   * Resource1\n\
+   * Resource2\n\
+   * Resource3\n\
+@@ -11968,9 +11969,6 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+ 		return RuntimeError("Invalid effect name provided!");
+ 	}
+ 
+-	size_t count = actor->fxqueue.CountEffects(work_ref, -1, -1);
+-	if (!count) return PyTuple_New(0);
+-
+ 	auto GetSpellIcon = [](const ResRef& spellRef) {
+ 		const Spell* spl = gamedata->GetSpell(spellRef, true);
+ 		if (!spl) return ResRef {};
+@@ -11979,18 +11977,19 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+ 		return icon;
+ 	};
+ 
+-	PyObject* effects = PyTuple_New(count);
++	PyObject* effects = PyList_New(0);
+ 	auto f = actor->fxqueue.GetFirstEffect();
+-	int i = 0;
+ 	Effect* fx = actor->fxqueue.GetNextEffect(f);
+ 	while (fx) {
+-		if (fx->Opcode != static_cast<ieDword>(work_ref.opcode)) {
++		// removed effects stay in the queue while the game is paused
++		if (fx->Opcode != static_cast<ieDword>(work_ref.opcode) || fx->TimingMode == FX_DURATION_JUST_EXPIRED) {
+ 			fx = actor->fxqueue.GetNextEffect(f);
+ 			continue;
+ 		}
+ 		PyObject* dict = PyDict_New();
+ 		PyDict_SetItemString(dict, "Param1", DecRef(PyLong_FromLong, fx->Parameter1));
+ 		PyDict_SetItemString(dict, "Param2", DecRef(PyLong_FromLong, fx->Parameter2));
++		PyDict_SetItemString(dict, "Source", DecRef(PyString_FromResRef, fx->SourceRef));
+ 		PyDict_SetItemString(dict, "Resource1", DecRef(PyString_FromResRef, fx->Resource));
+ 		PyDict_SetItemString(dict, "Resource2", DecRef(PyString_FromResRef, fx->Resource2));
+ 		PyDict_SetItemString(dict, "Resource3", DecRef(PyString_FromResRef, fx->Resource3));
+@@ -11998,11 +11997,13 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+ 		PyDict_SetItemString(dict, "Spell2Icon", DecRef(PyString_FromResRef, GetSpellIcon(fx->Resource2)));
+ 		PyDict_SetItemString(dict, "Spell3Icon", DecRef(PyString_FromResRef, GetSpellIcon(fx->Resource3)));
+ 
+-		PyTuple_SetItem(effects, i, dict);
++		PyList_Append(effects, dict);
++		Py_DECREF(dict);
+ 		fx = actor->fxqueue.GetNextEffect(f);
+-		i++;
+ 	}
+-	return effects;
++	PyObject* tuple = PyList_AsTuple(effects);
++	Py_DECREF(effects);
++	return tuple;
+ }
+ 
+ PyDoc_STRVAR(GemRB_StealFailed__doc,

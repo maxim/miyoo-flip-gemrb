@@ -1,0 +1,132 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
+index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc2067403b970 100644
+--- a/gemrb/core/Interface.cpp
++++ b/gemrb/core/Interface.cpp
+@@ -38,6 +38,12 @@
+ #include "TileMap.h"
+ #include "WorldMapMgr.h"
+ 
++#include "Flip/Clock.h"
++#include "Flip/Flip.h"
++#include "Flip/Hud.h"
++#include "Flip/Place.h"
++#include "Flip/Rest.h"
++#include "Flip/Rescue.h"
+ #include "GUI/EventMgr.h"
+ #include "GUI/GUIFactory.h"
+ #include "GUI/GUIScriptInterface.h"
+@@ -255,7 +261,9 @@ fallback:
+ 		gamedata->AddSource(path, "Movies i18n", PLUGIN_RESOURCE_DIRECTORY);
+ 	}
+ 	path = PathJoin(basePath, config.GameMoviesPath);
+-	gamedata->AddSource(path, "Movies", PLUGIN_RESOURCE_DIRECTORY, flags);
++	// Every missing file is looked up in these, which is slow from a card. In BG they're flat.
++	auto flatDirectory = Flip::Enabled() ? PLUGIN_RESOURCE_CACHEDDIRECTORY : PLUGIN_RESOURCE_DIRECTORY;
++	gamedata->AddSource(path, "Movies", flatDirectory, flags);
+ 
+ 	// in the original GameCharactersPath also served as an override folder, but nobody is abusing that
+ 
+@@ -269,7 +277,7 @@ fallback:
+ 		gamedata->AddSource(path, "Sounds i18n", PLUGIN_RESOURCE_DIRECTORY);
+ 	}
+ 	path = PathJoin(basePath, config.GameSoundsPath);
+-	gamedata->AddSource(path, "Sounds", PLUGIN_RESOURCE_DIRECTORY, flags);
++	gamedata->AddSource(path, "Sounds", flatDirectory, flags);
+ 
+ 	path = PathJoin(basePath, config.GameScriptsPath);
+ 	gamedata->AddSource(path, "Scripts", PLUGIN_RESOURCE_CACHEDDIRECTORY, flags);
+@@ -1027,6 +1035,7 @@ void Interface::Main()
+ 	tick_t lastGameUpdate = 0;
+ 
+ 	double frames = 0.0;
++	int status = GEM_OK;
+ 
+ 	do {
+ 		for (auto it = timers.begin(); it != timers.end();) {
+@@ -1052,13 +1061,15 @@ void Interface::Main()
+ 		}
+ 
+ 		time = GetMilliseconds();
++		Flip::Tick(time);
+ 
+ 		// The sound threads can't look at the game or its settings themselves.
+ 		audioSettings.Refresh();
+ 		audioSpatialMonitor->AdoptQueued();
++		if (Flip::Enabled()) AudioDriver->RestEcho();
+ 		ambientManager->SetSchedule(game ? SCHEDULE_MASK(game->GameTime) : 0);
+ 
+-		static const tick_t oneTick = 1000 / Time.ticksPerSec;
++		const tick_t oneTick = Flip::TickInterval(Time.ticksPerSec);
+ 		bool doGameStateUpdate = time - lastGameUpdate >= oneTick;
+ 		if (doGameStateUpdate) {
+ 			GameLoop();
+@@ -1068,7 +1079,14 @@ void Interface::Main()
+ 			lastGameUpdate = time;
+ 		}
+ 
++		if (Flip::Resting(time)) {
++			status = VideoDriver->KeepPicture(config.CapFPS);
++			continue;
++		}
++
++		Flip::BeforeDraw();
+ 		winmgr->DrawWindows();
++		Flip::Draw();
+ 		if (config.DrawFPS) {
+ 			frame++;
+ 			if (time - timebase > 1000) {
+@@ -1082,7 +1100,8 @@ void Interface::Main()
+ 			fps->Print(fpsRgn, String(fpsstring), IE_FONT_ALIGN_MIDDLE | IE_FONT_SINGLE_LINE, { ColorWhite, ColorBlack });
+ 		}
+ 
+-	} while (VideoDriver->SwapBuffers(config.CapFPS) == GEM_OK && !(QuitFlag & QF_KILL));
++		status = VideoDriver->SwapBuffers(config.CapFPS);
++	} while (status == GEM_OK && !(QuitFlag & QF_KILL));
+ 	QuitGame(0);
+ }
+ 
+@@ -2543,6 +2562,8 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
+ 	PluginHolder<SaveGameMgr> gamMgr;
+ 	PluginHolder<WorldMapMgr> wmpMgr = MakePluginHolder<WorldMapMgr>(IE_WMP_CLASS_ID);
+ 
++	if (sg && Flip::Rescue::Damaged(*sg)) goto cleanup;
++
+ 	if (sg == nullptr) {
+ 		//Load the Default Game
+ 		gamStr = gamedata->GetResourceStream(GameNameResRef, IE_GAM_CLASS_ID);
+@@ -2628,7 +2649,12 @@ cleanup:
+ 	delete wmpStr2;
+ 	delete savStr;
+ 
+-	error("Core", "Unable to load game.");
++	Log(ERROR, "Core", "Unable to load game.");
++	// The old game lost its areas with the cache, so only the main menu is left.
++	QuitFlag &= ~QF_ENTERGAME;
++	winmgr->CloseAllWindows();
++	QuitGame(true);
++	Flip::Hud::Toast(u"This game couldn't be loaded.");
+ }
+ 
+ /* replace the current world map but sync areas available in old and new */
+@@ -3748,7 +3774,7 @@ int Interface::SwapoutArea(Map* map) const
+ 	};
+ 
+ 	//refuse to save ambush areas, for example
+-	if (map->AreaFlags & AF_NOSAVE) {
++	if ((map->AreaFlags & AF_NOSAVE) && !Flip::WritingPlace()) {
+ 		Log(DEBUG, "Core", "Not saving area {}",
+ 		    map->GetScriptName());
+ 		RemoveFromCache(map->GetScriptRef(), IE_ARE_CLASS_ID);
+@@ -4062,7 +4088,7 @@ bool Interface::SetPause(PauseState pause, int flags) const
+ 			strref = HCStrings::Unpaused;
+ 			gc->SetDialogueFlags(DF_FREEZE_SCRIPTS, BitOp::NAND);
+ 		}
+-		if (!(flags & PF_QUIET)) {
++		if (!(flags & PF_QUIET) && (pause != PauseState::Off || !Flip::Reopening())) {
+ 			if (pause == PauseState::On) gc->SetDisplayText(strref, 0); // time 0 = removed instantly on unpause (for pst)
+ 			displaymsg->DisplayConstantString(strref, GUIColors::RED);
+ 		}

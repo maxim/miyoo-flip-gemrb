@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] GUICG24: disable the empty saved game import
+
+Importing from a save leads to a screen without a list to choose from.
+Disable the option until that import path is implemented.
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG24.py b/gemrb/GUIScripts/bg2/GUICG24.py
+index 2622302c92c482d89f4e73ebe9195aaca4e26a94..b40dbbbd2f0b0f69a86d62668e4965f191b15dbd 100644
+--- a/gemrb/GUIScripts/bg2/GUICG24.py
++++ b/gemrb/GUIScripts/bg2/GUICG24.py
+@@ -21,6 +21,7 @@ def OnLoad():
+ 
+ 	SavedGameButton = ImportWindow.GetControl(2)
+ 	SavedGameButton.SetText(53602)
++	SavedGameButton.SetDisabled(True) # ImportGame has no list to choose from yet
+ 
+ 	CancelButton = ImportWindow.GetControl(3)
+ 	CancelButton.SetText(13727)

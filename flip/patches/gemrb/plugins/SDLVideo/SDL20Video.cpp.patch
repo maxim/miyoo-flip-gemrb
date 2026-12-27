@@ -1,0 +1,93 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/SDLVideo/SDL20Video.cpp b/gemrb/plugins/SDLVideo/SDL20Video.cpp
+index c1b7610e35db0dc42f40033d48e2a35756950136..736a2e2b4146c45fd36d3bdaedd34c017feb08ee 100644
+--- a/gemrb/plugins/SDLVideo/SDL20Video.cpp
++++ b/gemrb/plugins/SDLVideo/SDL20Video.cpp
+@@ -4,8 +4,11 @@
+ 
+ #include "SDL20Video.h"
+ 
++#include "FlipPad.h"
+ #include "Interface.h"
+ 
++#include "Flip/Flip.h"
++
+ #include <cmath>
+ 
+ #ifdef USE_TRACY
+@@ -91,6 +94,11 @@ int SDL20VideoDriver::Init()
+ {
+ 	int ret = SDLVideoDriver::Init();
+ 
++	if (Flip::Enabled() && SDL_InitSubSystem(SDL_INIT_JOYSTICK) == 0) {
++		FlipPad::Open();
++		return ret;
++	}
++
+ 	if (!core->config.GamepadSupport) {
+ 		Log(MESSAGE, "SDL2", "Gamepad support disabled via config (GamepadSupport=0)");
+ 		return ret;
+@@ -406,16 +414,20 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
+ 		// 3. blend texture to scratchpad
+ 		// 4. copy scratchpad segment to screen
+ 
+-		std::static_pointer_cast<SDLTextureVideoBuffer>(scratchBuffer)->Clear(drect); // sets the render target to the scratch buffer
++		// The scratchpad is as large as the screen, but the view is larger when zoomed out.
++		SDL_Rect pad = drect;
++		if (Flip::Enabled()) pad.x = pad.y = 0;
++
++		std::static_pointer_cast<SDLTextureVideoBuffer>(scratchBuffer)->Clear(pad); // sets the render target to the scratch buffer
+ 
+ 		SDL_Texture* stencilTex = CurrentStencilBuffer();
+ 		SDL_SetTextureBlendMode(stencilTex, stencilAlphaBlender);
+-		RenderCopyShaded(texSprite, &srect, &drect, flags & ~(BlitFlags::ALPHA_MOD | BlitFlags::HALFTRANS), tint);
++		RenderCopyShaded(texSprite, &srect, &pad, flags & ~(BlitFlags::ALPHA_MOD | BlitFlags::HALFTRANS), tint);
+ 		// alpha masking only
+ 		SDL_Rect stencilRect = drect;
+ 		stencilRect.x -= stencilBuffer->Origin().x;
+ 		stencilRect.y -= stencilBuffer->Origin().y;
+-		SDL_RenderCopy(renderer, stencilTex, &stencilRect, &drect);
++		SDL_RenderCopy(renderer, stencilTex, &stencilRect, &pad);
+ 
+ 		if (flags & (BlitFlags::ALPHA_MOD | BlitFlags::HALFTRANS)) {
+ 			Uint8 alpha = SDL_ALPHA_OPAQUE;
+@@ -430,7 +442,7 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
+ 		}
+ 		SDL_SetRenderTarget(renderer, CurrentRenderBuffer());
+ 		SetTextureBlendMode(ScratchBuffer(), flags);
+-		ret = SDL_RenderCopy(renderer, ScratchBuffer(), &drect, &drect);
++		ret = SDL_RenderCopy(renderer, ScratchBuffer(), &pad, &drect);
+ 	} else {
+ 		UpdateRenderTarget();
+ 		ret = RenderCopyShaded(texSprite, &srect, &drect, flags, tint);
+@@ -705,6 +717,19 @@ void SDL20VideoDriver::DrawPolygonImp(const Gem_Polygon* poly, const Point& orig
+ 	if (fill) {
+ 		UpdateRenderTarget(&color, flags);
+ 
++		if (Flip::Enabled()) {
++			// The same lines, but all at once.
++			std::vector<SDL_Rect> rows;
++			for (const auto& lineSegments : poly->rasterData) {
++				for (const auto& segment : lineSegments) {
++					Point start = segment.first + origin;
++					rows.push_back({ start.x, start.y, segment.second.x - segment.first.x + 1, 1 });
++				}
++			}
++			if (!rows.empty()) SDL_RenderFillRects(renderer, rows.data(), int(rows.size()));
++			return;
++		}
++
+ 		for (const auto& lineSegments : poly->rasterData) {
+ 			for (const auto& segment : lineSegments) {
+ 				// SDL_RenderDrawLines actually is for drawing polygons so it is, ironically, not what we want
+@@ -789,6 +814,7 @@ int SDL20VideoDriver::GetTouchFingers(TouchEvent::Finger (&fingers)[FINGER_MAX],
+ bool SDL20VideoDriver::ProcessControllerEvent(const SDL_Event& event)
+ {
+ 	bool processed = true;
++	if (Flip::Enabled() && FlipPad::Handle(event)) return true;
+ 
+ 	switch (event.type) {
+ 		case SDL_CONTROLLERDEVICEREMOVED:

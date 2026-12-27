@@ -1,0 +1,48 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/GUIJRNL.py b/gemrb/GUIScripts/pst/GUIJRNL.py
+index 1dc3375e2558e45b13e1a0e9322dbe3f6241f1ab..cb60b789c5fb4aec9c1edf774144307a6c4734c9 100644
+--- a/gemrb/GUIScripts/pst/GUIJRNL.py
++++ b/gemrb/GUIScripts/pst/GUIJRNL.py
+@@ -13,6 +13,7 @@
+ 
+ ###################################################
+ import GemRB
++import Flip
+ import GUICommon
+ import GUICommonWindows
+ from GUIDefines import *
+@@ -67,8 +68,8 @@ def InitJournalWindow (JournalWindow):
+ 
+ 	return
+ 
+-ToggleJournalWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIJRNL", GUICommonWindows.ToggleWindow, InitJournalWindow)
+-OpenJournalWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIJRNL", GUICommonWindows.OpenWindowOnce, InitJournalWindow)
++ToggleJournalWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIJRNL", GUICommonWindows.ToggleWindow, InitJournalWindow, None, True)
++OpenJournalWindow = GUICommonWindows.CreateTopWinLoader(0, "GUIJRNL", GUICommonWindows.OpenWindowOnce, InitJournalWindow, None, True)
+ 
+ def CloseAll(win):
+ 	win.Close ()
+@@ -335,7 +336,10 @@ def OpenLogWindow ():
+ 	js = GemRB.GetJournalSize (0)
+ 	frame = 250
+ 	journalText = ""
+-	for i in range (max(0, js-frame), js):
++	entries = range (max(0, js-frame), js)
++	if Flip.Enabled ():
++		entries = reversed (entries) # what just happened comes first
++	for i in entries:
+ 		je = GemRB.GetJournalEntry (0, i)
+ 
+ 		if je == None:
+@@ -354,6 +358,8 @@ def OpenLogWindow ():
+ 		journalText += "[color=FFFF00]" + GemRB.GetString(19310)+" "+date+":[/color]"
+ 		journalText += " " + GemRB.GetString (je['Text']) + "\n\n"
+ 			
++	if Flip.Enabled () and not journalText:
++		journalText = "Nothing is written here yet."
+ 	Text.SetText (journalText)
+ 	LogWindow.Focus()
+ 	

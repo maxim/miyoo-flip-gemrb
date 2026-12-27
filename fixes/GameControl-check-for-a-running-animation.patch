@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] GameControl: check for a running animation
+
+A character disguised as a zombie could still get a run order. Check
+the avatar's run scale as well as encumbrance before issuing
+RunToPoint.
+
+diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
+index 25ab16be994bf685e29b7a82896477516ee90975..b58a1566accd9faaf62fbf1f81d8282317c8ac25 100644
+--- a/gemrb/core/GUI/GameControl.cpp
++++ b/gemrb/core/GUI/GameControl.cpp
+@@ -290,6 +290,12 @@ bool GameControl::CanRun(const Actor* actor) const
+ 	if (!actor) return false;
+ 	static bool hasRun = GenerateActionDirect("RunToPoint([0.0])", actor) != nullptr;
+ 	if (!hasRun) return false;
++
++	// zombies can't, nor anyone disguised as one
++	ieDword figure = actor->GetBase(IE_ANIMATION_ID);
++	if (core->HasFeature(GFFlags::ONE_BYTE_ANIMID)) figure &= 0xff;
++	if (!CharAnimations::GetAvatarStruct(figure).RunScale) return false;
++
+ 	return actor->GetEncumbranceFactor(true) == 1;
+ }
+ 

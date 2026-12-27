@@ -1,0 +1,15 @@
+This is a modified version of GemRB, changed for the Miyoo Flip handheld since
+December 2026. It isn't the original, and GemRB's authors don't support it.
+Please don't report problems with it to them.
+
+The original:      https://gemrb.org
+The changed one:   https://github.com/maxim/miyoo-flip-gemrb
+
+GemRB and our changes are free software under the GNU General Public License,
+version 2 or later, without any warranty. The license is in licenses/GemRB.txt.
+Its source is GemRB at the version named in licenses/gemrb-source.txt, with the
+changes from the address above. Those are patches and new files. Each patch says
+who made it, and when. CHANGED-FILES.txt in the prepared source lists the files.
+
+The other files in licenses/ are for parts by others. THIRD-PARTY.md says which.
+The game itself isn't free software. Don't pass on a copy with a game in it.

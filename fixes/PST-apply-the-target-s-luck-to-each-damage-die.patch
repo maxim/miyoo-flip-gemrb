@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] PST: apply the target's luck to each damage die
+
+Large damage rolls ignored the recipient's luck. Use LuckyRoll with
+negative luck on each die of damage, healing and HP transfer. Don't
+modify flat amounts.
+
+The audit reports the damage rule. A GemRB cast of Call Lightning at
+opposite luck extremes gave the minimum and maximum rolls. That checks
+this implementation, not the original. Applying it to healing and
+transfers is an extrapolation.
+
+Reported in b5635's AI audit of Torment (E8):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
+index c9a6d70a2f7d3dd96f99bee46f78f8bbf304d7c5..a4a148ba242ecb9de5ea40ca7e95d03ae497b96d 100644
+--- a/gemrb/core/EffectQueue.cpp
++++ b/gemrb/core/EffectQueue.cpp
+@@ -698,7 +698,14 @@ static inline bool CheckLevel(const Actor* target, Effect* fx)
+ 		if (fx->IsVariable) {
+ 			fx->DiceThrown += fx->CasterLevel;
+ 		}
+-		fx->Parameter1 = DICE_ROLL((signed) fx->Parameter1);
++		// Use the recipient's luck, with its sign reversed, for each die
++		// of damage, healing and HP transfer. Leave flat amounts alone.
++		if (target && fx->DiceThrown && fx->DiceSides && Globals::Get().pstflags &&
++		    (fx->Opcode == 12 || fx->Opcode == 17 || fx->Opcode == 192)) {
++			fx->Parameter1 = target->LuckyRoll(fx->DiceThrown, fx->DiceSides, int(fx->Parameter1), LR_NEGATIVE);
++		} else {
++			fx->Parameter1 = DICE_ROLL((signed) fx->Parameter1);
++		}
+ 		//this is a hack for PST style diced effects
+ 		if (core->HasFeature(GFFlags::SAVE_FOR_HALF)) {
+ 			if (!fx->Resource.IsEmpty() && !fx->Resource.BeginsWith("NEG")) {

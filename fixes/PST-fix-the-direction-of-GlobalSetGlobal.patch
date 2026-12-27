@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: fix the direction of GlobalSetGlobal
+
+The Mortuary scripts copy Current_Area to Previous_Area when changing
+floors. Writing the other way round overwrote the current floor. Read
+the source from the second argument as for GlobalAddGlobal.
+
+The classic AR0201, AR0202 and AR0203 scripts pass Previous_Area first
+and Current_Area second. Copying the other way loses the current
+floor.
+
+Reported in b5635's AI audit of Torment (A20):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
+index 7c960409bb87b43b2cb5d113691b7f9b130ae244..80bfccd2d31017bfe51ecacc7e163611aede9727 100644
+--- a/gemrb/core/GameScript/Actions.cpp
++++ b/gemrb/core/GameScript/Actions.cpp
+@@ -3424,6 +3424,11 @@ void GameScript::AnkhegHide(Scriptable* Sender, Holder<Action> /*parameters*/)
+ 
+ void GameScript::GlobalSetGlobal(Scriptable* Sender, Holder<Action> parameters)
+ {
++	if (core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
++		// Like GlobalAddGlobal, the destination comes first (Previous_Area <- Current_Area).
++		SetVariable(Sender, parameters->string0Parameter, CheckVariable(Sender, parameters->string1Parameter));
++		return;
++	}
+ 	ieDword value = CheckVariable(Sender, parameters->string0Parameter);
+ 	SetVariable(Sender, parameters->string1Parameter, value);
+ }

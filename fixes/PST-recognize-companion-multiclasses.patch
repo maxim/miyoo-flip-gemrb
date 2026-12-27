@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] PST: recognize companion multiclasses
+
+Annah and Dak'kon could miss a class at level up. Supply the MULTI
+masks used to identify the classes. Look up fighter THAC0 for their
+primary level rather than using the combined class name.
+
+diff --git a/gemrb/GUIScripts/pst/GUIREC.py b/gemrb/GUIScripts/pst/GUIREC.py
+index c406dcf43f861f60a397f7c00942a1feaa26662f..f42a3cfc249af8da425d7d95e599af9fafdc958b 100644
+--- a/gemrb/GUIScripts/pst/GUIREC.py
++++ b/gemrb/GUIScripts/pst/GUIREC.py
+@@ -1091,7 +1091,7 @@ def OpenLevelUpWindow ():
+ 
+ 		# Thac0
+ 		# Multi class use the primary class level to determine Thac0
+-		Thac0 = GetThac0 (Class, PrimNextLevel)
++		Thac0 = GetThac0 ("FIGHTER", PrimNextLevel)
+ 		# Is the new thac0 better than old? (The smaller the better)
+ 		if Thac0 < GemRB.GetPlayerStat (pc, IE_TOHIT, 1):
+ 			Thac0Updated = True
+diff --git a/gemrb/unhardcoded/pst/classes.2da b/gemrb/unhardcoded/pst/classes.2da
+index 1731cad1f0f11d9e1635b85a74d554b807a65c80..5fb812191be30bbde789d33f6a6ca1a5e5746d5a 100644
+--- a/gemrb/unhardcoded/pst/classes.2da
++++ b/gemrb/unhardcoded/pst/classes.2da
+@@ -1,18 +1,19 @@
+ 2DA V1.0
+ *
+-                 SAVE        ID         USABILITY  CONBONLVL
+-MAGE             SAVEWIZ     1          0x40000    99
+-FIGHTER          SAVEWAR     2          0x800      99
+-CLERIC           SAVEPRS     3          0x80       99
+-THIEF            SAVEROG     4          0x400000   99
+-BARD             SAVEROG     5          0          99
+-PALADIN          SAVEWAR     6          0          99
+-FIGHTER_MAGE     *           7          0x2000     99
+-FIGHTER_CLERIC   *           8          0x4000     99
+-FIGHTER_THIEF    *           9          0x20000    99
+-FIGHTER_MAGE_THIEF  *        10         0          0
++                    SAVE     MULTI  ID  USABILITY  CONBONLVL
++MAGE                SAVEWIZ  0      1   0x40000    99
++FIGHTER             SAVEWAR  0      2   0x800      99
++CLERIC              SAVEPRS  0      3   0x80       99
++THIEF               SAVEROG  0      4   0x400000   99
++BARD                SAVEROG  0      5   0          99
++PALADIN             SAVEWAR  0      6   0          99
++FIGHTER_MAGE        *        3      7   0x2000     99
++FIGHTER_CLERIC      *        6      8   0x4000     99
++FIGHTER_THIEF       *        10     9   0x20000    99
++FIGHTER_MAGE_THIEF  *        11     10  0          0
+ 
+ // extra data about classes
+ // SAVE      - the saving throw table for this class
++// MULTI     - the classes a multiclass is made of: 1 << (ID - 1) of each, added up
+ // USABILITY - the item usability flag
+ // CONBONLVL - up until which level does the class receive a constitution bonus to hp on level up?

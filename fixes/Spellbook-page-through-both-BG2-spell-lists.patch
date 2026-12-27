@@ -1,0 +1,230 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] Spellbook: page through both BG2 spell lists
+
+Spells beyond the first 24 known or 12 memorized couldn't be reached.
+Use the arrows to page both lists, leaving a shorter list at its last
+page. Keep slot indices separate from button positions and erase known
+spells by book index rather than display order.
+
+Include bonus priest slots and don't offer memorization to sorcerers.
+
+diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
+index 88a0e4bf75e32d43aa391de02ea0c0e5c1eebdc1..22ad53bbd553f888e6b9ef7b96e8080b61483472 100644
+--- a/gemrb/GUIScripts/GUIMG.py
++++ b/gemrb/GUIScripts/GUIMG.py
+@@ -165,12 +165,15 @@ def UpdateMageWindow (MageWindow):
+ 	known_cnt = GemRB.GetKnownSpellsCount (pc, spelltype, level)
+ 	mem_cnt = GemRB.GetMemorizedSpellsCount (pc, spelltype, level, False)
+ 	true_mem_cnt = GemRB.GetMemorizedSpellsCount (pc, spelltype, level, True)
++	firstKnown, firstMemo = Spellbook.SpellPage (MageWindow, pc, spelltype, level, known_cnt, 0 if Sorcerer else max (mem_cnt, max_mem_cnt), UpdateMageWindow)
+ 	if not Sorcerer:
+ 		for i in range (12):
+ 			Button = MageWindow.GetControl (3 + i)
+ 
+-			if i < mem_cnt:
+-				ms = GemRB.GetMemorizedSpell (pc, spelltype, level, i)
++			index = firstMemo + i
++			Button.SetValue (index)
++			if index < mem_cnt:
++				ms = GemRB.GetMemorizedSpell (pc, spelltype, level, index)
+ 				Button.SetSpellIcon (ms['SpellResRef'], 0)
+ 				if not GameCheck.IsBG2EE ():
+ 					Button.SetFlags (IE_GUI_BUTTON_PICTURE, OP_SET)
+@@ -183,7 +186,7 @@ def UpdateMageWindow (MageWindow):
+ 				Button.EnableBorder (0, ms['Flags'] == 0)
+ 				Button.SetTooltip (spell['SpellName'])
+ 			else:
+-				if i < max_mem_cnt:
++				if index < max_mem_cnt:
+ 					Button.SetFlags (IE_GUI_BUTTON_NORMAL, OP_SET)
+ 				else:
+ 					Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_SET)
+@@ -208,22 +211,20 @@ def UpdateMageWindow (MageWindow):
+ 		knownSpells.sort (key = lambda tpl: GemRB.GetString (GemRB.GetSpell (tpl[0]["SpellResRef"])["SpellName"]))
+ 
+ 	btncount = GUICommon.GetGUISpellButtonCount()
+-	i = 0
+-	for i in range (known_cnt):
++	knownSpells = knownSpells[firstKnown:firstKnown + btncount]
++	for i in range (len (knownSpells)):
+ 		Button = MageWindow.GetControl (27 + i)
+ 		
+ 		ks = knownSpells[i][0]
+ 		Button.SetValue(knownSpells[i][1])
+ 		Button.SetSpellIcon (ks['SpellResRef'], 0)
+-		Button.OnPress (OnMageMemorizeSpell)
++		Button.OnPress (None if Sorcerer else OnMageMemorizeSpell)
+ 		spell = GemRB.GetSpell (ks['SpellResRef'])
+-		spell['CurrentIndex'] = i # save it for later
++		spell['CurrentIndex'] = knownSpells[i][1] # erase by book index, not sort order
+ 		Button.OnRightPress (BindControlCallbackParams(OpenMageSpellInfoWindow, spell, Button.VarName))
+ 		Button.SetTooltip (spell['SpellName'])
+ 
+-	if known_cnt == 0:
+-		i = -1
+-	for i in range (i + 1, btncount):
++	for i in range (len (knownSpells), btncount):
+ 		Button = MageWindow.GetControl (27 + i)
+ 		
+ 		Button.SetFlags (IE_GUI_BUTTON_PICTURE, OP_NAND)
+@@ -321,7 +322,9 @@ def OnMageMemorizeSpell (btn):
+ 
+ 	def Complete():
+ 		mem_cnt = GemRB.GetMemorizedSpellsCount (pc, spelltype, level, False)
+-		AnimBtn = Window.GetControl(mem_cnt + 2)
++		if not mem_cnt:
++			return
++		AnimBtn = Window.GetControl((mem_cnt - 1) % 12 + 3)
+ 		AnimBtn.SetAnimation(FlashResRef, 0, A_ANI_PLAYONCE | A_ANI_BLEND)
+ 		AnimBtn.OnAnimEnd(lambda: UpdateMageWindow(Window))
+ 		UpdateMageWindow(Window)
+@@ -404,7 +407,7 @@ def OnMageUnmemorizeSpell (btn):
+ 
+ 	if GemRB.UnmemorizeSpell (pc, spelltype, level, index):
+ 		GemRB.PlaySound ("GAM_44")
+-		Button = MageWindow.GetControl(index + 3)
++		Button = MageWindow.GetControl(index % 12 + 3)
+ 		Button.SetAnimation (FlashResRef, 0, A_ANI_PLAYONCE | A_ANI_BLEND)
+ 		Button.OnAnimEnd(lambda: UpdateMageWindow (MageWindow))
+ 	return
+diff --git a/gemrb/GUIScripts/GUIPR.py b/gemrb/GUIScripts/GUIPR.py
+index c4ad1fb9203bc345ff0ec5f9e944e10603a023ef..3f2ecbe46df0536790f49aeb5e526d9e77ac5814 100644
+--- a/gemrb/GUIScripts/GUIPR.py
++++ b/gemrb/GUIScripts/GUIPR.py
+@@ -79,7 +79,7 @@ def UpdatePriestWindow (Window):
+ 	pc = GemRB.GameGetSelectedPCSingle ()
+ 	spelltype = IE_SPELL_TYPE_PRIEST
+ 	level = PriestSpellLevel
+-	max_mem_cnt = GemRB.GetMemorizableSpellsCount (pc, spelltype, level)
++	max_mem_cnt = GemRB.GetMemorizableSpellsCount (pc, spelltype, level, 1)
+ 
+ 	GUICommon.AdjustWindowVisibility (Window, pc, GUICommon.CantUseSpellbookWindow (pc, True))
+ 
+@@ -98,14 +98,18 @@ def UpdatePriestWindow (Window):
+ 
+ 	Sorcerer = Spellbook.HasSorcererBook (pc)
+ 	mem_cnt = GemRB.GetMemorizedSpellsCount (pc, spelltype, level, False)
++	known_cnt = GemRB.GetKnownSpellsCount (pc, spelltype, level)
++	firstKnown, firstMemo = Spellbook.SpellPage (Window, pc, spelltype, level, known_cnt, 0 if Sorcerer else max (mem_cnt, max_mem_cnt), UpdatePriestWindow)
+ 	for i in range (12):
+ 		Button = Window.GetControl (3 + i)
+ 		Button.SetFlags (IE_GUI_VIEW_INVISIBLE | IE_GUI_VIEW_DISABLED, OP_OR if Sorcerer else OP_NAND)
+ 		if Sorcerer:
+ 			continue
+ 
+-		if i < mem_cnt:
+-			ms = GemRB.GetMemorizedSpell (pc, spelltype, level, i)
++		index = firstMemo + i
++		Button.SetValue (index)
++		if index < mem_cnt:
++			ms = GemRB.GetMemorizedSpell (pc, spelltype, level, index)
+ 			Button.SetSpellIcon (ms['SpellResRef'], 0)
+ 			if not GameCheck.IsBG2EE ():
+ 				Button.SetFlags (IE_GUI_BUTTON_PICTURE, OP_SET)
+@@ -118,7 +122,7 @@ def UpdatePriestWindow (Window):
+ 			Button.SetTooltip (spell['SpellName'])
+ 			Button.EnableBorder (0, ms['Flags'] == 0)
+ 		else:
+-			if i < max_mem_cnt:
++			if index < max_mem_cnt:
+ 				Button.SetFlags (IE_GUI_BUTTON_NORMAL, OP_SET)
+ 			else:
+ 				Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_SET)
+@@ -127,7 +131,6 @@ def UpdatePriestWindow (Window):
+ 			Button.SetTooltip ('')
+ 			Button.EnableBorder (0, 0)
+ 
+-	known_cnt = GemRB.GetKnownSpellsCount (pc, spelltype, level)
+ 	# bg2 sorted the spells
+ 	knownSpells = []
+ 	for i in range (known_cnt):
+@@ -137,8 +140,8 @@ def UpdatePriestWindow (Window):
+ 		knownSpells.sort (key = lambda tpl: GemRB.GetString (GemRB.GetSpell (tpl[0]["SpellResRef"])["SpellName"]))
+ 
+ 	btncount = GUICommon.GetGUISpellButtonCount()
+-	i = 0
+-	for i in range (known_cnt):
++	knownSpells = knownSpells[firstKnown:firstKnown + btncount]
++	for i in range (len (knownSpells)):
+ 		Button = Window.GetControl (27 + i)
+ 		ks = knownSpells[i][0]
+ 		Button.SetSpellIcon (ks['SpellResRef'], 0)
+@@ -150,9 +153,7 @@ def UpdatePriestWindow (Window):
+ 		Button.SetTooltip (spell['SpellName'])
+ 		Button.SetVarAssoc ("Memorized", knownSpells[i][1])
+ 
+-	if known_cnt == 0:
+-		i = -1
+-	for i in range (i + 1, btncount):
++	for i in range (len (knownSpells), btncount):
+ 		Button = Window.GetControl (27 + i)
+ 		
+ 		Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_OR)
+@@ -228,7 +229,9 @@ def OnPriestMemorizeSpell (btn):
+ 
+ 	def Complete():
+ 		mem_cnt = GemRB.GetMemorizedSpellsCount (pc, spelltype, level, False)
+-		AnimBtn = Window.GetControl(mem_cnt + 2)
++		if not mem_cnt:
++			return
++		AnimBtn = Window.GetControl((mem_cnt - 1) % 12 + 3)
+ 		AnimBtn.SetAnimation(FlashResRef, 0, A_ANI_PLAYONCE | A_ANI_BLEND)
+ 		AnimBtn.OnAnimEnd(lambda: UpdatePriestWindow(Window))
+ 		UpdatePriestWindow(Window)
+@@ -302,7 +305,7 @@ def OnPriestUnmemorizeSpell (btn):
+ 
+ 	if GemRB.UnmemorizeSpell (pc, spelltype, level, index):
+ 		GemRB.PlaySound ("GAM_44")
+-		Button = PriestSpellWindow.GetControl(index + 3)
++		Button = PriestSpellWindow.GetControl(index % 12 + 3)
+ 		Button.SetAnimation (FlashResRef, 0, A_ANI_PLAYONCE | A_ANI_BLEND)
+ 		Button.OnAnimEnd(lambda: UpdatePriestWindow (PriestSpellWindow))
+ 	return
+diff --git a/gemrb/GUIScripts/Spellbook.py b/gemrb/GUIScripts/Spellbook.py
+index 4b51df674c0550deab6b53e2b17862081b056cfb..8e41c00a7f5e5acf0a2796b41e3538d447a1d811 100644
+--- a/gemrb/GUIScripts/Spellbook.py
++++ b/gemrb/GUIScripts/Spellbook.py
+@@ -29,6 +29,41 @@ def itemgetter(*items):
+ #################################################################
+ # routines for the actionbar spell access code
+ 
++# The BG2 books have one pair of arrows for both pages.
++BookPage = 0
++BookKey = None
++
++def SpellPage (window, pc, spelltype, level, known, slots, update):
++	global BookPage, BookKey
++	if not GameCheck.IsBG2 ():
++		return 0, 0
++	arrow = 65 if spelltype == IE_SPELL_TYPE_WIZARD else 62
++	if not window.GetControl (arrow):
++		return 0, 0
++
++	key = (pc, spelltype, level)
++	if BookKey != key:
++		BookKey = key
++		BookPage = 0
++
++	# Leave the shorter list in place when only the other one overflows.
++	lastKnown = max (0, (known - 1) // 24)
++	lastMemo = max (0, (slots - 1) // 12)
++	last = max (lastKnown, lastMemo)
++	BookPage = min (BookPage, last)
++
++	def Turn (step):
++		global BookPage
++		BookPage += step
++		update (window)
++
++	for i, step in enumerate ((-1, 1)):
++		button = window.GetControl (arrow + i)
++		button.SetDisabled (not 0 <= BookPage + step <= last)
++		button.OnPress (lambda btn, step=step: Turn (step))
++	return 24 * min (BookPage, lastKnown), 12 * min (BookPage, lastMemo)
++
++
+ def GetUsableMemorizedSpells(actor, BookType):
+ 	memorizedSpells = []
+ 	spellResRefs = []

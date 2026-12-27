@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/Slider.h b/gemrb/core/GUI/Slider.h
+index b5d9a663bdcb0f4d67c32f23b9252a05167ceee2..4c19a506a24d4488a31ce046ee51205d032d7b08 100644
+--- a/gemrb/core/GUI/Slider.h
++++ b/gemrb/core/GUI/Slider.h
+@@ -54,6 +54,7 @@ public:
+ 	void UpdateState(value_t) override;
+ 
+ private: // Private attributes
++	friend class Flip::Windows;
+ 	/** Knob Image */
+ 	Holder<Sprite2D> Knob = nullptr;
+ 	/** Grabbed Knob Image */

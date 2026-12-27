@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] PaperDoll: keep pending character colors
+
+Opening the color picker again could show the character's old colors.
+Use the values being edited until they are written back to the actor.
+
+diff --git a/gemrb/GUIScripts/PaperDoll.py b/gemrb/GUIScripts/PaperDoll.py
+index 26eb4c2f79179336ce1a7359a28a182da01d3803..5ccf1267d4b433f6214018bd8b8e72804f543a35 100644
+--- a/gemrb/GUIScripts/PaperDoll.py
++++ b/gemrb/GUIScripts/PaperDoll.py
+@@ -186,7 +186,7 @@ def OpenPaperDollWindow(pc, pack, stats):
+ 		return
+ 
+ 	def SelectColor (stat):
+-		Picker = SelectColorForPC (stat, pc, pack)
++		Picker = SelectColorForPC (stat, pc, pack, stats) # the character doesn't have these colors yet
+ 
+ 		def SaveStat ():
+ 			stats[stat] = GemRB.GetVar ("PickedColor")
+@@ -228,8 +228,8 @@ def ResetStats (pc):
+ 	SaveStats (nullStats, pc)
+ 	return
+ 
+-def SelectColorForPC (stat, pc, pack = "GUICG"):
+-	stats = ColorStatsFromPC (pc)
++def SelectColorForPC (stat, pc, pack = "GUICG", stats = None):
++	stats = stats or ColorStatsFromPC (pc)
+ 
+ 	row = 0 # hair
+ 	if stat == IE_SKIN_COLOR:

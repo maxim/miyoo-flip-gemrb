@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] FXOpcodes: release the matching sequencer
+
+A mage with multiple stored sequencers could fire the first one
+regardless of the ability used. Look for its source spell first,
+falling back to the previous lookup if there is no match.
+
+diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+index 1bfefbaf95ba78e43d1a385cdfd55b60ebd91f29..a55002fee56eb93e3d78072c1da3fbae238256e8 100644
+--- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
++++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
+@@ -7203,7 +7203,9 @@ int fx_activate_spell_sequencer(Scriptable* Owner, Actor* target, Effect* fx)
+ 		return FX_NOT_APPLIED;
+ 	}
+ 
+-	Effect* sequencer = actor->fxqueue.HasEffect(fx_spell_sequencer_active_ref);
++	// a mage can have several kinds stored, and each has its own ability
++	auto sequencer = const_cast<Effect*>(actor->fxqueue.HasEffectWithSource(fx_spell_sequencer_active_ref, fx->Resource));
++	if (!sequencer) sequencer = actor->fxqueue.HasEffect(fx_spell_sequencer_active_ref);
+ 	if (!sequencer) {
+ 		return FX_NOT_APPLIED;
+ 	}

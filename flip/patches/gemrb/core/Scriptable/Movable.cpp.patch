@@ -1,0 +1,57 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-26
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/Movable.cpp b/gemrb/core/Scriptable/Movable.cpp
+index d9a0cd88c3f6f408ab5b678c1075a5167900ee56..9809e88ba69187c731dceb6deb42b22b65c4979d 100644
+--- a/gemrb/core/Scriptable/Movable.cpp
++++ b/gemrb/core/Scriptable/Movable.cpp
+@@ -11,6 +11,8 @@
+ #include "Map.h"
+ #include "PathFinderScheduler.h"
+ 
++#include "Flip/Flip.h"
++#include "Flip/Walking.h"
+ #include "GUI/GameControl.h"
+ #include "GameScript/GSUtils.h"
+ #include "GameScript/GameScript.h"
+@@ -151,10 +153,16 @@ FindPathRequestPriority Movable::GetFindPathRequestPriority() const
+ 	return FindPathRequestPriority::Normal;
+ }
+ 
++static bool Runs(const Movable& somebody)
++{
++	const Actor* actor = Scriptable::As<Actor>(&somebody);
++	return somebody.GetInternalFlag() & IF_RUNNING || (actor && Flip::Walking::Hastens(*actor));
++}
++
+ void Movable::Backoff()
+ {
+ 	SetStanceDirect(IE_ANI_READY);
+-	if (InternalFlags & IF_RUNNING) {
++	if (Runs(*this)) {
+ 		randomBackoff = RAND(MAX_PATH_TRIES * 2 / 3, MAX_PATH_TRIES * 4 / 3);
+ 	} else {
+ 		randomBackoff = RAND(MAX_PATH_TRIES, MAX_PATH_TRIES * 2);
+@@ -464,7 +472,8 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
+ 			pathAbandoned = true;
+ 			return;
+ 		}
+-		if (actor && actor->ValidTarget(GA_CAN_BUMP) && actorInTheWay->ValidTarget(GA_ONLY_BUMPABLE)) {
++		const bool yields = actor && core->config.Handheld && Flip::Walking::YieldsToLeader(*actor, *actorInTheWay);
++		if (yields || (actor && actor->ValidTarget(GA_CAN_BUMP) && actorInTheWay->ValidTarget(GA_ONLY_BUMPABLE))) {
+ 			LogDebugPathfinder("Movable::DoStep", "{}: bumping {} away from {} (I'm at {}, step {}/{})",
+ 					   MoveTag(this), actorInTheWay->GetScriptName(), actorInTheWay->Pos,
+ 					   Pos, path.currentStep, path.Size());
+@@ -512,9 +521,10 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
+ 		area->ClearSearchMapFor(this);
+ 	}
+ 	SetStanceDirect(IE_ANI_WALK);
+-	if (InternalFlags & IF_RUNNING) {
++	if (Runs(*this)) {
+ 		SetStanceDirect(IE_ANI_RUN);
+ 	}
++	if (Flip::Enabled()) glide.Step(Pos, nextPos, stepFractionX, stepFractionY);
+ 	SetPos(nextPos);
+ 	oldPos = Pos;
+ 	if (actor && blocksSearch) {

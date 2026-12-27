@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:34 -0500
+Subject: [PATCH] PST: split Howl's stun and confusion by level
+
+Howl of Pandemonium could stun and confuse the same creature. Stun up
+to two HD and confuse stronger victims below the caster's level. A
+hostile tint per victim also provoked bystanders.
+
+Packed an SPL V1 in Python with separate HD tests per caster level.
+Set the default-spell flag in hopand.pro and moved the tint to a
+nonhostile hopand.spl applied once on arrival.
+
+The classic SPWI603 description separates stun and confusion by level.
+Its first header has visuals and missile protection, not these
+effects. GemRB casts were checked above and below two HD.
+
+Reported in b5635's AI audit of Torment (S14):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/unhardcoded/pst/hopand.pro b/gemrb/unhardcoded/pst/hopand.pro
+index 93c4cd91632445db7fce2f26f6f988d9c6173ee5..714d33af02307495f3e55da3f2bb7a2f42004f99 100644
+GIT binary patch
+delta 16
+XcmZo*Yhat8JK2$G|3n9oMT|@UESCi7
+
+delta 15
+WcmZo*Yhat8JJIy?L<f#Vj7$J2n*`Ya
+
+diff --git a/gemrb/unhardcoded/pst/hopand.spl b/gemrb/unhardcoded/pst/hopand.spl
+new file mode 100644
+index 0000000000000000000000000000000000000000..67cf473a5eef233e6649bec8dddd68b46a90d847
+GIT binary patch
+literal 202
+zcmWFz@KFdeR8aU21q?I*ML;td8D>FEW@2E1+rh{Pl0gPA9wWnHpgISKEexz+X)Yj{
+L0#_&iXCW8>E^-ZF
+
+literal 0
+HcmV?d00001
+
+diff --git a/gemrb/unhardcoded/pst/howl.spl b/gemrb/unhardcoded/pst/howl.spl
+index 543bdcea3060b7c45b940540fbd7ded17943fcde..82659e8dffc8c6c7f688f5a2f3b53d426b7c5bf6 100644
+GIT binary patch
+literal 4194
+zcmdUxSxUq}6h&{I^E}T3p%D>LQ4tZ>;D;c%0$1P)T!q`!+<Lj)X~XkJ-iJlQOLtCA
+zDpl#K`||u$zuwgKSKFXAse`}Q_eODy!IYZ}HdIy>(0n>g=c<O%al<sw=o@jJ?Q;_y
+z8##ZFJ~#e=hUs!$pKH6_S`D)S=hy4zhWUV-5mKsQG2r|@f(^?7Hz%Z2!)m~Je*_!W
+z18zY`sfNvf^L`69YzN$ukWvl10q4&r*svdPD?&;&90r_^gJ5gkK(_w;t_dmCP?y^0
+ze7po31_8Grq*TL6!1=feHk=0BmXJ~nX94HqFW7J%a63XuHCzOo&y!%oRlw~DDb;Wt
+za6X@c4YvVzAf!~oUBLOg3pU&b+>ww{4G#h5?}uQ+W6NE_Mt|+<v-$N+&~Q!au3;a)
+z@Z`8Yb@~6~=Ng>Zf4VdMT=O&i+$%Eud=WGK+?z7}+|x4s+zT`P+(R?{+<P<q+_N+N
+z-0L&_%m|r&W{XTeGfAeOStirZ43z0-cFOcKb7lIO)iV9ec$t1?!%ROjWu~85G}F%v
+To9Sov&Ga)fXZo47fBL@xZ**i&
+
+literal 298
+zcmWFz@KFdeR8U|5g8FGQKon7c5sxZ#bBcg!85w3_(Sd0SGhEeS1{O94hb;`OU=c1L
+enF5y+fU^(`T?QruhjAK^jZhDhK(?=eMD+k9%L{M-
+

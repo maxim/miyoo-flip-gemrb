@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] Actor: test for an exact VVC name
+
+A protection could end early when another animation was present. A
+non-end lower bound can point to a later name even when the range is
+empty. Check whether the requested key is actually present.
+
+An empty equal_range need not start at end(). The fork compares both
+iterators. A count tests the key directly.
+
+Another fix for the same bug in b5635's fork:
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index 8d6b73f8b542d6d3149e37eda9e8cfab35b4cfea..9b276651f324e862182dea7b0c3c05fe1b58a16c 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -9288,7 +9288,7 @@ String Actor::GetSoundFolder(int full, const ResRef& overrideSet) const
+ 
+ bool Actor::HasVVCCell(const ResRef& resource) const
+ {
+-	return GetVVCCells(resource).first != vfxDict.end();
++	return vfxDict.count(resource) > 0;
+ }
+ 
+ bool VVCSort(const std::unique_ptr<ScriptedAnimation>& lhs, const std::unique_ptr<ScriptedAnimation>& rhs)

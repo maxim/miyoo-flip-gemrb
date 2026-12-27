@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] GUISTORE: charge for a room only after resting
+
+An inn took the party's gold even if the party couldn't rest. Wait for
+RestParty to succeed and refresh the room choice afterward.
+
+diff --git a/gemrb/GUIScripts/GUISTORE.py b/gemrb/GUIScripts/GUISTORE.py
+index ef2ab49900da074459367abb54893738649a38a2..ca411f116234bbacf454a3e8e611034b0cf4f08e 100644
+--- a/gemrb/GUIScripts/GUISTORE.py
++++ b/gemrb/GUIScripts/GUISTORE.py
+@@ -1939,8 +1939,6 @@ def GulpDrink (btn):
+ def RentConfirm (Window0):
+ 	RentIndex = GemRB.GetVar ("RentIndex")
+ 	price = Store['StoreRoomPrices'][RentIndex] or 0
+-	Gold = GemRB.GameGetPartyGold ()
+-	GemRB.GameSetPartyGold (Gold-price)
+ 	RestTable = GemRB.LoadTable ("restheal")
+ 	healFor = RestTable.GetValue (RentIndex, 0, GTV_INT)
+ 	# TODO: run GemRB.RunRestScripts ()
+@@ -1953,6 +1951,8 @@ def RentConfirm (Window0):
+ 	if info["Error"]:
+ 		# notify why resting isn't possible
+ 		ErrorWindow (info["ErrorMsg"])
++	else:
++		GemRB.GameSetPartyGold (GemRB.GameGetPartyGold () - price)
+ 
+ 	Window = GemRB.GetView('WINRENT')
+ 	if cutscene:
+@@ -1964,6 +1964,7 @@ def RentConfirm (Window0):
+ 		GemRB.SetVar ("RentIndex", None)
+ 		Button = Window.GetControl (RentIndex+4)
+ 		Button.SetState (IE_GUI_BUTTON_ENABLED)
++		UpdateStoreRentWindow (Window) # renting again takes another choice
+ 	return
+ 
+ def RentRoom ():

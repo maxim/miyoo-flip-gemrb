@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:31 -0500
+Subject: [PATCH] PST: limit Strength and apply exceptional points
+
+Strength could overshoot the cap or give only the excess instead of
+filling the gap. Limit the increase to the space left. At 18, convert
+surplus points to exceptional Strength within the class limit and let
+them expire with the spell.
+
+The subtraction in fx_overlay can exceed the class limit. Classic
+SPWI211 describes class dice, but the ten exceptional points per point
+of overflow come from the audit. Checked expiry at 18 and 18/50 in
+GemRB.
+
+Reported in b5635's AI audit of Torment (S7):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+Spell notes from b5635's AI audit of Torment (SPWI211):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 7d8cd597f06236030d5fdac8db69109094954d8d..1756d5528448316914f5d878bc12bd9e3f273b47 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -704,6 +704,7 @@ static EffectRef fx_miscast_ref = { "MiscastMagicModifier", -1 };
+ static EffectRef fx_set_state_ref = { "SetStatus", -1 };
+ static EffectRef fx_overlay_ref = { "Overlay", -1 };
+ static EffectRef fx_str_ref = { "StrengthModifier", -1 };
++static EffectRef fx_str_extra_ref = { "StrengthBonusModifier", -1 };
+ 
+ static inline int DamageLastHitter(Effect* fx, Actor* target, int param1, int param2)
+ {
+@@ -886,11 +887,18 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				// bump strength, but only up to a limit
+ 				// if anyone complains about Improved strength having class based limits, add them to clssplab.2da
+ 				// duration and saving bonus fields are reused; these are eff v1
+-				ieDword strLimit = fx->Duration - 1;
++				int strLimit = fx->Duration - 1;
+ 				int bonus = core->Roll(1, gamedata->GetSpellAbilityDie(target, 1), fx->SavingThrowBonus);
+-				if (target->Modified[IE_STR] + bonus >= strLimit) {
+-					bonus = std::max((ieDword) 0, target->Modified[IE_STR] + bonus - strLimit);
++				int room = strLimit - int(target->Modified[IE_STR]);
++				// A fighter at 18 gains ten exceptional points for every
++				// point that didn't fit. clssplab gives other classes zero.
++				int extra = 0;
++				if (strLimit == 18 && room >= 0 && bonus > room) {
++					int cap = gamedata->GetSpellAbilityDie(target, 2);
++					int left = cap - int(target->Modified[IE_STREXTRA]);
++					extra = std::min((bonus - room) * 10, left);
+ 				}
++				bonus = std::min(bonus, std::max(0, room));
+ 
+ 				// don't stack strength spells
+ 				// potentially too aggressive, since the durations vary a lot — did old ones just get suppressed?
+@@ -924,6 +932,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				}
+ 
+ 				target->ApplyEffectCopy(fx, fx_str_ref, Owner, bonus, 0);
++				if (extra > 0) target->ApplyEffectCopy(fx, fx_str_extra_ref, Owner, extra, 0);
+ 				break;
+ 		}
+ 	}

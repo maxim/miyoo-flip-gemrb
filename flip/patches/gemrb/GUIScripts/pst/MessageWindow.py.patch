@@ -1,0 +1,67 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/pst/MessageWindow.py b/gemrb/GUIScripts/pst/MessageWindow.py
+index b63ba4772f804df79c2a4dfb14f1ca37989960df..9b137b3c03fd9af01bfe350e25790630204d9c48 100644
+--- a/gemrb/GUIScripts/pst/MessageWindow.py
++++ b/gemrb/GUIScripts/pst/MessageWindow.py
+@@ -7,6 +7,7 @@
+ 
+ ###################################################
+ 
++import Flip
+ import GemRB
+ import ActionsWindow as ActionsWindowModule
+ import GUIClasses
+@@ -25,32 +26,36 @@ MWindow = 0
+ def OnLoad():
+ 	global MWindow
+ 
+-	# TODO: we can uncomment the "HIDE_CUT" lines below to hide the windows for cutscenes
++	# TODO: we could use "HIDE_CUT" everywhere, not just on the Flip, to hide the windows for cutscenes
+ 	# the original doesn't hide them and it looks like there is a map drawing bug at the bottom of the screen due to the bottom
+ 	# row of tiles getting squished for not fitting perfectly on screen (though I havent seen this in BG2, but maybe wasn't paying attention)
+ 
+ 	ActionsWindow = GemRB.LoadWindow(0, GUICommon.GetWindowPack(), WINDOW_BOTTOM|WINDOW_LEFT)
+ 	ActionsWindow.AddAlias("ACTWIN")
+-	#ActionsWindow.AddAlias("HIDE_CUT", 1)
+ 	ActionsWindow.AddAlias("NOT_DLG", 0)
+ 	ActionsWindow.SetFlags(WF_BORDERLESS|IE_GUI_VIEW_IGNORE_EVENTS, OP_OR)
+ 
+ 	OptionsWindow = GemRB.LoadWindow(2, GUICommon.GetWindowPack(), WINDOW_BOTTOM|WINDOW_RIGHT)
+ 	OptionsWindow.AddAlias("OPTWIN")
+-	#OptionsWindow.AddAlias("HIDE_CUT", 2)
+ 	OptionsWindow.AddAlias("NOT_DLG", 1)
+ 	OptionsWindow.SetFlags(WF_BORDERLESS|IE_GUI_VIEW_IGNORE_EVENTS, OP_OR)
+ 
+ 	MWindow = GemRB.LoadWindow(7, GUICommon.GetWindowPack(), WINDOW_BOTTOM|WINDOW_HCENTER)
+ 	MWindow.SetFlags(WF_DESTROY_ON_CLOSE, OP_NAND)
+ 	MWindow.AddAlias("MSGWIN")
+-	MWindow.AddAlias("HIDE_CUT", 0)
+ 	MWindow.SetFlags(WF_BORDERLESS|IE_GUI_VIEW_IGNORE_EVENTS, OP_OR)
+ 
+ 	PortraitWin = PortraitWindow.OpenPortraitWindow (WINDOW_BOTTOM|WINDOW_HCENTER)
+ 	PortraitWin.AddAlias("NOT_DLG", 2)
+ 	PortraitWin.SetFlags(WF_BORDERLESS|IE_GUI_VIEW_IGNORE_EVENTS, OP_OR)
+ 
++	if Flip.Enabled ():
++		# Only hide the large windows. Handheld panels replace the message window.
++		for i, Window in enumerate ((ActionsWindow, OptionsWindow, PortraitWin), 1):
++			Window.AddAlias ("HIDE_CUT", i)
++	else:
++		MWindow.AddAlias ("HIDE_CUT", 0)
++
+ 	pframe = PortraitWin.GetFrame()
+ 	pframe['x'] -= 16
+ 	PortraitWin.SetFrame(pframe)
+@@ -108,7 +113,8 @@ def UpdateControlStatus ():
+ 		Label = MWindow.GetControl (0x10000003)
+ 		Label.SetText (str (GemRB.GameGetPartyGold ()))
+ 
+-		MWindow.Focus()
++		if not Flip.Enabled ():
++			MWindow.Focus()
+ 	elif MWindow:
+ 		MWindow.Close()
+ 

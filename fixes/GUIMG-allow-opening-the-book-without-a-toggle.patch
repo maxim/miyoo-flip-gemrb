@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:29 -0500
+Subject: [PATCH] GUIMG: allow opening the book without a toggle
+
+Opening a mage book directly could leave the sorcerer window looking
+for an unset button argument. Give it the same empty default as a call
+without a button.
+
+diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
+index b4a19e98d649e0ceefbc9361f1e14cd338216d16..88a0e4bf75e32d43aa391de02ea0c0e5c1eebdc1 100644
+--- a/gemrb/GUIScripts/GUIMG.py
++++ b/gemrb/GUIScripts/GUIMG.py
+@@ -46,6 +46,8 @@ def ToggleSpellWindow (btn):
+ 	else:
+ 		ToggleMageWindow (btn)
+ 
++ToggleSpellWindow.Args = None # for when the book opens without it
++
+ def InitMageWindow (window):
+ 	global MageWindow, spellLevelOffset
+ 	MageWindow = window

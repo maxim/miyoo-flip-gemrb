@@ -1,0 +1,117 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:31 -0500
+Subject: [PATCH] PST: restore protection animations on load
+
+Animations aren't stored in a saved game. A missing animation could
+end a protection, or one spell could lose a visual shared with
+another. Recreate sustained animations as needed and keep their
+lifetime tied to the effect. Don't restart one-shot animations.
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db69109094954d8d 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -747,8 +747,6 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 		return FX_NOT_APPLIED;
+ 	}
+ 	int terminate = FX_APPLIED;
+-	bool playonce = false;
+-	ieDword tint = 0;
+ 	std::unique_ptr<Effect> newfx;
+ 	ieDword tmp;
+ 
+@@ -861,17 +859,14 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				break;
+ 			case 13: //conflagration
+ 				ConvertTiming(fx, 50); // NOTE: the description is conflicting with itself, stating both 50s and 5s/level
+-				playonce = true;
+ 				break;
+ 			case 14: //infernal shield
+-				tint = 0x5EC2FE;
+ 				ConvertTiming(fx, 5 * fx->CasterLevel);
+ 
+ 				target->ApplyEffectCopy(fx, fx_resistfire_ref, Owner, 150, 1);
+ 				target->ApplyEffectCopy(fx, fx_resistmfire_ref, Owner, 150, 1);
+ 				break;
+ 			case 15: //submerge the will
+-				tint = 0x538D90;
+ 				ConvertTiming(fx, 12 * fx->CasterLevel);
+ 
+ 				target->ApplyEffectCopy(fx, fx_armor_ref, Owner, 2, 16);
+@@ -882,12 +877,10 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				target->ApplyEffectCopy(fx, fx_wands_ref, Owner, 1, 0);
+ 				break;
+ 			case 16: //balance in all things
+-				tint = 0x615AB4;
+ 				fx->Parameter3 = fx->CasterLevel / 4;
+ 				ConvertTiming(fx, 5 * fx->CasterLevel);
+ 
+ 				target->ApplyEffectCopy(fx, fx_colorpulse_ref, Owner, 0x615AB400, 0x30000C);
+-				playonce = true;
+ 				break;
+ 			case 17: // gemrb extension: strength spells
+ 				// bump strength, but only up to a limit
+@@ -931,37 +924,39 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				}
+ 
+ 				target->ApplyEffectCopy(fx, fx_str_ref, Owner, bonus, 0);
+-				playonce = true; // there's no resource set any way
+ 				break;
+ 		}
++	}
+ 
+-		if (!target->HasVVCCell(fx->Resource)) {
+-			auto sca = gamedata->GetScriptedAnimation(fx->Resource, true);
+-			if (sca) {
+-				if (tint) {
+-					SetRGBMod(tint, sca.get());
+-				}
+-				sca->SetBlend();
+-				if (playonce) {
+-					sca->PlayOnce();
+-				} else {
+-					sca->SetDefaultDuration(fx->Duration - core->GetGame()->Ticks);
+-				}
+-				sca->SetEffectOwned(true);
+-				auto twin = sca->DetachTwin();
+-				if (twin) {
+-					target->AddVVCell(std::move(twin));
+-				}
+-				target->AddVVCell(std::move(sca));
++	// Armor and strength have handed everything to other effects.
++	if (fx->Parameter2 == 7 || fx->Parameter2 == 17) return FX_NOT_APPLIED;
++
++	// The animation lasts for as long as a spell keeps it active, and two spells can share one.
++	// It isn't saved, so it has to come back after loading a game.
++	// Conflagration and Balance in All Things only show theirs at the start.
++	const bool playonce = fx->Parameter2 == 13 || fx->Parameter2 == 16;
++	if ((fx->FirstApply || !playonce) && !target->HasVVCCell(fx->Resource)) {
++		auto sca = gamedata->GetScriptedAnimation(fx->Resource, true);
++		if (sca) {
++			ieDword tint = 0;
++			if (fx->Parameter2 == 14) tint = 0x5EC2FE; // infernal shield
++			if (fx->Parameter2 == 15) tint = 0x538D90; // submerge the will
++			if (fx->Parameter2 == 16) tint = 0x615AB4; // balance in all things
++			if (tint) SetRGBMod(tint, sca.get());
++
++			sca->SetBlend();
++			if (playonce) sca->PlayOnce();
++			sca->SetEffectOwned(true);
++
++			auto twin = sca->DetachTwin();
++			if (twin) {
++				target->AddVVCell(std::move(twin));
+ 			}
++			target->AddVVCell(std::move(sca));
+ 		}
+ 	}
+ 
+ 	auto range = target->GetVVCCells(fx->Resource);
+-	if (range.first == range.second) {
+-		return FX_NOT_APPLIED;
+-	}
+-
+ 	for (; range.first != range.second; ++range.first) {
+ 		range.first->second->active = true;
+ 	}

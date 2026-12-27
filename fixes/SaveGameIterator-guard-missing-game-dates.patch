@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:19 -0500
+Subject: [PATCH] SaveGameIterator: guard missing game dates
+
+Listing a save without a game file could fail while reading its date.
+Treat a missing stream like an invalid signature and release the
+stream on that path too. Skip the BG1 chapter lookup when the date is
+missing.
+
+diff --git a/gemrb/GUIScripts/GUILOAD.py b/gemrb/GUIScripts/GUILOAD.py
+index 584f6ed523818f6853f097468713238f7912bcb1..6a95bec62da74b5e6270715f1e53f940ca5a1389 100644
+--- a/gemrb/GUIScripts/GUILOAD.py
++++ b/gemrb/GUIScripts/GUILOAD.py
+@@ -81,7 +81,7 @@ def ScrollBarUpdated (sb):
+ 			Button2.SetState (IE_GUI_BUTTON_ENABLED)
+ 			SlotName = Games[ActPos].GetName ()
+ 			SlotDate = Games[ActPos].GetGameDate ()
+-			if GameCheck.IsBG1 ():
++			if GameCheck.IsBG1 () and SlotDate != "Damaged":
+ 				ChapterTitle = GemRB.GetString (16202 + int(GemRB.GetToken ("CHAPTER0")))
+ 				SlotDate = ChapterTitle + ". " + SlotDate
+ 			PreviewButton.SetPicture (Games[ActPos].GetPreview())
+diff --git a/gemrb/core/SaveGameIterator.cpp b/gemrb/core/SaveGameIterator.cpp
+index 85310ce5fa859add57d2a6fbb2ef52e344dd809d..7bf9f3f49d7337194aa2a2a1f0c407e74becc5b2 100644
+--- a/gemrb/core/SaveGameIterator.cpp
++++ b/gemrb/core/SaveGameIterator.cpp
+@@ -41,12 +41,15 @@ const TypeID SaveGame::ID = { "SaveGame" };
+ /** Extract date from save game ds into Date. */
+ static std::string ParseGameDate(DataStream* ds)
+ {
+-	char Signature[8];
+-	ieDword GameTime;
+-	ds->Read(Signature, 8);
+-	ds->ReadDword(GameTime);
++	char Signature[8] = {};
++	ieDword GameTime = 0;
++	if (ds) {
++		ds->Read(Signature, 8);
++		ds->ReadDword(GameTime);
++	}
+ 	if (memcmp(Signature, "GAME", 4) != 0) {
+-		return "ERROR";
++		delete ds;
++		return "Damaged";
+ 	}
+ 	// bg1 displays 7 hours less in game, sigh
+ 	if (core->HasFeature(GFFlags::BREAKABLE_WEAPONS)) {

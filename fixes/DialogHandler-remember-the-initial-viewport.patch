@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:20 -0500
+Subject: [PATCH] DialogHandler: remember the initial viewport
+
+The ambush after Candlekeep could end up off screen. Each change of
+speaker saved a view already moved by the dialog. Keep the position
+from before the first speaker instead.
+
+diff --git a/gemrb/core/DialogHandler.cpp b/gemrb/core/DialogHandler.cpp
+index f79e77424e1343fb140035af95413ef9745cd996..bc8ce3b6ece212f0702f35287e689cf9108e7714 100644
+--- a/gemrb/core/DialogHandler.cpp
++++ b/gemrb/core/DialogHandler.cpp
+@@ -110,7 +110,8 @@ bool DialogHandler::InitDialog(Scriptable* spk, Scriptable* tgt, const ResRef& d
+ 	}
+ 
+ 	core->ToggleViewsEnabled(false, "NOT_DLG");
+-	prevViewPortLoc = gc->Viewport().origin;
++	// When one person hands over to another, the view has already moved.
++	if (!gc->InDialog()) prevViewPortLoc = gc->Viewport().origin;
+ 	gc->MoveViewportTo(tgt->Pos, true, DIALOG_MOVE_SPEED);
+ 
+ 	//there are 3 bits, if they are all unset, the dialog freezes scripts

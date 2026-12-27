@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] GUICG10: reset the multiclass list offset
+
+Opening the multiclass list after another scrolling list could leave
+it starting partway down. Reset TopIndex even if the new list is too
+short for a scrollbar.
+
+diff --git a/gemrb/GUIScripts/bg2/GUICG10.py b/gemrb/GUIScripts/bg2/GUICG10.py
+index fd7652b1fe6e2cd29c99c0db323d96b7cd8df8c3..908126821064ad675b440a3dbe2c336785261b5d 100644
+--- a/gemrb/GUIScripts/bg2/GUICG10.py
++++ b/gemrb/GUIScripts/bg2/GUICG10.py
+@@ -29,6 +29,7 @@ def OnLoad():
+ 	RaceName = GUICommon.GetRaceRowName (MyChar)
+ 
+ 	MCRowIndices = []
++	GemRB.SetVar ("TopIndex", 0)
+ 	ClassRaceTable = GemRB.LoadTable ("clsrcreq")
+ 	for i in range(1,ClassCount):
+ 		ClassName = CommonTables.Classes.GetRowName(i-1)

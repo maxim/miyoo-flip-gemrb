@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/WindowManager.h b/gemrb/core/GUI/WindowManager.h
+index f28370e1b1c56ceb9c2eebc9d5a04b0425afaaf0..f1787a4aa5cbcde95332340037e163e635a325f3 100644
+--- a/gemrb/core/GUI/WindowManager.h
++++ b/gemrb/core/GUI/WindowManager.h
+@@ -124,6 +124,7 @@ public:
+ 	bool PresentModalWindow(Window* win);
+ 
+ 	CursorFeedback SetCursorFeedback(CursorFeedback feedback);
++	void SendEvent(Event&& event) const { eventMgr.DispatchEvent(std::move(event)); }
+ 
+ 	// all drawing will be done directly on the screen until DrawingLock is destroyed
+ 	HUDLock DrawHUD() const;

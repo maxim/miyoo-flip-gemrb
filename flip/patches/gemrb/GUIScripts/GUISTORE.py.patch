@@ -1,0 +1,66 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/GUIScripts/GUISTORE.py b/gemrb/GUIScripts/GUISTORE.py
+index ca411f116234bbacf454a3e8e611034b0cf4f08e..12ca42a8777bbc4a727f3f291b1ffe849474bbb4 100644
+--- a/gemrb/GUIScripts/GUISTORE.py
++++ b/gemrb/GUIScripts/GUISTORE.py
+@@ -8,6 +8,7 @@
+ ###################################################
+ 
+ import GemRB
++import Flip
+ import GameCheck
+ import GUICommon
+ import GUICommonWindows
+@@ -782,7 +783,7 @@ def UpdateStoreHealWindow (Window):
+ 			CurePrice = str(GetRealCurePrice (Cure))
+ 			GemRB.SetToken ("ITEMNAME", GemRB.GetString (Spell['SpellName']))
+ 			GemRB.SetToken ("ITEMCOST", CurePrice)
+-			Label.SetText (strrefs["itemnamecost"])
++			Label.SetText (NameAndCost ())
+ 
+ 			if TopIndex + i == Index:
+ 				TextArea = Window.GetControlAlias ("HWTA")
+@@ -866,7 +867,7 @@ def UpdateStoreRumourWindow (Window):
+ 			else:
+ 				GemRB.SetToken ("ITEMNAME", GemRB.GetString (Drink['DrinkName']))
+ 				GemRB.SetToken ("ITEMCOST", str(Drink['Price']) )
+-				Button.SetText (strrefs["itemnamecost"])
++				Button.SetText (NameAndCost ())
+ 				if GameCheck.IsBG1 ():
+ 					CostLabel = Window.GetControl (0x10000005 + i)
+ 					CostLabel.SetText (str(Drink['Price']))
+@@ -1434,7 +1435,7 @@ def RedrawStoreIdentifyWindow (Window):
+ 				GemRB.SetToken ("ITEMCOST", str(0) )
+ 				Button.EnableBorder (0, False)
+ 
+-			Label.SetText (strrefs["itemnamecost"])
++			Label.SetText (NameAndCost ())
+ 		else:
+ 			Button.SetState (IE_GUI_BUTTON_DISABLED)
+ 			Button.SetFlags (IE_GUI_BUTTON_NO_IMAGE, OP_OR)
+@@ -1724,7 +1725,7 @@ def SetupItems (pc, Slot, Button, Label, i, storetype, steal = False):
+ 		else:
+ 			LabelText = ""
+ 	else:
+-		LabelText = GemRB.GetString (strrefs["itemnamecost"])
++		LabelText = NameAndCost ()
+ 
+ 	if (storetype == ITEM_STORE and not steal) or storetype == ITEM_BAG:
+ 		if Slot["Amount"] != -1:
+@@ -1732,6 +1733,13 @@ def SetupItems (pc, Slot, Button, Label, i, storetype, steal = False):
+ 	Label.SetText (LabelText)
+ 	return
+ 
++# Puts together the ITEMNAME and ITEMCOST tokens.
++def NameAndCost ():
++	if Flip.Enabled () and GameCheck.IsPST ():
++		# With larger type, a long name could push the price off the screen.
++		return GemRB.GetToken ("ITEMCOST") + " - " + GemRB.GetToken ("ITEMNAME")
++	return GemRB.GetString (strrefs["itemnamecost"])
++
+ # handle raisdead.2da price override for raising and resurrecting
+ def GetRealCurePrice (cure):
+ 	global RaiseDeadTable

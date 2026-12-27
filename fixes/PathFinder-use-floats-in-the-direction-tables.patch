@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:18 -0500
+Subject: [PATCH] PathFinder: use floats in the direction tables
+
+With GCC 12.2 on AArch64 and -frounding-math the generated data for
+these float arrays contained doubles. The following walkability tables
+were read at the wrong offsets and even ordinary movement failed.
+Avoid the conversion from double in both initializers.
+
+diff --git a/gemrb/core/PathFinder.cpp b/gemrb/core/PathFinder.cpp
+index cb09cb4b8df43542497d7610e8bb7a92da50ea31..e74670b8a2ca55936bfac607b2f8a8410df9c0ce 100644
+--- a/gemrb/core/PathFinder.cpp
++++ b/gemrb/core/PathFinder.cpp
+@@ -49,10 +49,12 @@ constexpr std::array<char, DEGREES_OF_FREEDOM> dyAdjacent { { 0, 1, 0, -1, 1, -1
+ // Distance is accumulated in COST_SCALE-ths of a tile, so we can put correct price tag on diagonal steps
+ constexpr float COST_SCALE = 256.f;
+ 
++// Explicit float literals: GCC 12.2 on ARM64 with -frounding-math otherwise
++// emits doubles here, shifting the walkability tables that follow in .rodata.
+ // Cosines
+-constexpr std::array<float_t, RAND_DEGREES_OF_FREEDOM> dxRand { { 0.000, -0.383, -0.707, -0.924, -1.000, -0.924, -0.707, -0.383, 0.000, 0.383, 0.707, 0.924, 1.000, 0.924, 0.707, 0.383 } };
++constexpr std::array<float_t, RAND_DEGREES_OF_FREEDOM> dxRand { { 0.000f, -0.383f, -0.707f, -0.924f, -1.000f, -0.924f, -0.707f, -0.383f, 0.000f, 0.383f, 0.707f, 0.924f, 1.000f, 0.924f, 0.707f, 0.383f } };
+ // Sines
+-constexpr std::array<float_t, RAND_DEGREES_OF_FREEDOM> dyRand { { 1.000, 0.924, 0.707, 0.383, 0.000, -0.383, -0.707, -0.924, -1.000, -0.924, -0.707, -0.383, 0.000, 0.383, 0.707, 0.924 } };
++constexpr std::array<float_t, RAND_DEGREES_OF_FREEDOM> dyRand { { 1.000f, 0.924f, 0.707f, 0.383f, 0.000f, -0.383f, -0.707f, -0.924f, -1.000f, -0.924f, -0.707f, -0.383f, 0.000f, 0.383f, 0.707f, 0.924f } };
+ 
+ // Internal-linkage helpers for FindPath's own hot loop. PathFinder is GEM_EXPORT (public API),
+ // which under GCC's -fPIC default makes every call to its methods - even from this same file -

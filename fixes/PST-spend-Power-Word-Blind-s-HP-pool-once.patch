@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:33 -0500
+Subject: [PATCH] PST: spend Power Word Blind's HP pool once
+
+The tiny blast could miss the target and the spell had no shared HP
+limit. Consider creatures under 100 HP, starting with the weakest.
+Spend at most 100 HP and roll one duration in seconds for the group.
+
+Set PWB on a copy of GemRB's invtrav.pro in Python and packed an SPL
+V1 with the sound, visual and opcode 214. The HP limit is checked
+before spending the shared pool.
+
+SPWI805 has no impact effects. Its classic description (51087)
+excludes targets over 100 HP, but the audit reports a strict cutoff
+below 100. This patch uses the latter. A GemRB test checked 99, 100
+and 101 HP, not the original executable.
+
+Spell notes from b5635's AI audit of Torment (SPWI805):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index f9b11f4316e1db42160cd5a7f762a5929d7f7de6..9652df06f2521161474f5ab1feeb6c2f5f6ccbc7 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -25,6 +25,7 @@ using namespace GemRB;
+ 
+ // TODO: recheck 0x52 is Incite Berserk Attack and implement; currently mapped to bg1 SetAIScript in effect.ids
+ int fx_abyssal_fury(Scriptable* Owner, Actor* target, Effect* fx);
++int fx_power_word_blind(Scriptable* Owner, Actor* target, Effect* fx);
+ int fx_retreat_from(Scriptable* Owner, Actor* target, Effect* fx); //6e
+ int fx_set_status(Scriptable* Owner, Actor* target, Effect* fx); //ba
+ int fx_play_bam_blended(Scriptable* Owner, Actor* target, Effect* fx); //bb
+@@ -55,6 +56,7 @@ int fx_speak_with_dead(Scriptable* Owner, Actor* target, Effect* fx); //d4
+ //the engine sorts these, feel free to use any order
+ static EffectDesc effectnames[] = {
+ 	EffectDesc("AbyssalFury", fx_abyssal_fury, 0, -1),
++	EffectDesc("PowerWordBlind", fx_power_word_blind, 0, -1),
+ 	EffectDesc("Bless", fx_bless, 0, -1), //82
+ 	EffectDesc("ChangeBackground", fx_change_background, EFFECT_NO_ACTOR, -1), //c6
+ 	EffectDesc("Curse", fx_curse, 0, -1), //cb
+@@ -600,6 +602,47 @@ int fx_abyssal_fury(Scriptable* Owner, Actor* target, Effect* fx)
+ 	return FX_NOT_APPLIED;
+ }
+ 
++int fx_power_word_blind(Scriptable* Owner, Actor* target, Effect* fx)
++{
++	const Map* map = target->GetCurrentArea();
++	if (!map) return FX_NOT_APPLIED;
++
++	constexpr int pool = 100, radius = 180;
++	std::vector<Actor*> victims;
++	int total = 0;
++	for (int i = map->GetActorCount(true); i--;) {
++		auto actor = map->GetActor(i, true);
++		int hp = actor->GetStat(IE_HITPOINTS);
++		if (hp <= 0 || hp >= pool || actor->GetStat(IE_STATE_ID) & STATE_DEAD) continue;
++		if (Distance(actor, target) > radius) continue;
++		victims.push_back(actor);
++		total += hp;
++	}
++	std::stable_sort(victims.begin(), victims.end(), [](const Actor* a, const Actor* b) {
++		return a->GetStat(IE_HITPOINTS) < b->GetStat(IE_HITPOINTS);
++	});
++
++	// One roll for the whole group, in seconds rather than ticks.
++	int duration = total <= 25 ? RAND(160, 400) : (total <= 50 ? RAND(80, 200) : RAND(16, 40));
++	int remaining = pool;
++	for (auto actor : victims) {
++		remaining -= actor->GetStat(IE_HITPOINTS);
++		if (remaining < 0) break;
++		static EffectRef blind = { "State:Blind", -1 };
++		static EffectRef darken = { "Color:DarkenRGB", -1 };
++		auto sight = EffectQueue::CreateEffect(blind, 0, 0, FX_DURATION_INSTANT_LIMITED);
++		auto glow = EffectQueue::CreateEffect(darken, 0x40400000, 1, FX_DURATION_INSTANT_LIMITED);
++		for (auto effect : { sight.get(), glow.get() }) {
++			effect->Target = FX_TARGET_PRESET;
++			effect->Duration = duration;
++			effect->Power = fx->Power;
++		}
++		core->ApplyEffect(std::move(sight), actor, Owner);
++		core->ApplyEffect(std::move(glow), actor, Owner);
++	}
++	return FX_NOT_APPLIED;
++}
++
+ //0xc4 fx_special_effect
+ //it is a mystery, why they needed to make this effect
+ int fx_special_effect(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+diff --git a/gemrb/unhardcoded/pst/effects.ids b/gemrb/unhardcoded/pst/effects.ids
+index e00e7ec6bd1404b9a772ac5159e4af4354b2cba7..da49b8d206da4cf0570eb6c61b142ec52d6b741a 100644
+--- a/gemrb/unhardcoded/pst/effects.ids
++++ b/gemrb/unhardcoded/pst/effects.ids
+@@ -211,6 +211,7 @@ IDS
+ 0xd3	JumbleCurse
+ 0xd4	SpeakWithDead
+ 0xd5	AbyssalFury
++0xd6	PowerWordBlind
+ 
+ #these-are-not-supported-in-the-originals
+ 0x141	RemoveEffectsByResource
+diff --git a/gemrb/unhardcoded/pst/pwb.spl b/gemrb/unhardcoded/pst/pwb.spl
+index c1533f6660a4817e6552fa6b018110e5f12050f2..351f51f1fec9887f56fd8c0e10bbfada96beef4e 100644
+GIT binary patch
+literal 298
+zcmWFz@KFdeR8aU21q?920%K547Xgi6WS9jth>3v-ZX_ck1A_pZ2VyWod5jF}kkx@j
+uQy2omoqRkEOrdH}sohxA2OC(J0`<6{s)X>aF)(q!#DUHLf)p4RD-8gexe|5&
+
+literal 298
+zcmWFz@KFdeR8aU21Pn;P0mx=V;<F;Lk;RdO!Ax{>K!Qa;%*ZecEDvO{us~T146HzL
+zh-qwKF-8Vvuv(DlAqGZ9R7a)2^<iUpF)(p}#KGo)3H<7fLFyeG93blXfjaT42LRnB
+B5s?4@
+
+diff --git a/gemrb/unhardcoded/pst/pwblind.pro b/gemrb/unhardcoded/pst/pwblind.pro
+index 34820494577e5888a603e67c42dac6db632ba211..f9ccfcdfbf0d078e0fba30b8f7146b29ff9cbf0e 100644
+GIT binary patch
+literal 512
+zcmWFt@>d8m)H7gWuwh_gpbP|rJ5gr9pwZpHz|X)9ca1ZI#b^ZqtPIR>sUgn*01B%G
+AoB#j-
+
+literal 768
+zcmWFt@>d8m)H7ga5Mf|qU|<Lcck=NxFox2mKoKOs2x0#R0whs56Q~!?9x99mphH7~
+z9K&3FaJ$$6RSFsksDeY4*T4dDIX}Adf${6l5Nu#!3XD@1bV(FG4+8@i!_W;90B)uc
+AUH||9
+

@@ -1,0 +1,24 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GUI/View.cpp b/gemrb/core/GUI/View.cpp
+index 8eb214cc1df9ea3d84796b1b2226ad0fdfe9884c..49fceabd86d9f4972aa95b6ba70d04c2f20350c8 100644
+--- a/gemrb/core/GUI/View.cpp
++++ b/gemrb/core/GUI/View.cpp
+@@ -8,6 +8,7 @@
+ #include "Interface.h"
+ #include "Sprite2D.h"
+ 
++#include "Flip/Rest.h"
+ #include "GUI/EventMgr.h"
+ #include "GUI/GUIScriptInterface.h"
+ #include "GUI/TextSystem/Font.h"
+@@ -254,6 +255,7 @@ void View::Draw()
+ 	WillDraw(drawFrame, intersect);
+ 
+ 	if (needsDraw) {
++		if (IsAnimated()) Flip::Animates(*this);
+ 		InvalidateSubviews(ConvertRegionFromSuper(frame));
+ 		DrawBackground(nullptr);
+ 		DrawSelf(drawFrame, intersect);

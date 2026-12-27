@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:21 -0500
+Subject: [PATCH] PST: count deaths and enforce Fortress lives
+
+Dying in the Fortress could send the Nameless One back to the start
+even after the party ran out of lives. Record deaths once in Die so
+dialogs and the Fortress scripts see the counts. Set Game_Over to 4
+when the limit is exceeded or death is final.
+
+The classic 0000NFRD script reads Death_Fortress and DMACH1 through
+DMACH3 reference Fortress_Death_Counter. The audit supplies the
+increment and game-over rules. The scripts alone don't settle them.
+
+Reported in b5635's AI audit of Torment (R2 and R-7):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/IniSpawn.cpp b/gemrb/core/IniSpawn.cpp
+index 2e1ccdf7d595c381663e972f231060384d22bd27..c59b1e1767576df4518532f9aada029f3c8f9ec0 100644
+--- a/gemrb/core/IniSpawn.cpp
++++ b/gemrb/core/IniSpawn.cpp
+@@ -575,11 +575,13 @@ void IniSpawn::RespawnNameless()
+ 	Game* game = core->GetGame();
+ 	Actor* nameless = game->GetPC(0, false);
+ 
+-	// the final fight is fatal
+-	ieDword finale = game->GetGlobal("Transcendent_Final_Speech", 0);
+-	if (finale) {
+-		nameless->Die(nullptr);
+-		core->GetGUIScriptEngine()->RunFunction("GUICommonWindows", "OpenPSTDeathWindow");
++	// The Fortress gives one life per party member, plus any won at the
++	// machines. Beyond the maze even the first death is final.
++	const ResRef& area = nameless->AreaName;
++	bool fortress = area == "ar1200" || area == "ar1201";
++	if (area == "ar1203" || area == "ar1204" ||
++	    (fortress && game->GetGlobal("Death_Fortress", 0) > game->GetGlobal("Fortress_Death_Counter", 0))) {
++		SetVariable(game, "Game_Over", 4, "GLOBAL");
+ 		return;
+ 	}
+ 
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index 9b276651f324e862182dea7b0c3c05fe1b58a16c..a3794e3950605070919abb2c8a3f1a54bbaae314 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -5700,6 +5700,10 @@ void Actor::Die(Scriptable* killer, bool grantXP)
+ 	SendDiedTrigger();
+ 	if (pstflags && this == game->GetPC(0, false)) {
+ 		AddTrigger(TriggerEntry(trigger_namelessbitthedust));
++		IncrementOrCreateVariable(game->locals, "Death", 1);
++		if (AreaName == "ar1200" || AreaName == "ar1201") {
++			IncrementOrCreateVariable(game->locals, "Death_Fortress", 1);
++		}
+ 	}
+ 
+ 	if (!killer) {

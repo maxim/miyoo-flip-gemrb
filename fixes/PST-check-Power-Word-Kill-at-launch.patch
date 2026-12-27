@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:33 -0500
+Subject: [PATCH] PST: check Power Word Kill at launch
+
+The blade could miss a moving target or kill a creature over 120 HP.
+Check current HP when launching SPWI909. In Python trimmed GemRB's
+pwkill.pro to 512 bytes and set its type to single target, keeping the
+blade and its impact spell.
+
+The classic SPWI909 description gives the 120 HP limit. The choice to
+check one target at launch, not at impact, follows the audit.
+
+Reported in b5635's AI audit of Torment (S16):
+https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
+
+diff --git a/gemrb/core/Scriptable/Scriptable.cpp b/gemrb/core/Scriptable/Scriptable.cpp
+index 8aa009baafdcb5b4e9b4402dcbb5176fc8feffe3..d62146546cea872e444baf490e035bb2342dfffb 100644
+--- a/gemrb/core/Scriptable/Scriptable.cpp
++++ b/gemrb/core/Scriptable/Scriptable.cpp
+@@ -808,6 +808,15 @@ void Scriptable::ModifyProjectile(std::unique_ptr<Projectile>& pro, Spell* spl,
+ 
+ void Scriptable::CreateProjectile(const ResRef& spellResRef, ieDword tgt, int level, bool fake)
+ {
++	// Check the HP limit before sending the blade after a moving target.
++	if (pst_flags && spellResRef == "spwi909" && tgt) {
++		Actor* victim = area->GetActorByGlobalID(tgt);
++		if (victim && victim->GetStat(IE_HITPOINTS) > 120) {
++			core->ApplySpell("fizzle", victim, this, level);
++			return;
++		}
++	}
++
+ 	const Spell* splBase = gamedata->GetSpell(spellResRef);
+ 	Spell spl(*splBase);
+ 	Actor* caster = Scriptable::As<Actor>(this);
+diff --git a/gemrb/unhardcoded/pst/pwkill.pro b/gemrb/unhardcoded/pst/pwkill.pro
+index f48a5d79653f57324418678dd80741bb17c91a8a..f7f058b442f2d2cdcf958cc6d6c21ff72d5040ea 100644
+GIT binary patch
+delta 18
+ZcmZo*Yhd9F2=Z45Gt@I++Q|8x5dbQO1ik<O
+
+delta 69
+zcmZo*X<*|F2=Z45Gt@I+-pKi#QKiv^0SNdR0>ZsLeGH6293Wu)&%of%5Nu#+>Ez?+
+TGBHq=jfa7Oi-B>nBjZj0@&FB@
+

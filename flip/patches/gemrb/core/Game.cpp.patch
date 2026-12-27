@@ -1,0 +1,27 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Game.cpp b/gemrb/core/Game.cpp
+index 19ea4aa715c922edf4d90a69b09ab0bfc4fd075c..aaa94f09479328373750f221eb04e49bdcf5518e 100644
+--- a/gemrb/core/Game.cpp
++++ b/gemrb/core/Game.cpp
+@@ -23,6 +23,7 @@
+ #include "Spell.h"
+ #include "TableMgr.h"
+ 
++#include "Flip/Place.h"
+ #include "GUI/GameControl.h"
+ #include "GameScript/GSUtils.h"
+ #include "GameScript/GameScript.h"
+@@ -908,7 +909,9 @@ int Game::LoadMap(const ResRef& resRef, bool loadscreen)
+ // check if the actor is in npclevel.2da and replace accordingly
+ bool Game::CheckForReplacementActor(size_t i)
+ {
+-	if (core->InCutSceneMode() || npclevels.empty()) {
++	// A resume save already has the right companions. Restoring their state
++	// depends on keeping them in the same order.
++	if (core->InCutSceneMode() || npclevels.empty() || Flip::Reopening()) {
+ 		return false;
+ 	}
+ 

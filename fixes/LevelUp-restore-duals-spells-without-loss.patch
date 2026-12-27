@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:25 -0500
+Subject: [PATCH] LevelUp: restore duals' spells without loss
+
+A cleric becoming a ranger could miss the ranger spells. Calculate new
+spells for the active class alone. On reactivation keep the larger
+base slot count, including specialist slots but not temporary bonuses.
+Learn priest spells through the highest new level once.
+
+diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
+index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d56eb8425 100644
+--- a/gemrb/GUIScripts/LevelUp.py
++++ b/gemrb/GUIScripts/LevelUp.py
+@@ -158,7 +158,8 @@ def OpenLevelUpWindow():
+ 	NewWSpells = [0]*9
+ 
+ 	# calculate the new spells (results are stored in global variables)
+-	GetNewSpells(pc, Classes, Level, LevelDiff, Kit)
++	# not for the old class of a dual, which would hide what a cleric gets as a ranger
++	GetNewSpells(pc, Classes[:NumClasses], Level, LevelDiff, Kit)
+ 
+ # this is handled by core
+ #		# setup class bonuses for this class
+@@ -567,10 +568,14 @@ def ReactivateBaseClass ():
+ 	if SpellTables[2] != "*": # casts mage spells
+ 		# set up our memorizations
+ 		SpellTable = GemRB.LoadTable (SpellTables[2])
++		Specialist = CommonTables.KitList.GetValue (GUICommon.GetKitIndex (pc), 7) == 1
+ 		for i in range (9):
+ 			# if we can cast more spells at this level (should be always), then update
++			# bonus spells come on top of either number, so leave them out
+ 			NumSpells = SpellTable.GetValue (Level[1]-1, i)
+-			if NumSpells > GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_WIZARD, i, 1):
++			if Specialist and NumSpells:
++				NumSpells += 1
++			if NumSpells > GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_WIZARD, i, 0):
+ 				GemRB.SetMemorizableSpellsCount (pc, NumSpells, IE_SPELL_TYPE_WIZARD, i)
+ 	elif SpellTables[1] != "*" or SpellTables[0] != "*": # casts priest spells
+ 		# get the correct table and mask
+@@ -587,7 +592,7 @@ def ReactivateBaseClass ():
+ 			NumSpells = SpellTable.GetValue (str(Level[1]), str(i+1), GTV_INT)
+ 			if not NumSpells:
+ 				continue
+-			if NumSpells > GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_PRIEST, i, 1):
++			if NumSpells > GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_PRIEST, i, 0):
+ 				GemRB.SetMemorizableSpellsCount (pc, NumSpells, IE_SPELL_TYPE_PRIEST, i)
+ 
+ 			# also re-learn the spells if we have to
+@@ -677,13 +682,15 @@ def SaveNewSpells():
+ 		return
+ 
+ 	for i in range (len(NewDSpells)):
+-		# get each update
+-		if NewDSpells[i] > 0:
++		# get each update, unless the old class of a dual can cast more
++		if NewDSpells[i] > GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_PRIEST, i, 0):
+ 			GemRB.SetMemorizableSpellsCount (pc, NewDSpells[i], IE_SPELL_TYPE_PRIEST, i)
+ 
++	# LearnPriestSpells already includes every lower level.
++	for i in reversed (range (len(NewDSpells))):
+ 		# can we memorize spells of this level?
+ 		# bonus spells don't count in determining if we can use this level
+-		if GemRB.GetMemorizableSpellsCount (pc, IE_SPELL_TYPE_PRIEST, i, 0) <= 0:
++		if NewDSpells[i] <= 0:
+ 			continue
+ 
+ 		# learn all the spells we're given, but don't have, up to our given casting level
+@@ -699,3 +706,4 @@ def SaveNewSpells():
+ 				ClassFlag = Spellbook.GetClassFlag (IsCleric)
+ 
+ 			Spellbook.LearnPriestSpells (pc, i + 1, ClassFlag)
++		break

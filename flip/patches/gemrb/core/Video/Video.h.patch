@@ -1,0 +1,17 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-23
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Video/Video.h b/gemrb/core/Video/Video.h
+index ceaeee0d43db45767ef718e750a4d77d0e7c4887..5435b475f6999417c8102f2d842437c2189a2807 100644
+--- a/gemrb/core/Video/Video.h
++++ b/gemrb/core/Video/Video.h
+@@ -126,6 +126,8 @@ public:
+ 	bool GetFullscreenMode() const;
+ 	/** Swaps displayed and back buffers */
+ 	int SwapBuffers(int fpscap = 30);
++	/** Waits and polls events like SwapBuffers, but leaves the old picture on the screen */
++	int KeepPicture(int fpscap);
+ 	VideoBufferPtr CreateBuffer(const Region&, BufferFormat = BufferFormat::DISPLAY);
+ 	void PushDrawingBuffer(const VideoBufferPtr&);
+ 	void PopDrawingBuffer();

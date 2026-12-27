@@ -1,0 +1,16 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-27
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
+index d3d4696d6f8d7a909fd533938a0286e299c36555..bba307d4fec60fe9c339b9199a6928e81515fab8 100644
+--- a/gemrb/core/GameScript/GameScript.cpp
++++ b/gemrb/core/GameScript/GameScript.cpp
+@@ -670,6 +670,7 @@ static const ActionLink actionnames[] = {
+ 	{ "escapeareanosee", GameScript::EscapeAreaNoSee, AF_BLOCKING },
+ 	{ "escapeareaobject", GameScript::EscapeAreaObject, AF_BLOCKING },
+ 	{ "escapeareaobjectnosee", GameScript::EscapeAreaObjectNoSee, AF_BLOCKING },
++	{ "escapearearunning", GameScript::EscapeAreaRunning, AF_BLOCKING },
+ 	{ "exitpocketplane", GameScript::ExitPocketPlane, 0 },
+ 	{ "expansionendcredits", GameScript::ExpansionEndCredits, 0 }, //ends game too
+ 	{ "explore", GameScript::Explore, 0 },

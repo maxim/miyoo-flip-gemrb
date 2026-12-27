@@ -1,0 +1,25 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-25
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/GlobalTimer.cpp b/gemrb/core/GlobalTimer.cpp
+index dce10ae8b48c09f4b765d01451dc4bcc5ab7709e..f65e4c7057ca44c15d774457da200702f2c3fa7e 100644
+--- a/gemrb/core/GlobalTimer.cpp
++++ b/gemrb/core/GlobalTimer.cpp
+@@ -9,6 +9,7 @@
+ #include "Map.h"
+ #include "RNG.h"
+ 
++#include "Flip/Clock.h"
+ #include "GUI/GameControl.h"
+ #include "GUI/WindowManager.h"
+ 
+@@ -113,7 +114,7 @@ void GlobalTimer::DoStep(int count)
+ bool GlobalTimer::UpdateViewport(tick_t thisTime)
+ {
+ 	tick_t advance = thisTime - startTime;
+-	tick_t interval = 1000 / core->Time.ticksPerSec; // length of a tick in ms
++	tick_t interval = Flip::TickInterval(core->Time.ticksPerSec); // length of a tick in ms
+ 	if (advance < interval) {
+ 		return false;
+ 	}

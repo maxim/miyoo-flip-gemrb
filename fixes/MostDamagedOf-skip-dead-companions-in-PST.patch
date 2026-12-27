@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:23 -0500
+Subject: [PATCH] MostDamagedOf: skip dead companions in PST
+
+Fall-from-Grace could try to heal a dead companion. Her PCGRACE
+script uses MostDamagedOf to pick a target. Skip dead party members
+before comparing lost hit points. Keep the existing area check and
+the choice of a target when everyone is at full health.
+
+b5635's AI audit of Torment also reports this problem. It compares
+GemRB with the Enhanced Edition, not the original game.
+See O-mostdamaged in findings_fix.md and wp5_objects.md:
+https://github.com/b5635/gemrb-pst-forever/tree/f5cc3d52057/dev/parity
+
+diff --git a/gemrb/core/GameScript/Objects.cpp b/gemrb/core/GameScript/Objects.cpp
+index 8c45e7e05de656458f834a280a1a3b348153b97d..350dba01d1062ea3827409357167289824ab91eb 100644
+--- a/gemrb/core/GameScript/Objects.cpp
++++ b/gemrb/core/GameScript/Objects.cpp
+@@ -755,6 +755,8 @@ Targets* GameScript::MostDamagedOf(const Scriptable* Sender, Targets* parameters
+ 	int i = game->GetPartySize(false);
+ 	while (i--) {
+ 		Actor* actor = game->GetPC(i, false);
++		// Grace's script can pick a dead companion for a cure.
++		if (core->HasFeature(GFFlags::PST_STATE_FLAGS) && !actor->ValidTarget(GA_NO_DEAD)) continue;
+ 		if (actor->GetCurrentArea() == area) {
+ 			int hp = actor->GetStat(IE_MAXHITPOINTS) - actor->GetBase(IE_HITPOINTS);
+ 			if (!scr || hp > worsthp) {

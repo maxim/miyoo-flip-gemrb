@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:28 -0500
+Subject: [PATCH] LUHLASelection: count available picks by class
+
+Multiclass characters could see duplicate abilities or none at all.
+Count eligible classes separately but load the combined table once.
+Use the sum of the class levels for its limits.
+
+Apply alignment exclusions to the alignment's moral component. Don't
+count mutually exclusive summons twice or a neutral mage can get
+stuck. Recheck repeatable and newly unlocked abilities between rounds.
+
+diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
+index ce8bec5cc518fadab3eb351bc962f4a9d2b4cf3a..9b2b54aeca6cccf0b23a43e96644272c831341aa 100644
+--- a/gemrb/GUIScripts/LevelUp.py
++++ b/gemrb/GUIScripts/LevelUp.py
+@@ -218,11 +218,10 @@ def OpenLevelUpWindow():
+ 			else:
+ 				MultiName = ClassName
+ 
+-			# if we can't learn for this class, we can't learn at all
++			# Each class earns its own picks at its first eligible level.
+ 			FirstLevel = HLATable.GetValue (MultiName, "FIRST_LEVEL", GTV_INT)
+ 			if Level[i] < FirstLevel:
+-				HLACount = 0
+-				break
++				continue
+ 
+ 			if (Level[i] - LevelDiff[i]) < FirstLevel:
+ 				# count only from FirstLevel up
+diff --git a/gemrb/GUIScripts/bg2/LUHLASelection.py b/gemrb/GUIScripts/bg2/LUHLASelection.py
+index 6e8423c21ab704296217ff31868d9a409339c038..3c93de32cadd769f5169824723277dc0827c4a96 100644
+--- a/gemrb/GUIScripts/bg2/LUHLASelection.py
++++ b/gemrb/GUIScripts/bg2/LUHLASelection.py
+@@ -37,12 +37,12 @@ def OpenHLAWindow (actor, numclasses, classes, levels):
+ 	Classes = classes
+ 	Level = levels
+ 	HLACount = GemRB.GetVar ("HLACount")
++	GemRB.SetVar ("HLATopIndex", 0)
+ 
+ 	# we use the same window as sorcerer spell selection
+ 	HLAWindow = GemRB.LoadWindow (8, "GUIREC")
+ 
+-	# get all our HLAs (stored in HLAAbilities)
+-	GetHLAs ()
++	NextRound ()
+ 
+ 	# change the title to ABILITIES
+ 	TitleLabel = HLAWindow.GetControl (0x10000017)
+@@ -79,8 +79,8 @@ def OpenHLAWindow (actor, numclasses, classes, levels):
+ 			ScrollBar = HLAWindow.CreateScrollBar (1000, {'x' : 290, 'y' : 142, 'w' : 16, 'h' : 252}, "GUISCRCW")
+ 			ScrollBar.OnChange (HLAShowAbilities)
+ 			#with enhanced GUI we have 5 rows of 5 abilities (the last one is 'the extra slot')
+-			count = GUICommon.ceildiv (len(HLAAbilities) - 25, 5) + 1
+-			ScrollBar.SetVarAssoc ("HLATopIndex", count, 0, count)
++			count = GUICommon.ceildiv (len(HLAAbilities) - 25, 5)
++			ScrollBar.SetVarAssoc ("HLATopIndex", 0, 0, count)
+ 			HLAWindow.SetEventProxy(ScrollBar)
+ 
+ 	# draw our HLAs and show the window
+@@ -121,6 +121,15 @@ def HLADonePress ():
+ 		#save the number of this HLA memorized
+ 		GemRB.ApplyEffect(pc, "HLA", HLAAbilities[i][2], 0, HLARef[3:])
+ 
++	# A big jump can earn more picks than fit in one round. Recheck
++	# repeatable abilities and newly unlocked choices before closing.
++	if Remaining:
++		NextRound ()
++		if HLACount:
++			HLADoneButton.SetDisabled (True)
++			HLAShowAbilities ()
++			return
++
+ 	# close the window
+ 	if HLAWindow:
+ 		HLAWindow.Close ()
+@@ -275,6 +284,14 @@ def HLAMarkButton (i, select):
+ 	SpellButton.SetState(state)
+ 	return
+ 
++def NextRound ():
++	global HLACount, Remaining
++	HLACount = GemRB.GetVar ("HLACount")
++	GetHLAs ()
++	Remaining = GemRB.GetVar ("HLACount") - HLACount
++	GemRB.SetVar ("HLACount", Remaining)
++
++
+ def GetHLAs ():
+ 	"""Updates HLAAbilites with all the choosable class HLAs.
+ 
+@@ -295,92 +312,94 @@ def GetHLAs ():
+ 	# the HLA table lookup table
+ 	HLAAbbrTable = GemRB.LoadTable ("luabbr")
+ 
+-	# get all the HLAs for each class
+-	for i in range (NumClasses):
+-		CurrentLevel = Level[i]
+-		ClassName = GUICommon.GetClassRowName (Classes[i], "class")
+-		KitName = GUICommon.GetKitRowName (pc, NumClasses == 1 and not IsDual, Kit)
++	# Multiclasses have one combined table. Its level limits use the total.
++	CurrentLevel = sum (Level[:NumClasses])
++	if IsDual:
++		ClassName = GUICommon.GetClassRowName (Classes[0], "class")
++	else:
++		ClassName = GUICommon.GetKitRowName (pc, NumClasses == 1, Kit)
++	HLAClassTable = "lu" + HLAAbbrTable.GetValue (ClassName, "ABBREV")
+ 
+-		if KitName != ClassName: # kitted single-class
+-			ClassName = KitName
+-		HLAClassTable = "lu" + HLAAbbrTable.GetValue (ClassName, "ABBREV")
++	# actually load the table
++	HLAClassTable = GemRB.LoadTable (HLAClassTable)
++	print("HLA Class/Kit:", ClassName)
+ 
+-		# actually load the table
+-		HLAClassTable = GemRB.LoadTable (HLAClassTable)
+-		print("HLA Class/Kit:", ClassName)
++	# ALIGNMENT_RESTRICT lists the barred alignments.
++	Alignment = GemRB.GetPlayerStat (pc, IE_ALIGNMENT) & 0xf
++	# save all our HLAs from this class
++	for j in range (HLAClassTable.GetRowCount ()):
++		HLARef = HLAClassTable.GetValue (j, 0, GTV_STR)
++		print("\tHLA " + str(j) +  ": " + HLARef)
+ 
+-		# save all our HLAs from this class
+-		for j in range (HLAClassTable.GetRowCount ()):
+-			HLARef = HLAClassTable.GetValue (j, 0, GTV_STR)
+-			print("\tHLA " + str(j) +  ": " + HLARef)
++		# make sure we have an ability here
++		if HLARef == "*":
++			print("\t\tEnd of HLAs")
++			break
+ 
+-			# make sure we have an ability here
+-			if HLARef == "*":
+-				print("\t\tEnd of HLAs")
+-				break
++		# [ref to hla, memorizable?, num memorized, pre-req ref, excluded ref]
++		SaveArray = [\
++			HLARef,\
++			0,\
++			GemRB.CountEffects (pc, "HLA", -1, -1, HLARef[3:]),\
++			HLAClassTable.GetValue (j, 6, GTV_STR),\
++			HLAClassTable.GetValue (j, 7, GTV_STR)]
+ 
+-			# [ref to hla, memorizable?, num memorized, pre-req ref, excluded ref]
+-			SaveArray = [\
+-				HLARef,\
+-				0,\
+-				GemRB.CountEffects (pc, "HLA", -1, -1, HLARef[3:]),\
+-				HLAClassTable.GetValue (j, 6, GTV_STR),\
+-				HLAClassTable.GetValue (j, 7, GTV_STR)]
++		# make sure we fall within the min and max parameters
++		if HLAClassTable.GetValue (j, 3) > CurrentLevel or HLAClassTable.GetValue (j, 4) < CurrentLevel:
++			print("\t\tNot within parameters")
++			HLAAbilities.append(SaveArray)
++			continue
+ 
+-			# make sure we fall within the min and max parameters
+-			if HLAClassTable.GetValue (j, 3) > CurrentLevel or HLAClassTable.GetValue (j, 4) < CurrentLevel:
+-				print("\t\tNot within parameters")
+-				HLAAbilities.append(SaveArray)
+-				continue
++		# see if we're alignment restricted (we never get them)
++		HLAAlign = HLAClassTable.GetValue (j, 8, GTV_STR)
++		if HLAAlign == "ALL_EVIL" and Alignment == 3:
++			# don't even save this one because we can never get it
++			print("\t\tNeeds ALL_EVIL")
++			continue
++		elif HLAAlign == "ALL_GOOD" and Alignment == 1:
++			# ditto
++			print("\t\tNeeds ALL_GOOD")
++			continue
+ 
+-			# see if we're alignment restricted (we never get them)
+-			HLAAlign = HLAClassTable.GetValue (j, 8, GTV_STR)
+-			if HLAAlign == "ALL_EVIL" and GemRB.GetPlayerStat (pc, IE_ALIGNMENT) < 6:
+-				# don't even save this one because we can never get it
+-				print("\t\tNeeds ALL_EVIL")
+-				continue
+-			elif HLAAlign == "ALL_GOOD" and GemRB.GetPlayerStat (pc, IE_ALIGNMENT) > 2:
+-				# ditto
+-				print("\t\tNeeds ALL_GOOD")
+-				continue
++		# make sure we haven't already surpassed the number of time memorizable
++		HLANumAllowed = HLAClassTable.GetValue (j, 5)
++		print("\t\tHLA count: " + str(SaveArray[2]))
++		if SaveArray[2] >= HLANumAllowed:
++			print("\t\tOnly allowed to learn " + str(HLANumAllowed) + " times")
++			HLAAbilities.append(SaveArray)
++			continue
+ 
+-			# make sure we haven't already surpassed the number of time memorizable
+-			HLANumAllowed = HLAClassTable.GetValue (j, 5)
+-			print("\t\tHLA count: " + str(SaveArray[2]))
+-			if SaveArray[2] >= HLANumAllowed:
+-				print("\t\tOnly allowed to learn " + str(HLANumAllowed) + " times")
+-				HLAAbilities.append(SaveArray)
+-				continue
++		# make sure we haven't learned an HLA that excludes this one
++		HLAMemorized = GemRB.CountEffects (pc, "HLA", -1, -1, SaveArray[4][3:])
++		print("\t\tHLAExcluded count: " + str(HLAMemorized))
++		if (SaveArray[4] != "*") and (HLAMemorized > 0):
++			print("\t\tExcluded by: " + str(SaveArray[4]))
++			HLAAbilities.append(SaveArray)
++			continue
+ 
+-			# make sure we haven't learned an HLA that excludes this one
+-			HLAMemorized = GemRB.CountEffects (pc, "HLA", -1, -1, SaveArray[4][3:])
+-			print("\t\tHLAExcluded count: " + str(HLAMemorized))
+-			if (SaveArray[4] != "*") and (HLAMemorized > 0):
+-				print("\t\tExcluded by: " + str(SaveArray[4]))
+-				HLAAbilities.append(SaveArray)
+-				continue
+-
+-			# we meet the prereqs so we can learn the HLA
+-			HLAMemorized = GemRB.CountEffects (pc, "HLA", -1, -1, SaveArray[3][3:])
+-			print("\t\tHLAPre count: " + str(HLAMemorized))
+-			if (SaveArray[3] == "*") or (HLAMemorized > 0):
+-				print("\t\tWe can learn it!")
+-				MaxHLACount += 1
+-				SaveArray[1] = 1
+-				HLAAbilities.append (SaveArray)
+-				continue
+-
+-			# we didn't meet prereqs :(
+-			print("\t\tNeed pre-req: " + str(SaveArray[3]))
++		# we meet the prereqs so we can learn the HLA
++		HLAMemorized = GemRB.CountEffects (pc, "HLA", -1, -1, SaveArray[3][3:])
++		print("\t\tHLAPre count: " + str(HLAMemorized))
++		if (SaveArray[3] == "*") or (HLAMemorized > 0):
++			print("\t\tWe can learn it!")
++			MaxHLACount += 1
++			SaveArray[1] = 1
+ 			HLAAbilities.append (SaveArray)
++			continue
++
++		# we didn't meet prereqs :(
++		print("\t\tNeed pre-req: " + str(SaveArray[3]))
++		HLAAbilities.append (SaveArray)
+ 
+ 	# create an array to store our abilities as they are selected
+ 	HLANewAbilities = [0]*len (HLAAbilities)
+ 
+-	#make sure we don't get stuck with HLAs we can't apply
+-	if MaxHLACount < HLACount:
+-		HLACount = MaxHLACount
+-		GemRB.SetVar ("HLACount", HLACount)
++	# A neutral caster can choose either summon, not both.
++	available = {a[0] for a in HLAAbilities if a[1]}
++	for ref, enabled, _, _, excludes in HLAAbilities:
++		if enabled and excludes in available and ref < excludes:
++			MaxHLACount -= 1
++	HLACount = min (HLACount, MaxHLACount)
+ 
+ 	return
+ 
