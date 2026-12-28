@@ -8,7 +8,7 @@ for an unset button argument. Give it the same empty default as a call
 without a button.
 
 diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
-index b4a19e98d649e0ceefbc9361f1e14cd338216d16..88a0e4bf75e32d43aa391de02ea0c0e5c1eebdc1 100644
+index c471a35ae388fc0bf853c7115d644b58fb28bbc4..bef7c51773d263a62546cd625af91508067bb6d9 100644
 --- a/gemrb/GUIScripts/GUIMG.py
 +++ b/gemrb/GUIScripts/GUIMG.py
 @@ -46,6 +46,8 @@ def ToggleSpellWindow (btn):

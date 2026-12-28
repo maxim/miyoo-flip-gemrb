@@ -3,13 +3,13 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
-index d520620adeb47ee63bfb777a0ed24995f57d890e..6a4c85982a6db612400a65192f02e76842e63c55 100644
+index 4612d3855eb2788848a2639b41d4f69d2ef3c499..f27cea8a5b13a9ddd31c98f2855cf26d890a1469 100644
 --- a/gemrb/core/GameScript/GSUtils.cpp
 +++ b/gemrb/core/GameScript/GSUtils.cpp
-@@ -1185,6 +1185,9 @@ void BeginDialog(Scriptable* Sender, const Holder<Action> parameters, int Flags)
+@@ -1193,6 +1193,9 @@ void BeginDialog(Scriptable* Sender, const Holder<Action> parameters, int Flags)
  			swap = true;
- 		else if (speaker != protagonist && target->InParty)
- 			swap = true;
+ 		else if (speaker != protagonist && (target->InParty || (Flags & BD_LOCMASK) == BD_SOURCE))
+ 			swap = true; // the sender's own dialog also needs its states checked against the sender
 +		else if ((Flags & BD_SETDIALOG) && !speaker->InParty && core->HasFeature(GFFlags::PST_STATE_FLAGS))
 +			// In a PST scene between two NPCs, StartDialog gives the first line to its caller.
 +			swap = true;

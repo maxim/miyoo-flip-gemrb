@@ -185,7 +185,7 @@ index 88056d51f7890388b5bf833274d637ac424c43c7..99eb14d7b4c9a43b46c3978c39380cb2
  	int GetVolumeByChannel(SFXChannel channel) const;
  	int GetVolumeBySetting(StringView setting) const;
 diff --git a/gemrb/core/Audio/SpatialMonitor.cpp b/gemrb/core/Audio/SpatialMonitor.cpp
-index 6996c4abf961226a685decbc504919cb70178503..0b7a2390c190a0065d4ea68d961a9efa836aeb87 100644
+index 1602b6bebe99191fe7e91643fe2998927bf4fa03..0b7a2390c190a0065d4ea68d961a9efa836aeb87 100644
 --- a/gemrb/core/Audio/SpatialMonitor.cpp
 +++ b/gemrb/core/Audio/SpatialMonitor.cpp
 @@ -40,6 +40,37 @@ void SpatialMonitor::AddHandleToMonitor(const Holder<SoundSourceHandle>& source,
@@ -230,7 +230,7 @@ index 6996c4abf961226a685decbc504919cb70178503..0b7a2390c190a0065d4ea68d961a9efa
  
  void SpatialMonitor::EvaluateOcclusion(const SpatialHandle& handle)
  {
--	if (handle.source.expired()) {
+-	if (handle.source.expired() || !core->GetGameControl()) {
 +	auto source = handle.source.lock();
 +	auto game = core->GetGame();
 +	auto gameControl = core->GetGameControl();
@@ -292,7 +292,7 @@ index a0087cbbfa7c29db1270c623133c35f1f08db31a..c8a24c047735e9433a075facfeeac631
  	void EvaluateOcclusion(const SpatialHandle&);
  	void Housekeeping();
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index 7fdb48974a47dd41b83aa7086862309e7dfd6b21..db0ea30f359d68087cc69a3c9d0b1b7473e751ba 100644
+index e7600e33258a01695846c4554653598b7722fef3..e13eebc732c870b77346893f5f38fd082ab5eb6a 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
 @@ -1053,6 +1053,11 @@ void Interface::Main()
@@ -316,7 +316,7 @@ index 7fdb48974a47dd41b83aa7086862309e7dfd6b21..db0ea30f359d68087cc69a3c9d0b1b74
  	ambientManager = std::make_unique<AmbientMgr>();
  	audioPlayback = std::make_unique<AudioPlayback>(gamedata->defaultSounds);
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index 8ba0642bcdb355ce305e2d120364a43f68de9606..d8e5dca7229e0a50cd65c8f59e89e0b73ca53870 100644
+index 97425e0b911057e5512e0f9aaf6817c99804b768..8480bc637de8f3c5af3ba1f56333d4eb8133fcc2 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
 @@ -7980,6 +7980,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)

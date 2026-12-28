@@ -63,7 +63,7 @@ index be1c6ee611871d4f53b97267ce9073d78a588063..ab531ac58b612effc7e93047f79963ae
  		#we need these 2 number to floor before subtracting
  		ProfsPointsLeft += level2[ProfIndex] // ProfsRate - level1[ProfIndex] // ProfsRate
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index f1c8ad8921d3a994d581983dbc524855171b3147..2f872e61bfaf858251bfc6786d10ca2c7ea85b8d 100644
+index 95efbc7b556496d9b42f94a1b0de96f84ca93f71..bda0d16f750d816a4684ac4c141d85f3b018c4b3 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
 @@ -139,7 +139,7 @@ def OpenLevelUpWindow():

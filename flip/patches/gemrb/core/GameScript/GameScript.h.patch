@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/GameScript.h b/gemrb/core/GameScript/GameScript.h
-index c404ba9605fed75b515346b6233c37add80de2b8..367b19ed23a2b7bc06f210842d8082872bbd67f5 100644
+index adae2e0dc77d40f510fecf6e4f624f22c30c38f0..7efaed5e52d43a6e74efbf46df4289a5c5b42e73 100644
 --- a/gemrb/core/GameScript/GameScript.h
 +++ b/gemrb/core/GameScript/GameScript.h
 @@ -357,6 +357,7 @@ extern int RandomNumValue;

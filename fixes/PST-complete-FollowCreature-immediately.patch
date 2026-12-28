@@ -14,10 +14,10 @@ Reported in b5635's AI audit of Torment (A20):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 15824508d87df2c859e3247624fc89dfc78ddb9d..eb6462551f99721ef4b380c1226b5f46cc7f4e76 100644
+index 73a627ed560d258edad4b4d49ce44379a26fa848..4f8829675b23cc0b7da1d017401e9a5c569623d2 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -7203,6 +7203,11 @@ void GameScript::Follow(Scriptable* Sender, Holder<Action> parameters)
+@@ -7217,6 +7217,11 @@ void GameScript::Follow(Scriptable* Sender, Holder<Action> parameters)
  
  void GameScript::FollowCreature(Scriptable* Sender, Holder<Action> parameters)
  {

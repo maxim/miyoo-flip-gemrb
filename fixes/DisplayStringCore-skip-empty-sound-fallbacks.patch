@@ -8,7 +8,7 @@ a sound file for a bark. An empty path still sent an invalid string
 reference to the TLK reader. Skip it but allow sound-only lines.
 
 diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
-index a3e4feb0a05636fc2edd1df88dcd9ac9141cac47..402ca09cd4224829a45ef80254f362bea2e53714 100644
+index 9c79dee0a36f0c3350cae2d3650e986e37e634ca..6e3ed4c2ab2590ebbb1effc9df4655903f41dff8 100644
 --- a/gemrb/core/GameScript/GSUtils.cpp
 +++ b/gemrb/core/GameScript/GSUtils.cpp
 @@ -469,7 +469,8 @@ void DisplayStringCoreVC(Scriptable* Sender, Verbal vc, int flags)

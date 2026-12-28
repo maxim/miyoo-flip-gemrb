@@ -8,10 +8,10 @@ regardless of the ability used. Look for its source spell first,
 falling back to the previous lookup if there is no match.
 
 diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-index 1bfefbaf95ba78e43d1a385cdfd55b60ebd91f29..a55002fee56eb93e3d78072c1da3fbae238256e8 100644
+index 4e43a016d72c4d94826dd7fbf9941d24eccf6e74..35727868873ba498f743b0d75903127afbeebfef 100644
 --- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
 +++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-@@ -7203,7 +7203,9 @@ int fx_activate_spell_sequencer(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -7237,7 +7237,9 @@ int fx_activate_spell_sequencer(Scriptable* Owner, Actor* target, Effect* fx)
  		return FX_NOT_APPLIED;
  	}
  

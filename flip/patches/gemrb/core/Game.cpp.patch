@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-27
+Date: 2026-12-28
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Game.cpp b/gemrb/core/Game.cpp
-index 19ea4aa715c922edf4d90a69b09ab0bfc4fd075c..aaa94f09479328373750f221eb04e49bdcf5518e 100644
+index c07a1a2c9869a2bb98b6c685d548487ab6526b7c..fb7a7586ff624442d2dd0d3bc1192d773cf8a8ea 100644
 --- a/gemrb/core/Game.cpp
 +++ b/gemrb/core/Game.cpp
 @@ -23,6 +23,7 @@
@@ -14,7 +14,17 @@ index 19ea4aa715c922edf4d90a69b09ab0bfc4fd075c..aaa94f09479328373750f221eb04e49b
  #include "GUI/GameControl.h"
  #include "GameScript/GSUtils.h"
  #include "GameScript/GameScript.h"
-@@ -908,7 +909,9 @@ int Game::LoadMap(const ResRef& resRef, bool loadscreen)
+@@ -880,7 +881,8 @@ int Game::LoadMap(const ResRef& resRef, bool loadscreen)
+ 	}
+ 
+ 	int ret = AddMap(newMap);
+-	newMap->RemoveExpiredCorpses();
++	// The place we go back to counts everybody who was there, corpses included.
++	if (!Flip::Reopening()) newMap->RemoveExpiredCorpses();
+ 
+ 	// spawn creatures on a map already in the game
+ 	for (auto pc : PCs) {
+@@ -909,7 +911,9 @@ int Game::LoadMap(const ResRef& resRef, bool loadscreen)
  // check if the actor is in npclevel.2da and replace accordingly
  bool Game::CheckForReplacementActor(size_t i)
  {

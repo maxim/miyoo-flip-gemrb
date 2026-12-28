@@ -7,7 +7,7 @@ Opening the world map could crash when the current area wasn't on it.
 Don't try to trace an encounter path without a starting point.
 
 diff --git a/gemrb/core/WorldMap.cpp b/gemrb/core/WorldMap.cpp
-index f1b99edf179f1109930b75e452234bfc1f4aa5e4..262fc0253a7e51e9a47de15c56159d1ee3f9ff02 100644
+index 27a83977c372ea0dadb3c1591569f717c3c43653..17cd1d14b93ad69acc9d07f47a7358ba5312017e 100644
 --- a/gemrb/core/WorldMap.cpp
 +++ b/gemrb/core/WorldMap.cpp
 @@ -366,6 +366,7 @@ WMPAreaLink* WorldMap::GetEncounterLink(const ResRef& areaName, bool& encounter)

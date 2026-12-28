@@ -8,7 +8,7 @@ living target. Check the spell's dead-target flag when importing the
 casting ability and allow selecting a fallen companion.
 
 diff --git a/gemrb/plugins/ITMImporter/ITMImporter.cpp b/gemrb/plugins/ITMImporter/ITMImporter.cpp
-index 5d8fcdb108fdacd2659d55107ce9c3927efa0963..3044cc3611ecb564e445eb612e0f8b07eee0d2f3 100644
+index 1112cb2db8f28f22377bb6178911ea6debc527a9..8f9f67b6f2b470a50f4b9072bb3574e89ed1f44b 100644
 --- a/gemrb/plugins/ITMImporter/ITMImporter.cpp
 +++ b/gemrb/plugins/ITMImporter/ITMImporter.cpp
 @@ -5,6 +5,7 @@
@@ -19,7 +19,7 @@ index 5d8fcdb108fdacd2659d55107ce9c3927efa0963..3044cc3611ecb564e445eb612e0f8b07
  #include "Interface.h"
  #include "PluginMgr.h"
  #include "SymbolMgr.h"
-@@ -343,6 +344,13 @@ void ITMImporter::GetExtHeader(const Item* s, ITMExtHeader* eh)
+@@ -351,6 +352,13 @@ void ITMImporter::GetExtHeader(const Item* s, ITMExtHeader* eh)
  	str->Seek(s->FeatureBlockOffset + 48 * eh->FeatureOffset, GEM_STREAM_START);
  	for (ieWord i = 0; i < featureCount; i++) {
  		eh->features.push_back(GetFeature(s));

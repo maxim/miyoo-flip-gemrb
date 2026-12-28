@@ -8,7 +8,7 @@ still waiting to speak. In PST prefer the block that calls
 EndCutSceneMode. Keep the last runner if there is no such block.
 
 diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
-index bcac756a9816a4b49d75aa39f11a47ec6a6d0820..d3d4696d6f8d7a909fd533938a0286e299c36555 100644
+index 097b19bbcf2160b9e86db7cd1c7959468c31c7e8..165f87be424dfaa5578bf93590c05bb0d5d372fe 100644
 --- a/gemrb/core/GameScript/GameScript.cpp
 +++ b/gemrb/core/GameScript/GameScript.cpp
 @@ -38,6 +38,8 @@

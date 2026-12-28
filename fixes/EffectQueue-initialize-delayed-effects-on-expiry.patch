@@ -8,10 +8,10 @@ protection. Saves don't record FirstApply. Set it when the delay ends
 so the effect still initializes after a reload.
 
 diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
-index aa7cf25632f7d269d44d23c08568ed067b755119..2884bd372b4e7a5a6af2258040c8ea83c8a13a7c 100644
+index 919860bdd180b8e369fb4c5241c89de2dc9ff962..d4cae0de5ea8720aa0037e082ca4ad6fe82e0e4e 100644
 --- a/gemrb/core/EffectQueue.cpp
 +++ b/gemrb/core/EffectQueue.cpp
-@@ -1211,6 +1211,8 @@ int EffectQueue::ApplyEffect(Actor* target, Effect* fx, ieDword first_apply, ieD
+@@ -1214,6 +1214,8 @@ int EffectQueue::ApplyEffect(Actor* target, Effect* fx, ieDword first_apply, ieD
  				return FX_NOT_APPLIED;
  			}
  			//effect triggered

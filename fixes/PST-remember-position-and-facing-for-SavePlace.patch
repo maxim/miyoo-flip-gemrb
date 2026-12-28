@@ -15,7 +15,7 @@ Reported in b5635's AI audit of Torment (A19):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index afbeeca7fa493d4d7aad1af8c2b418adfd2ddc90..7c960409bb87b43b2cb5d113691b7f9b130ae244 100644
+index ff7b49734fc2260a32f84cbd2270496aa0e198ea..16c074a926b1be55bb1a58292a7c0b145994f9ea 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
 @@ -992,6 +992,11 @@ void GameScript::VerbalConstant(Scriptable* Sender, Holder<Action> parameters)

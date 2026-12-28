@@ -9,10 +9,10 @@ header's required level. Use that header as a floor for both actor and
 point casts.
 
 diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-index a55002fee56eb93e3d78072c1da3fbae238256e8..689908eb87442af1fb68edfc99fd9a57bc027f76 100644
+index 35727868873ba498f743b0d75903127afbeebfef..4c16f752c6e40030f2fcdf23fb380855b191be62 100644
 --- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
 +++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-@@ -4739,6 +4739,20 @@ int fx_disable_spellcasting(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -4766,6 +4766,20 @@ int fx_disable_spellcasting(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  }
  
  //0x92 Spell:Cast
@@ -33,7 +33,7 @@ index a55002fee56eb93e3d78072c1da3fbae238256e8..689908eb87442af1fb68edfc99fd9a57
  int fx_cast_spell(Scriptable* Owner, Actor* target, Effect* fx)
  {
  	// print("fx_cast_spell(%2d): Resource:%s Mode: %d", fx->Opcode, fx->Resource, fx->Parameter2);
-@@ -4761,7 +4775,7 @@ int fx_cast_spell(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -4788,7 +4802,7 @@ int fx_cast_spell(Scriptable* Owner, Actor* target, Effect* fx)
  
  	if (fx->Parameter2 == 0 || nonActor) {
  		// no deplete, no interrupt, caster or provided level
@@ -42,7 +42,7 @@ index a55002fee56eb93e3d78072c1da3fbae238256e8..689908eb87442af1fb68edfc99fd9a57
  		Scriptable* target2 = nullptr;
  		if (nonActor) target2 = Owner->GetCurrentArea()->GetScriptable(fx->Pos, 0); // refetch
  		if (!target2) target2 = target;
-@@ -4800,7 +4814,7 @@ int fx_cast_spell_point(Scriptable* Owner, Actor* /*target*/, Effect* fx)
+@@ -4827,7 +4841,7 @@ int fx_cast_spell_point(Scriptable* Owner, Actor* /*target*/, Effect* fx)
  {
  	if (fx->Parameter2 == 0) {
  		// no deplete, no interrupt, caster or provided level

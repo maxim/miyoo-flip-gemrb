@@ -5,13 +5,12 @@ Subject: [PATCH] Spellbook: page through both BG2 spell lists
 
 Spells beyond the first 24 known or 12 memorized couldn't be reached.
 Use the arrows to page both lists, leaving a shorter list at its last
-page. Keep slot indices separate from button positions and erase known
-spells by book index rather than display order.
+page. Keep slot indices separate from button positions.
 
 Include bonus priest slots and don't offer memorization to sorcerers.
 
 diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
-index 88a0e4bf75e32d43aa391de02ea0c0e5c1eebdc1..22ad53bbd553f888e6b9ef7b96e8080b61483472 100644
+index bef7c51773d263a62546cd625af91508067bb6d9..1a2606bf0e12c14683eb110ebf1829225c6742e0 100644
 --- a/gemrb/GUIScripts/GUIMG.py
 +++ b/gemrb/GUIScripts/GUIMG.py
 @@ -165,12 +165,15 @@ def UpdateMageWindow (MageWindow):
@@ -57,8 +56,7 @@ index 88a0e4bf75e32d43aa391de02ea0c0e5c1eebdc1..22ad53bbd553f888e6b9ef7b96e8080b
 -		Button.OnPress (OnMageMemorizeSpell)
 +		Button.OnPress (None if Sorcerer else OnMageMemorizeSpell)
  		spell = GemRB.GetSpell (ks['SpellResRef'])
--		spell['CurrentIndex'] = i # save it for later
-+		spell['CurrentIndex'] = knownSpells[i][1] # erase by book index, not sort order
+ 		spell['CurrentIndex'] = knownSpells[i][1] # save it for later
  		Button.OnRightPress (BindControlCallbackParams(OpenMageSpellInfoWindow, spell, Button.VarName))
  		Button.SetTooltip (spell['SpellName'])
  

@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (S16):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Scriptable/Scriptable.cpp b/gemrb/core/Scriptable/Scriptable.cpp
-index 8aa009baafdcb5b4e9b4402dcbb5176fc8feffe3..d62146546cea872e444baf490e035bb2342dfffb 100644
+index 71178ff90862a555cc101495433778311a0af2da..3b4d2751e99b84cde2efbfc16e6f56ad4b6ca7b0 100644
 --- a/gemrb/core/Scriptable/Scriptable.cpp
 +++ b/gemrb/core/Scriptable/Scriptable.cpp
-@@ -808,6 +808,15 @@ void Scriptable::ModifyProjectile(std::unique_ptr<Projectile>& pro, Spell* spl,
+@@ -811,6 +811,15 @@ void Scriptable::ModifyProjectile(std::unique_ptr<Projectile>& pro, Spell* spl,
  
  void Scriptable::CreateProjectile(const ResRef& spellResRef, ieDword tgt, int level, bool fake)
  {

@@ -8,7 +8,7 @@ each component, including the last one, and read its corresponding
 level stat rather than assuming adjacent stat IDs.
 
 diff --git a/gemrb/GUIScripts/bg2/GUICG7.py b/gemrb/GUIScripts/bg2/GUICG7.py
-index 00c7da0b11cce327e22b8518ddf5242ebe2c63e3..f6a850158d322f48eda56eb46ad99226dd38a2be 100644
+index c3f4c174127073494618d582ef0d0b0418799dce..4f767bd0b686779ad99c28f897103af7ede55300 100644
 --- a/gemrb/GUIScripts/bg2/GUICG7.py
 +++ b/gemrb/GUIScripts/bg2/GUICG7.py
 @@ -51,11 +51,11 @@ def OnLoad():

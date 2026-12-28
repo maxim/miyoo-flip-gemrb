@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/DisplayMessage.cpp b/gemrb/core/DisplayMessage.cpp
-index 3758af5a2ef870be45c7aa7619a71b8338be57f7..74001b0f95697e960b85742c69390504259f78d8 100644
+index 6ffaace70b90b7ee941421214502c98b88c65001..eebd2742d42d50bd4caa1c002bb3739fe065f1a4 100644
 --- a/gemrb/core/DisplayMessage.cpp
 +++ b/gemrb/core/DisplayMessage.cpp
 @@ -10,6 +10,7 @@

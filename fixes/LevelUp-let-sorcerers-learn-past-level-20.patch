@@ -8,10 +8,10 @@ for a level gain and let the known-spells table determine whether
 there are spells to choose.
 
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index b7511dbc889a7556577a741dd36c049d56eb8425..ce8bec5cc518fadab3eb351bc962f4a9d2b4cf3a 100644
+index 4a4299d0287d6b593373a327921fcc417bd8634b..a38e6a3533fb7b240e37b34e817f4ec59de8dadd 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
-@@ -272,7 +272,8 @@ def OpenLevelUpWindow():
+@@ -263,7 +263,8 @@ def OpenLevelUpWindow():
  
  	# if we have a sorcerer who can learn spells, we need to do spell selection
  	for c in range(NumClasses):

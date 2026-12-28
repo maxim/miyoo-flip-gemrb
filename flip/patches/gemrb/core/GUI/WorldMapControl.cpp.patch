@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GUI/WorldMapControl.cpp b/gemrb/core/GUI/WorldMapControl.cpp
-index 5ae139b48b24a67bd7a108bbe5c08ad632636942..f30c337ad6e72b42fb01a525f35d63cbf93cb55c 100644
+index e27ac3ff1557a55de9cd1edd00644729987d1a0f..b38f0043305afcc21e1250d9b45489962ed52c91 100644
 --- a/gemrb/core/GUI/WorldMapControl.cpp
 +++ b/gemrb/core/GUI/WorldMapControl.cpp
 @@ -13,6 +13,7 @@

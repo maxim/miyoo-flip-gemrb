@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/plugins/SDLVideo/SDL20Video.cpp b/gemrb/plugins/SDLVideo/SDL20Video.cpp
-index c1b7610e35db0dc42f40033d48e2a35756950136..736a2e2b4146c45fd36d3bdaedd34c017feb08ee 100644
+index 61a405cca6621c18ee98755092c40469722e62f4..ac394316ca4174929cb694020118747b10e9b7f6 100644
 --- a/gemrb/plugins/SDLVideo/SDL20Video.cpp
 +++ b/gemrb/plugins/SDLVideo/SDL20Video.cpp
 @@ -4,8 +4,11 @@
@@ -52,10 +52,10 @@ index c1b7610e35db0dc42f40033d48e2a35756950136..736a2e2b4146c45fd36d3bdaedd34c01
 -		SDL_RenderCopy(renderer, stencilTex, &stencilRect, &drect);
 +		SDL_RenderCopy(renderer, stencilTex, &stencilRect, &pad);
  
- 		if (flags & (BlitFlags::ALPHA_MOD | BlitFlags::HALFTRANS)) {
- 			Uint8 alpha = SDL_ALPHA_OPAQUE;
-@@ -430,7 +442,7 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
- 		}
+ 		// always set it, since the scratchpad is shared and would keep the alpha of the last translucent sprite
+ 		Uint8 alpha = SDL_ALPHA_OPAQUE;
+@@ -429,7 +441,7 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
+ 		SDL_SetTextureAlphaMod(ScratchBuffer(), alpha);
  		SDL_SetRenderTarget(renderer, CurrentRenderBuffer());
  		SetTextureBlendMode(ScratchBuffer(), flags);
 -		ret = SDL_RenderCopy(renderer, ScratchBuffer(), &drect, &drect);
@@ -63,7 +63,7 @@ index c1b7610e35db0dc42f40033d48e2a35756950136..736a2e2b4146c45fd36d3bdaedd34c01
  	} else {
  		UpdateRenderTarget();
  		ret = RenderCopyShaded(texSprite, &srect, &drect, flags, tint);
-@@ -705,6 +717,19 @@ void SDL20VideoDriver::DrawPolygonImp(const Gem_Polygon* poly, const Point& orig
+@@ -704,6 +716,19 @@ void SDL20VideoDriver::DrawPolygonImp(const Gem_Polygon* poly, const Point& orig
  	if (fill) {
  		UpdateRenderTarget(&color, flags);
  
@@ -83,7 +83,7 @@ index c1b7610e35db0dc42f40033d48e2a35756950136..736a2e2b4146c45fd36d3bdaedd34c01
  		for (const auto& lineSegments : poly->rasterData) {
  			for (const auto& segment : lineSegments) {
  				// SDL_RenderDrawLines actually is for drawing polygons so it is, ironically, not what we want
-@@ -789,6 +814,7 @@ int SDL20VideoDriver::GetTouchFingers(TouchEvent::Finger (&fingers)[FINGER_MAX],
+@@ -788,6 +813,7 @@ int SDL20VideoDriver::GetTouchFingers(TouchEvent::Finger (&fingers)[FINGER_MAX],
  bool SDL20VideoDriver::ProcessControllerEvent(const SDL_Event& event)
  {
  	bool processed = true;

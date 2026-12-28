@@ -9,7 +9,7 @@ base slot count, including specialist slots but not temporary bonuses.
 Learn priest spells through the highest new level once.
 
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d56eb8425 100644
+index bda0d16f750d816a4684ac4c141d85f3b018c4b3..4a4299d0287d6b593373a327921fcc417bd8634b 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
 @@ -158,7 +158,8 @@ def OpenLevelUpWindow():
@@ -20,9 +20,9 @@ index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d
 +	# not for the old class of a dual, which would hide what a cleric gets as a ranger
 +	GetNewSpells(pc, Classes[:NumClasses], Level, LevelDiff, Kit)
  
- # this is handled by core
- #		# setup class bonuses for this class
-@@ -567,10 +568,14 @@ def ReactivateBaseClass ():
+ 	# class ability addition is handled by core
+ 
+@@ -558,10 +559,14 @@ def ReactivateBaseClass ():
  	if SpellTables[2] != "*": # casts mage spells
  		# set up our memorizations
  		SpellTable = GemRB.LoadTable (SpellTables[2])
@@ -38,7 +38,7 @@ index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d
  				GemRB.SetMemorizableSpellsCount (pc, NumSpells, IE_SPELL_TYPE_WIZARD, i)
  	elif SpellTables[1] != "*" or SpellTables[0] != "*": # casts priest spells
  		# get the correct table and mask
-@@ -587,7 +592,7 @@ def ReactivateBaseClass ():
+@@ -578,7 +583,7 @@ def ReactivateBaseClass ():
  			NumSpells = SpellTable.GetValue (str(Level[1]), str(i+1), GTV_INT)
  			if not NumSpells:
  				continue
@@ -47,7 +47,7 @@ index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d
  				GemRB.SetMemorizableSpellsCount (pc, NumSpells, IE_SPELL_TYPE_PRIEST, i)
  
  			# also re-learn the spells if we have to
-@@ -677,13 +682,15 @@ def SaveNewSpells():
+@@ -668,13 +673,15 @@ def SaveNewSpells():
  		return
  
  	for i in range (len(NewDSpells)):
@@ -66,7 +66,7 @@ index 2f872e61bfaf858251bfc6786d10ca2c7ea85b8d..b7511dbc889a7556577a741dd36c049d
  			continue
  
  		# learn all the spells we're given, but don't have, up to our given casting level
-@@ -699,3 +706,4 @@ def SaveNewSpells():
+@@ -690,3 +697,4 @@ def SaveNewSpells():
  				ClassFlag = Spellbook.GetClassFlag (IsCleric)
  
  			Spellbook.LearnPriestSpells (pc, i + 1, ClassFlag)

@@ -12,10 +12,10 @@ before placing the body. Changing coordinates alone left it on the old
 map.
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index eb6462551f99721ef4b380c1226b5f46cc7f4e76..ccf72812410c4609885ad9751f8aba8d902b8a72 100644
+index 4f8829675b23cc0b7da1d017401e9a5c569623d2..89383b0ce4a66812786d8a5aa67e847bde4e82e9 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -7392,20 +7392,23 @@ void GameScript::TransformPartyItemAll(Scriptable* /*Sender*/, Holder<Action> pa
+@@ -7406,20 +7406,23 @@ void GameScript::TransformPartyItemAll(Scriptable* /*Sender*/, Holder<Action> pa
  // pst spawning
  void GameScript::GeneratePartyMember(Scriptable* /*Sender*/, Holder<Action> parameters)
  {

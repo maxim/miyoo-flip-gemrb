@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Actor.h b/gemrb/core/Scriptable/Actor.h
-index 78a45dbe47bfe8e0345fe9a4900b7efb4497a2a7..7e35a284ec6ef0128d4ee51cfe6d0f95d9aebfdd 100644
+index c996a360e6919ee124445966aa9968375714ed5f..a4ede52fc2acdcfd194fc61cf7894cee948e0b49 100644
 --- a/gemrb/core/Scriptable/Actor.h
 +++ b/gemrb/core/Scriptable/Actor.h
 @@ -443,6 +443,7 @@ using vvcSet = std::multiset<std::unique_ptr<ScriptedAnimation>, decltype(VVCSor

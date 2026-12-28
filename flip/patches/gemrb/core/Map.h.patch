@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Map.h b/gemrb/core/Map.h
-index fe5c89ebd9d2ae8fd2c24e2efa3925a60c4da560..f07dd157c3bc3917cc8abcf3fae7681dbf309c4e 100644
+index 670308ef081a52047d7d3515f36f9eaa6f529b61..a1097fcc54a23853b896b706dfce6fd6c8314bc8 100644
 --- a/gemrb/core/Map.h
 +++ b/gemrb/core/Map.h
 @@ -20,6 +20,8 @@
@@ -24,7 +24,7 @@ index fe5c89ebd9d2ae8fd2c24e2efa3925a60c4da560..f07dd157c3bc3917cc8abcf3fae7681d
  public:
  	TileMap* TMap;
  	TileProps tileProps;
-@@ -332,6 +336,10 @@ private:
+@@ -333,6 +337,10 @@ private:
  
  	std::unordered_map<const void*, std::pair<VideoBufferPtr, Region>> objectStencils;
  
@@ -35,7 +35,7 @@ index fe5c89ebd9d2ae8fd2c24e2efa3925a60c4da560..f07dd157c3bc3917cc8abcf3fae7681d
  	class MapReverb {
  	public:
  		using id_t = ieDword;
-@@ -418,6 +426,8 @@ public:
+@@ -419,6 +427,8 @@ public:
  	void ResetStencilViewport()
  	{
  		stencilViewport = Region();

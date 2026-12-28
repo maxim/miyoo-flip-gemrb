@@ -16,7 +16,7 @@ Reported in b5635's AI audit of Torment (E8):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
-index c9a6d70a2f7d3dd96f99bee46f78f8bbf304d7c5..a4a148ba242ecb9de5ea40ca7e95d03ae497b96d 100644
+index 31b261861556fc7164e1c34359a03798b31476ae..600e74b64dcd7650ca4cc33130d4caa2c69aecfd 100644
 --- a/gemrb/core/EffectQueue.cpp
 +++ b/gemrb/core/EffectQueue.cpp
 @@ -698,7 +698,14 @@ static inline bool CheckLevel(const Actor* target, Effect* fx)

@@ -3,7 +3,7 @@ Date: 2026-12-26
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
-index b58a1566accd9faaf62fbf1f81d8282317c8ac25..0024c9f830795a7c2ba3a18b787fe73dc1ca1230 100644
+index 46426c0542b47d0129c428fc55f650fe39c777c8..da6774f0ca613322ae4140f47d35bf1384f5585a 100644
 --- a/gemrb/core/GUI/GameControl.cpp
 +++ b/gemrb/core/GUI/GameControl.cpp
 @@ -23,6 +23,9 @@

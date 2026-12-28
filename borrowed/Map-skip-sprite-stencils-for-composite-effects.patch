@@ -11,10 +11,10 @@ Adapted from b5635's GemRB fork (GPL-2.0-or-later):
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index f01cc66815d28ceaed9e9b2ab6fad2bfd4d3760d..54a804dacdf98838b9e2a82a4eb055e1996da82b 100644
+index 79dadbf26f9c98b2719c7480486299822f90e95b..fefca1f1ed184f356f7990016e01bc80f1ce3b53 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
-@@ -1393,6 +1393,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons
+@@ -1398,6 +1398,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons
  // test case: vvc played when summoning a creature (it's not attached to the actor as most spell vfx)
  BlitFlags Map::SetDrawingStencilForScriptedAnimation(const ScriptedAnimation* anim, const Region& viewPort, int height)
  {

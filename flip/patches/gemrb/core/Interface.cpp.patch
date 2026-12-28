@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc2067403b970 100644
+index 8b9050e486a307dab6c3633f781aa080a75e887d..70b19136fd2a8aa71611bc9b1a1215c4bf8cc8cf 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
 @@ -38,6 +38,12 @@
@@ -89,7 +89,7 @@ index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc206
  	QuitGame(0);
  }
  
-@@ -2543,6 +2562,8 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
+@@ -2547,6 +2566,8 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
  	PluginHolder<SaveGameMgr> gamMgr;
  	PluginHolder<WorldMapMgr> wmpMgr = MakePluginHolder<WorldMapMgr>(IE_WMP_CLASS_ID);
  
@@ -98,7 +98,7 @@ index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc206
  	if (sg == nullptr) {
  		//Load the Default Game
  		gamStr = gamedata->GetResourceStream(GameNameResRef, IE_GAM_CLASS_ID);
-@@ -2628,7 +2649,12 @@ cleanup:
+@@ -2632,7 +2653,12 @@ cleanup:
  	delete wmpStr2;
  	delete savStr;
  
@@ -112,7 +112,7 @@ index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc206
  }
  
  /* replace the current world map but sync areas available in old and new */
-@@ -3748,7 +3774,7 @@ int Interface::SwapoutArea(Map* map) const
+@@ -3752,7 +3778,7 @@ int Interface::SwapoutArea(Map* map) const
  	};
  
  	//refuse to save ambush areas, for example
@@ -121,7 +121,7 @@ index c3fb3ed1b07e6a5796f11e67833d1c1ce09f68ec..242975b9e100e6128dbebc112f5fc206
  		Log(DEBUG, "Core", "Not saving area {}",
  		    map->GetScriptName());
  		RemoveFromCache(map->GetScriptRef(), IE_ARE_CLASS_ID);
-@@ -4062,7 +4088,7 @@ bool Interface::SetPause(PauseState pause, int flags) const
+@@ -4066,7 +4092,7 @@ bool Interface::SetPause(PauseState pause, int flags) const
  			strref = HCStrings::Unpaused;
  			gc->SetDialogueFlags(DF_FREEZE_SCRIPTS, BitOp::NAND);
  		}

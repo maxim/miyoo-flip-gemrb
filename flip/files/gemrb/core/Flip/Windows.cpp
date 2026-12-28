@@ -441,7 +441,7 @@ namespace Flip {
 				// Its places can be seen from where the party is.
 				auto map = core->GetWorldMap();
 				auto here = map->FindNearestEntry(core->GetGame()->CurrentArea);
-				// The map itself only finds the party after ordinary travel.
+				// The map itself can't find the party inside a building.
 				if (here) world->ScrollTo(here->pos - Point(world->Frame().w / 2, world->Frame().h / 2));
 				Aim(here ? Spot(world, here) : Marker(Bounds(world).Center()));
 				return;

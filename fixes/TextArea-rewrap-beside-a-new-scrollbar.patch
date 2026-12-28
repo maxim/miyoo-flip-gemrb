@@ -8,7 +8,7 @@ dialog automatically, regular text areas need to wrap again when a new
 scrollbar takes space away.
 
 diff --git a/gemrb/core/GUI/TextArea.cpp b/gemrb/core/GUI/TextArea.cpp
-index 3aeb16863874dead755e0c2b278421bc2a39a037..6dc04bef85c1855a7816745825917c85ef2e7699 100644
+index 7daa90d0bee42a535bbe2829a126a287814a475d..38b54ca3504d09c64718b27ca9348c0345494447 100644
 --- a/gemrb/core/GUI/TextArea.cpp
 +++ b/gemrb/core/GUI/TextArea.cpp
 @@ -353,7 +353,8 @@ void TextArea::UpdateScrollview()

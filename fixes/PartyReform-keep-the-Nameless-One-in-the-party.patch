@@ -9,7 +9,7 @@ and disable reforming a party of one. Clear unused portrait slots and
 use the button's selection border.
 
 diff --git a/gemrb/GUIScripts/PartyReform.py b/gemrb/GUIScripts/PartyReform.py
-index 62678065945cb502a5ce4f90b4e7db6631a23460..b865b87622b343e6154106744e9d2bb8060791ae 100644
+index c9dff004466ecda8035e29fcae0027b96f5752c8..b2218bbdc5dad1e33dd317f8a495eb62794c5a19 100644
 --- a/gemrb/GUIScripts/PartyReform.py
 +++ b/gemrb/GUIScripts/PartyReform.py
 @@ -14,6 +14,13 @@ import PortraitWindow
@@ -53,7 +53,7 @@ index 62678065945cb502a5ce4f90b4e7db6631a23460..b865b87622b343e6154106744e9d2bb8
  
  		portrait = GemRB.GetPlayerPortrait (pc, 1)
  		Button.SetVisible(True)
-@@ -111,7 +118,7 @@ def OpenReformPartyWindow ():
+@@ -116,7 +123,7 @@ def OpenReformPartyWindow ():
  	for Button in PortraitButtons:
  		Button.SetFlags (IE_GUI_BUTTON_PICTURE | IE_GUI_BUTTON_ALIGN_BOTTOM | IE_GUI_BUTTON_ALIGN_LEFT, OP_SET)
  		color = {'r' : 0, 'g' : 255, 'b' : 0, 'a' : 255}
@@ -62,7 +62,7 @@ index 62678065945cb502a5ce4f90b4e7db6631a23460..b865b87622b343e6154106744e9d2bb8
  		Button.OnPress (lambda btn: UpdateReformWindow (Window, btn.Value))
  
  	# Done
-@@ -121,8 +128,16 @@ def OpenReformPartyWindow ():
+@@ -126,8 +133,16 @@ def OpenReformPartyWindow ():
  	# deliberately (re)bind escape, so it doesn't close the window if there is party overflow to resolve
  	Button.MakeEscape ()
  

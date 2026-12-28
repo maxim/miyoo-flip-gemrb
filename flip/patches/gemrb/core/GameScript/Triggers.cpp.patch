@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/Triggers.cpp b/gemrb/core/GameScript/Triggers.cpp
-index f105f4810d76e1c3a43b5c520adcce42028aff06..3d4f600ddbcf6cabc7b59db964d094dfd8935539 100644
+index 6a72fac395cc60ddc858b5bdd4f28f0580f4d5fd..ca55a4838ab735adfb141434261100bc2828b687 100644
 --- a/gemrb/core/GameScript/Triggers.cpp
 +++ b/gemrb/core/GameScript/Triggers.cpp
 @@ -13,6 +13,7 @@
@@ -14,7 +14,7 @@ index f105f4810d76e1c3a43b5c520adcce42028aff06..3d4f600ddbcf6cabc7b59db964d094df
  #include "GUI/GameControl.h"
  #include "GameScript/GSUtils.h"
  #include "GameScript/GameScript.h"
-@@ -1504,7 +1505,7 @@ int GameScript::ObjectActionListEmpty(Scriptable* Sender, const Trigger* paramet
+@@ -1508,7 +1509,7 @@ int GameScript::ObjectActionListEmpty(Scriptable* Sender, const Trigger* paramet
  	}
  
  	// added CurrentAction as part of blocking action fixes
@@ -23,7 +23,7 @@ index f105f4810d76e1c3a43b5c520adcce42028aff06..3d4f600ddbcf6cabc7b59db964d094df
  		return 0;
  	}
  	return 1;
-@@ -1513,7 +1514,7 @@ int GameScript::ObjectActionListEmpty(Scriptable* Sender, const Trigger* paramet
+@@ -1517,7 +1518,7 @@ int GameScript::ObjectActionListEmpty(Scriptable* Sender, const Trigger* paramet
  int GameScript::ActionListEmpty(Scriptable* Sender, const Trigger* /*parameters*/)
  {
  	// added CurrentAction as part of blocking action fixes

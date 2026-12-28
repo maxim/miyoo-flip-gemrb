@@ -8,7 +8,7 @@ door locked. Mark SPWI215 as a lock spell and run its payload at the
 impact point before playing the explosion.
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index aa1e7c28fdb54d951dafb7b5e748f3bb4208bd82..78ba96af68b2e4f894d611acb48431878517a3eb 100644
+index 54a8bcddd50fb7f14a281cf3022e974876d6534f..23a5725679ad1d9f99acf850c30e5765a76a46b9 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
 @@ -569,6 +569,11 @@ ProjectileState Projectile::GetNextTravelState()

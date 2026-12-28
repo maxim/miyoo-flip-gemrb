@@ -8,7 +8,7 @@ at a door or container on the previous map. Forget that object before
 using the new map.
 
 diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
-index 94632c43ca1cd40b584da9ce0c69db78d4e82585..25ab16be994bf685e29b7a82896477516ee90975 100644
+index a900903c195fe1f4d53ca389b0e908d8574685af..bd049cd42e5252dc0d6768d0f93df550fa89ca76 100644
 --- a/gemrb/core/GUI/GameControl.cpp
 +++ b/gemrb/core/GUI/GameControl.cpp
 @@ -2776,6 +2776,8 @@ void GameControl::ChangeMap(const Actor* pc, bool forced)

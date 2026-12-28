@@ -9,7 +9,7 @@ exclusions without regard to case and only grant a manual release
 ability for sequencers.
 
 diff --git a/gemrb/GUIScripts/GUIMG.py b/gemrb/GUIScripts/GUIMG.py
-index 22ad53bbd553f888e6b9ef7b96e8080b61483472..87740b76f4f1490db75f2b434780e3ccb6b912dc 100644
+index 1a2606bf0e12c14683eb110ebf1829225c6742e0..00d493394586b3ba69be3ebd616f49ca1c186b58 100644
 --- a/gemrb/GUIScripts/GUIMG.py
 +++ b/gemrb/GUIScripts/GUIMG.py
 @@ -504,7 +504,7 @@ def OpenSequencerWindow ():

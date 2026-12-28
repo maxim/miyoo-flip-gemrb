@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (C-14):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
-index a4a148ba242ecb9de5ea40ca7e95d03ae497b96d..aa7cf25632f7d269d44d23c08568ed067b755119 100644
+index 600e74b64dcd7650ca4cc33130d4caa2c69aecfd..919860bdd180b8e369fb4c5241c89de2dc9ff962 100644
 --- a/gemrb/core/EffectQueue.cpp
 +++ b/gemrb/core/EffectQueue.cpp
-@@ -1049,6 +1049,9 @@ static int CheckSaves(Actor* actor, Effect* fx)
+@@ -1052,6 +1052,9 @@ static int CheckSaves(Actor* actor, Effect* fx)
  	}
  
  	bool saveForHalf = fx->IsSaveForHalfDamage || (isDamageFx && fx->IsVariable & DamageFlags::SaveForHalf);

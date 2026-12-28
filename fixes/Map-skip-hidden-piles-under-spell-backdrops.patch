@@ -14,10 +14,10 @@ Another fix for the same bug in b5635's fork:
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index 54a804dacdf98838b9e2a82a4eb055e1996da82b..4a3c4f52cb3f8a5aa06814ce22931e55bc3b2a60 100644
+index fefca1f1ed184f356f7990016e01bc80f1ce3b53..bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
-@@ -1009,7 +1009,8 @@ void Map::DrawMap(const Region& viewport, FogRenderer& fogRenderer, uint32_t dFl
+@@ -1014,7 +1014,8 @@ void Map::DrawMap(const Region& viewport, FogRenderer& fogRenderer, uint32_t dFl
  	proIterator proidx = projectiles.begin();
  	spaIterator spaidx = particles.begin();
  	size_t pileIdx = 0;

@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Scriptable.cpp b/gemrb/core/Scriptable/Scriptable.cpp
-index d62146546cea872e444baf490e035bb2342dfffb..6fd7ac55fa2e7301abf979e26b6ec278f98b74af 100644
+index 3b4d2751e99b84cde2efbfc16e6f56ad4b6ca7b0..35af8945abcf7d9869af34cd4738e758bcc1b426 100644
 --- a/gemrb/core/Scriptable/Scriptable.cpp
 +++ b/gemrb/core/Scriptable/Scriptable.cpp
 @@ -16,6 +16,7 @@
@@ -23,14 +23,14 @@ index d62146546cea872e444baf490e035bb2342dfffb..6fd7ac55fa2e7301abf979e26b6ec278
  static bool startActive = false;
  static bool third = false;
  static bool pst_flags = false;
-@@ -338,9 +339,7 @@ void Scriptable::ExecuteScript(int scriptCount)
- 		if (act->InParty && !(game->ControlStatus & CS_PARTY_AI)) scriptCount = 1;
+@@ -341,9 +342,7 @@ void Scriptable::ExecuteScript(int scriptCount)
+ 		if (act->InParty && !(game->ControlStatus & CS_PARTY_AI)) scriptCount = std::min(scriptCount, 1);
  
  		// Torment's companions attack without checking whether we gave them an order.
 -		Holder<Action> order = GetCurrentAction();
 -		if (!order) order = GetNextAction();
 -		ordered = core->HasFeature(GFFlags::PST_STATE_FLAGS) && act->InParty && order && !(order->flags & ACF_PRECOMPILED);
 +		ordered = core->HasFeature(GFFlags::PST_STATE_FLAGS) && act->InParty && Flip::Walking::Ordered(*act);
- 		if (ordered) scriptCount = 1;
+ 		if (ordered) scriptCount = std::min(scriptCount, 1);
  
  		// hardcoded action overrides like charm, confusion, panic and berserking

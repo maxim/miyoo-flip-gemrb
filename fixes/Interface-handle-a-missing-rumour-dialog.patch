@@ -7,10 +7,10 @@ A drink at a store without a usable rumour file could dereference a
 missing importer. Use the existing fallback for an absent dialog.
 
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index a9e2572afa66739addf2115c70e87146686c7744..c11f43cb3231727368914417ac77ccaa46398d5e 100644
+index 6644ce77c02392e735aacd8308152e7794931696..c543033eafdc79c3e12c812a913e5e9ff4077c3a 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
-@@ -3555,7 +3555,7 @@ int Interface::GetMouseScrollSpeed() const
+@@ -3559,7 +3559,7 @@ int Interface::GetMouseScrollSpeed() const
  ieStrRef Interface::GetRumour(const ResRef& dlgref)
  {
  	PluginHolder<DialogMgr> dm = GetImporter<DialogMgr>(IE_DLG_CLASS_ID, gamedata->GetResourceStream(dlgref, IE_DLG_CLASS_ID));

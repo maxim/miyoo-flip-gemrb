@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-27
+Date: 2026-12-28
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 6d728c097f4be90afc41c05db72cebc2bf150811..7eb00b61cdaba618740879a9a9faebcccb8d1885 100644
+index 73ed8ee0a684a7305f831353efac80b05b2b0859..c2b4006129217aa2229506946e28c4dcac9f2647 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
 @@ -26,6 +26,7 @@
@@ -32,7 +32,7 @@ index 6d728c097f4be90afc41c05db72cebc2bf150811..7eb00b61cdaba618740879a9a9faebcc
  
  	if (Sender->Type != ST_ACTOR) {
  		flags |= DS_AREA;
-@@ -3158,6 +3159,7 @@ void GameScript::JoinParty(Scriptable* Sender, Holder<Action> parameters)
+@@ -3161,6 +3162,7 @@ void GameScript::JoinParty(Scriptable* Sender, Holder<Action> parameters)
  	if (parameters->actionID > 19) { // ugly way to distinguish JoinPartyOverride
  		flags |= JP_OVERRIDE;
  	}
@@ -40,7 +40,16 @@ index 6d728c097f4be90afc41c05db72cebc2bf150811..7eb00b61cdaba618740879a9a9faebcc
  	game->JoinParty(act, flags);
  }
  
-@@ -6294,6 +6296,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
+@@ -5925,7 +5927,7 @@ void GameScript::UseContainer(Scriptable* Sender, Holder<Action> parameters)
+ 			return;
+ 		}
+ 		actor->SetModal(Modal::None);
+-		if (container->Trapped || container->Scripts[0]) {
++		if (container->Trapped) { // see Highlightable::TriggerTrap
+ 			container->AddTrigger(TriggerEntry(trigger_opened, actor->GetGlobalID()));
+ 		} else {
+ 			container->AddTrigger(TriggerEntry(trigger_harmlessopened, actor->GetGlobalID()));
+@@ -6308,6 +6310,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
  	return true;
  }
  

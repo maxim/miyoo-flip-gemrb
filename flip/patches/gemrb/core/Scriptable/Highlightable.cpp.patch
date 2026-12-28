@@ -1,0 +1,28 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2026-12-28
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/core/Scriptable/Highlightable.cpp b/gemrb/core/Scriptable/Highlightable.cpp
+index 7be7af645dd913e35298e5722c28d2c476c24ad8..244d5ab483cc45bb144b65ffb60e3b400554e28c 100644
+--- a/gemrb/core/Scriptable/Highlightable.cpp
++++ b/gemrb/core/Scriptable/Highlightable.cpp
+@@ -52,7 +52,9 @@ void Highlightable::SetCursor(unsigned char cursorIndex)
+ // set some triggers so trap scripts can deliver their payload
+ bool Highlightable::TriggerTrap(int /*skill*/, ieDword ID)
+ {
+-	if (!Trapped && Type != ST_CONTAINER) { // containers always run their scripts
++	// Upstream runs the scripts of all containers since f9182ebbb. Then a chest's trap
++	// also fires after it was disarmed, and again each time somebody opens the chest.
++	if (!Trapped) {
+ 		return false;
+ 	}
+ 	// actually this could be script name[0]
+@@ -67,7 +69,7 @@ bool Highlightable::TriggerTrap(int /*skill*/, ieDword ID)
+ 	// should we always send Entered instead, also when !Trapped? Does not appear so, see history of InfoPoint::TriggerTrap
+ 	if (TrapResets()) {
+ 		AddTrigger(TriggerEntry(trigger_reset, GetGlobalID()));
+-	} else if (Type != ST_CONTAINER && (core->HasFeature(GFFlags::RULES_3ED) || scriptName != "muck")) {
++	} else if (core->HasFeature(GFFlags::RULES_3ED) || scriptName != "muck") {
+ 		Trapped = false;
+ 	}
+ 

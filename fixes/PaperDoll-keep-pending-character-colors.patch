@@ -7,7 +7,7 @@ Opening the color picker again could show the character's old colors.
 Use the values being edited until they are written back to the actor.
 
 diff --git a/gemrb/GUIScripts/PaperDoll.py b/gemrb/GUIScripts/PaperDoll.py
-index 26eb4c2f79179336ce1a7359a28a182da01d3803..5ccf1267d4b433f6214018bd8b8e72804f543a35 100644
+index faee5a95b58aeef6ec1ef650915106dfe1dc18a9..d4eb4d3d77547b81c59904c3c618b3cf6bfc2454 100644
 --- a/gemrb/GUIScripts/PaperDoll.py
 +++ b/gemrb/GUIScripts/PaperDoll.py
 @@ -186,7 +186,7 @@ def OpenPaperDollWindow(pc, pack, stats):

@@ -7,7 +7,7 @@ Some attack messages in Torment showed only the two names. Check for a
 string reference before adding names to an empty message.
 
 diff --git a/gemrb/core/DisplayMessage.cpp b/gemrb/core/DisplayMessage.cpp
-index a2479c6457545ca3b03d8b51cfeb75308bd2441d..3758af5a2ef870be45c7aa7619a71b8338be57f7 100644
+index 05ff6012a0225b6d92da5f27695891a5b61d1d9c..6ffaace70b90b7ee941421214502c98b88c65001 100644
 --- a/gemrb/core/DisplayMessage.cpp
 +++ b/gemrb/core/DisplayMessage.cpp
 @@ -328,7 +328,8 @@ void DisplayMessage::DisplayConstantStringNameValue(HCStrings stridx, GUIColors

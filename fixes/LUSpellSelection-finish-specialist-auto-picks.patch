@@ -8,10 +8,10 @@ first, then the character's school and the other legal spells. Keep
 the last pick for the school if it is still missing.
 
 diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
-index 88bede4a30e09d7bffa125ecf91860dad42503e0..729c093e013d319b6029d32d4fd2f22dd71d5d3c 100644
+index 4c0bbcd196a28dc96b3b4e6741e91ab230d6707b..21dcaa11c8b482d938000594f15ce826e4a8e8ad 100644
 --- a/gemrb/GUIScripts/LUSpellSelection.py
 +++ b/gemrb/GUIScripts/LUSpellSelection.py
-@@ -691,7 +691,7 @@ def SpellsPickPress ():
+@@ -692,7 +692,7 @@ def SpellsPickPress ():
  	Only used in character generation.
  	Perhaps implement for sorcerers, if possible."""
  
@@ -20,7 +20,7 @@ index 88bede4a30e09d7bffa125ecf91860dad42503e0..729c093e013d319b6029d32d4fd2f22d
  
  	# load up our table
  	if Spellbook.HasSorcererBook (pc) & 3 == 3:
-@@ -700,25 +700,28 @@ def SpellsPickPress ():
+@@ -701,25 +701,28 @@ def SpellsPickPress ():
  	else:
  		AutoTable = GemRB.LoadTable ("splautop")
  

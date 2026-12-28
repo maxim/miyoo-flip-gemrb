@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/InterfaceConfig.h b/gemrb/core/InterfaceConfig.h
-index 7a59b43b379f3e3dfaf3328adddaba37d9dba3f0..b3c246af588836a3d983f15a4646daccc6741135 100644
+index 762d0d5aab91cd430ff03f96ae5961392baa2adc..626ae166a5a803fac1f1c6ad983ed79f6530055b 100644
 --- a/gemrb/core/InterfaceConfig.h
 +++ b/gemrb/core/InterfaceConfig.h
 @@ -67,6 +67,7 @@ struct CoreSettings {

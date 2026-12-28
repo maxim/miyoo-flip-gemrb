@@ -7,10 +7,10 @@ The scrollbar opened at its upper limit and could scroll one row too
 far. Start at zero and count only the rows beyond the visible buttons.
 
 diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
-index 6ee5a4698f6b71ae7bf34abf0df7a54b825ad169..1738279915f749fef95055cc4a65505bdaf6c080 100644
+index 20e2c6436b2c4491da64570c54dbd5a638b2c0ce..8adc8d7f6058de51abb28aeab15f635be74f2416 100644
 --- a/gemrb/GUIScripts/LUSpellSelection.py
 +++ b/gemrb/GUIScripts/LUSpellSelection.py
-@@ -315,10 +315,10 @@ def UpdateScrollBar (ScrollBar, SpellCount):
+@@ -316,10 +316,10 @@ def UpdateScrollBar (ScrollBar, SpellCount):
  
  		extraCount = SpellCount - ButtonCount
  		if chargen:

@@ -7,10 +7,10 @@ After going back and choosing a class without spells the game could
 try to close the same window again. Drop the reference on cancel.
 
 diff --git a/gemrb/GUIScripts/LUSpellSelection.py b/gemrb/GUIScripts/LUSpellSelection.py
-index 1738279915f749fef95055cc4a65505bdaf6c080..88bede4a30e09d7bffa125ecf91860dad42503e0 100644
+index 8adc8d7f6058de51abb28aeab15f635be74f2416..4c0bbcd196a28dc96b3b4e6741e91ab230d6707b 100644
 --- a/gemrb/GUIScripts/LUSpellSelection.py
 +++ b/gemrb/GUIScripts/LUSpellSelection.py
-@@ -661,12 +661,15 @@ def SpellsCancelPress ():
+@@ -662,12 +662,15 @@ def SpellsCancelPress ():
  
  	This is only callable within character generation."""
  

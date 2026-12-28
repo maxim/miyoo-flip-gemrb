@@ -16,10 +16,10 @@ Reported in b5635's AI audit of Torment (A14):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 80bfccd2d31017bfe51ecacc7e163611aede9727..15824508d87df2c859e3247624fc89dfc78ddb9d 100644
+index a876c52d69b238ab372385903e357d302b79fa92..73a627ed560d258edad4b4d49ce44379a26fa848 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -5027,6 +5027,28 @@ void GameScript::Damage(Scriptable* Sender, Holder<Action> parameters)
+@@ -5041,6 +5041,28 @@ void GameScript::Damage(Scriptable* Sender, Holder<Action> parameters)
  	int diceNum = (parameters->int1Parameter >> 12) & 15;
  	int diceSize = (parameters->int1Parameter >> 4) & 255;
  	int diceAdd = parameters->int1Parameter & 15;

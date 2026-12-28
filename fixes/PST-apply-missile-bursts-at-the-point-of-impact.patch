@@ -20,7 +20,7 @@ Reported in b5635's AI audit of Torment (S23 and S33):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index b527b400b36305c5ff20987327a1ee573eab5368..fe84e5ccb6a66ff36ff6235b7cb9d1dd522a8d6c 100644
+index 1e94aa86e490dae5820ca7f5bb9872b664829604..a3df2fb9f1c038e115b1f59889a0076e4426e70f 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
 @@ -474,6 +474,23 @@ void Projectile::Payload()
@@ -58,7 +58,7 @@ index b527b400b36305c5ff20987327a1ee573eab5368..fe84e5ccb6a66ff36ff6235b7cb9d1dd
  	// A stationary globe refreshes everyone inside for five seconds per level.
  	if (projectileName == "goinvul" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
  		int ticks = 5 * Level * core->Time.defaultTicksPerSec;
-@@ -1230,7 +1251,16 @@ void Projectile::SecondaryTarget()
+@@ -1233,7 +1254,16 @@ void Projectile::SecondaryTarget()
  	}
  	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
  	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;

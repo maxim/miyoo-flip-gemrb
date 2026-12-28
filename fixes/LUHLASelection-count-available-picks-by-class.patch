@@ -12,10 +12,10 @@ count mutually exclusive summons twice or a neutral mage can get
 stuck. Recheck repeatable and newly unlocked abilities between rounds.
 
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index ce8bec5cc518fadab3eb351bc962f4a9d2b4cf3a..9b2b54aeca6cccf0b23a43e96644272c831341aa 100644
+index a38e6a3533fb7b240e37b34e817f4ec59de8dadd..d6a004b6a3c7397bc0c2b4680a6fd60f4d4f0394 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
-@@ -218,11 +218,10 @@ def OpenLevelUpWindow():
+@@ -209,11 +209,10 @@ def OpenLevelUpWindow():
  			else:
  				MultiName = ClassName
  
@@ -30,7 +30,7 @@ index ce8bec5cc518fadab3eb351bc962f4a9d2b4cf3a..9b2b54aeca6cccf0b23a43e96644272c
  			if (Level[i] - LevelDiff[i]) < FirstLevel:
  				# count only from FirstLevel up
 diff --git a/gemrb/GUIScripts/bg2/LUHLASelection.py b/gemrb/GUIScripts/bg2/LUHLASelection.py
-index 6e8423c21ab704296217ff31868d9a409339c038..3c93de32cadd769f5169824723277dc0827c4a96 100644
+index ab2812ec5bd1a6fe502a92de4358004da932f1ac..347c5f2fe9c4df1a42cbfa35bd2d87b00851f8a7 100644
 --- a/gemrb/GUIScripts/bg2/LUHLASelection.py
 +++ b/gemrb/GUIScripts/bg2/LUHLASelection.py
 @@ -37,12 +37,12 @@ def OpenHLAWindow (actor, numclasses, classes, levels):
@@ -88,7 +88,7 @@ index 6e8423c21ab704296217ff31868d9a409339c038..3c93de32cadd769f5169824723277dc0
 +
 +
  def GetHLAs ():
- 	"""Updates HLAAbilites with all the choosable class HLAs.
+ 	"""Updates HLAAbilities with all the choosable class HLAs.
  
 @@ -295,92 +312,94 @@ def GetHLAs ():
  	# the HLA table lookup table

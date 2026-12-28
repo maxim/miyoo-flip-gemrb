@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (A20):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 7c960409bb87b43b2cb5d113691b7f9b130ae244..80bfccd2d31017bfe51ecacc7e163611aede9727 100644
+index 16c074a926b1be55bb1a58292a7c0b145994f9ea..a876c52d69b238ab372385903e357d302b79fa92 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -3424,6 +3424,11 @@ void GameScript::AnkhegHide(Scriptable* Sender, Holder<Action> /*parameters*/)
+@@ -3427,6 +3427,11 @@ void GameScript::AnkhegHide(Scriptable* Sender, Holder<Action> /*parameters*/)
  
  void GameScript::GlobalSetGlobal(Scriptable* Sender, Holder<Action> parameters)
  {

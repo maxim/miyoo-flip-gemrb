@@ -14,10 +14,10 @@ Another fix for the same bug in b5635's fork:
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 8d6b73f8b542d6d3149e37eda9e8cfab35b4cfea..9b276651f324e862182dea7b0c3c05fe1b58a16c 100644
+index aa0b47e4ffd2d03c5b3b631de9a2b2d72c320ef0..5e4a4f331fee7af26fd19ac91787d9435368a7cd 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
-@@ -9288,7 +9288,7 @@ String Actor::GetSoundFolder(int full, const ResRef& overrideSet) const
+@@ -9319,7 +9319,7 @@ String Actor::GetSoundFolder(int full, const ResRef& overrideSet) const
  
  bool Actor::HasVVCCell(const ResRef& resource) const
  {

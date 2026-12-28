@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Projectile.h b/gemrb/core/Projectile.h
-index 78974b8e1bc0a9914892e672ee4e4b5dc2e9248c..e7b315b0453acd06ede197cfab4a53cc09f4ef64 100644
+index 91ee3af57576288ca7b8590fcd91a449bb8d3eca..d34f2894bbe8dda5f604ae99d7ccd9d3de96a281 100644
 --- a/gemrb/core/Projectile.h
 +++ b/gemrb/core/Projectile.h
 @@ -209,7 +209,12 @@ struct ProjectileExtension {
