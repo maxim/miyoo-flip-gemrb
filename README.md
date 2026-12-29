@@ -4,6 +4,8 @@ Play the classic Baldur's Gate 1 and 2 and Planescape: Torment on the Miyoo Flip
 
 This is my personal project, not a part of GemRB. If something breaks, please open an issue here and don't bother GemRB's authors with it.
 
+The story behind it is in my blog post, [Old cRPGs on a Cheap Plastic Handheld](https://max.engineer/miyoo-flip-crpgs).
+
 ## Screenshots
 
 Straight from the engine, at the Flip's own 640×480.
