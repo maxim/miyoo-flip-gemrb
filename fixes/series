@@ -1,6 +1,6 @@
 # In the order they go on. "after=" names a fix that has to go on first.
 GameControl-clear-overMe-when-changing-maps.patch
-WorldMap-check-for-an-empty-route-table.patch
+WorldMap-check-for-an-empty-route-table.patch https://github.com/gemrb/gemrb/pull/2772
 Interface-keep-timer-addresses-stable.patch
 PathFinder-use-floats-in-the-direction-tables.patch
 Audio-queue-ambient-sounds-on-the-main-thread.patch
@@ -42,7 +42,7 @@ Game-skip-infravision-tint-in-Torment.patch
 GameControl-check-for-a-running-animation.patch
 PST-recognize-companion-multiclasses.patch
 PartyReform-keep-the-Nameless-One-in-the-party.patch
-GUIOPT-pass-integer-gamma-values-in-PST.patch
+GUIOPT-pass-integer-gamma-values-in-PST.patch https://github.com/gemrb/gemrb/pull/2773
 PST-keep-playing-on-canceled-saves-and-loads.patch
 NewLife-respect-the-Strength-limit-at-level-up.patch
 DualClass-reset-choices-when-going-back.patch
@@ -65,7 +65,7 @@ LUSkillsSelection-show-the-available-points.patch
 LUSkillsSelection-use-kit-skill-point-rates.patch
 LUSkillsSelection-respect-modified-skill-minima.patch
 PST-hide-unused-skill-rows-on-level-up.patch
-GUICG6-save-automatic-bard-and-ranger-skills.patch
+GUICG6-save-automatic-bard-and-ranger-skills.patch https://github.com/gemrb/gemrb/pull/2774
 BG2-limit-new-mages-to-castable-spells.patch
 LUSpellSelection-start-on-the-first-spell-row.patch
 LUSpellSelection-forget-a-canceled-window.patch
