@@ -50,7 +50,7 @@ LevelUp-use-the-active-class-for-duals.patch
 LUCommon-include-the-last-hit-point-row.patch
 LevelUp-restore-duals-spells-without-loss.patch
 BG2-use-multiclass-limits-for-gnome-mages.patch
-GUIPortraitCommon-fix-random-portrait-bounds.patch
+GUIPortraitCommon-fix-random-portrait-bounds.patch https://github.com/gemrb/gemrb/pull/2771
 GUIRECCommon-preserve-the-default-biography.patch
 GUISAVE-omit-the-current-chapter-on-old-saves.patch
 GUISTORE-inspect-the-clicked-identify-slot.patch
