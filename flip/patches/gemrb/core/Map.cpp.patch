@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-25
+Date: 2026-12-30
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad92c2af9f6 100644
+index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..d750f74e6108b1d61dac1d910722da879df7d15e 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
 @@ -30,6 +30,8 @@
@@ -78,7 +78,18 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  			return false;
  		}
  
-@@ -3009,6 +3026,7 @@ Size Map::GetSize() const
+@@ -2948,7 +2965,9 @@ int Map::CheckRestInterruptsAndPassTime(const Point& pos, int hours, int day)
+ 	//based on ingame timer
+ 	int chance = day ? RestHeader.DayChance : RestHeader.NightChance;
+ 	// the chance is per hour of rest, but some iwd maps would be impossible to sleep in with that
+-	bool rollOnce = core->HasFeature(GFFlags::IWD_REST_SPAWNS) || core->HasFeature(GFFlags::RULES_3ED);
++	// The Flip rolls once too, as GemRB did in all games until d8988fb36. Rolling every hour
++	// is most likely the original's rule, but interrupts about five times as many rests.
++	bool rollOnce = Flip::Enabled() || core->HasFeature(GFFlags::IWD_REST_SPAWNS) || core->HasFeature(GFFlags::RULES_3ED);
+ 	int quietHours = 0;
+ 	while (quietHours < hours && RAND(0, 99) >= chance) {
+ 		quietHours += rollOnce ? hours : 1;
+@@ -3015,6 +3034,7 @@ Size Map::GetSize() const
  void Map::FillExplored(bool explored)
  {
  	ExploredBitmap.fill(explored ? 0xff : 0x00);
@@ -86,7 +97,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  }
  
  bool Map::ExploreTile(const FogPoint& fogP, bool fogOnly)
-@@ -3031,6 +3049,7 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3037,6 +3057,7 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  	SearchmapPoint tile;
  	FogPoint fogTile;
  	const Explore* explore = gamedata->Visibility.Get();
@@ -94,7 +105,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  
  	if (range > Explore::MaxVisibility) {
  		range = Explore::MaxVisibility;
-@@ -3044,6 +3063,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3050,6 +3071,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  		bool fogOnly = false;
  		for (int i = 0; i < range; i++) {
  			tile = pos + explore->VisibilityMasks[i][p];
@@ -103,7 +114,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  			fogTile = FogPoint(tile);
  
  			if (!los) {
-@@ -3069,6 +3090,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3075,6 +3098,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  				Pass--;
  				if (!Pass) break;
  			}
@@ -112,7 +123,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  			explored |= ExploreTile(fogTile, fogOnly);
  		}
  	}
-@@ -3084,11 +3107,12 @@ void Map::UpdateFog()
+@@ -3090,11 +3115,12 @@ void Map::UpdateFog()
  {
  	TRACY(ZoneScoped);
  	// don't reset in cutscenes just in case the PST ExploreMapChunk action was ran
@@ -126,7 +137,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  	std::set<Spawn*> potentialSpawns;
  	for (const auto actor : actors) {
  		if (!actor->Modified[IE_EXPLORE]) continue;
-@@ -3098,7 +3122,12 @@ void Map::UpdateFog()
+@@ -3104,7 +3130,12 @@ void Map::UpdateFog()
  
  		int vis2 = actor->GetVisualRange();
  		if ((state & STATE_BLIND) || (vis2 < 2)) vis2 = 2; //can see only themselves
@@ -140,7 +151,7 @@ index bff02e5d9235c2b5d7033791a6d15ae55e5f0ff4..3752e9a19660b5017db16f81b3661ad9
  
  		Spawn* sp = GetSpawnRadius(actor->Pos, SPAWN_RANGE); //30 * 12
  		if (sp) {
-@@ -3106,6 +3135,7 @@ void Map::UpdateFog()
+@@ -3112,6 +3143,7 @@ void Map::UpdateFog()
  		}
  	}
  

@@ -188,6 +188,9 @@ def CanCastAtAll (pc):
 	# The Nameless One keeps the levels of all his classes, but only uses one.
 	if GameCheck.IsPST ():
 		return not GUICommon.CantUseSpellbookWindow (pc) or not GUICommon.CantUseSpellbookWindow (pc, True)
+	# A summoned nymph has spells without a class for them.
+	if not GemRB.GetPCStats (pc):
+		return True
 	levels = (ISMAGE, ISSORCERER, ISBARD, ISCLERIC, ISDRUID, ISSHAMAN)
 	caster = any (GemRB.GetPlayerLevel (pc, level) for level in levels)
 	return caster or GemRB.GetPlayerLevel (pc, ISPALADIN) >= 4 or GemRB.GetPlayerLevel (pc, ISRANGER) >= 4

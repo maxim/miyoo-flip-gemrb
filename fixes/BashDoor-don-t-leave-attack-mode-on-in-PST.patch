@@ -8,10 +8,10 @@ next object. Torment only needs the single bash order, not a change to
 the targeting mode.
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 89383b0ce4a66812786d8a5aa67e847bde4e82e9..73ed8ee0a684a7305f831353efac80b05b2b0859 100644
+index 2e372aea1c3d540c80fae7e7740a71c71a1cbc6e..b3991d3b17f8ee9d7be2a971407048aa1aab1bc7 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -6707,7 +6707,8 @@ void GameScript::BashDoor(Scriptable* Sender, Holder<Action> parameters)
+@@ -6712,7 +6712,8 @@ void GameScript::BashDoor(Scriptable* Sender, Holder<Action> parameters)
  
  	//bashing makes the actor visible
  	actor->CureInvisibility();

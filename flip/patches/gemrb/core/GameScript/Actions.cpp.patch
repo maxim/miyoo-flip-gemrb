@@ -3,7 +3,7 @@ Date: 2026-12-28
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 73ed8ee0a684a7305f831353efac80b05b2b0859..c2b4006129217aa2229506946e28c4dcac9f2647 100644
+index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30fd919e19 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
 @@ -26,6 +26,7 @@
@@ -40,16 +40,7 @@ index 73ed8ee0a684a7305f831353efac80b05b2b0859..c2b4006129217aa2229506946e28c4dc
  	game->JoinParty(act, flags);
  }
  
-@@ -5925,7 +5927,7 @@ void GameScript::UseContainer(Scriptable* Sender, Holder<Action> parameters)
- 			return;
- 		}
- 		actor->SetModal(Modal::None);
--		if (container->Trapped || container->Scripts[0]) {
-+		if (container->Trapped) { // see Highlightable::TriggerTrap
- 			container->AddTrigger(TriggerEntry(trigger_opened, actor->GetGlobalID()));
- 		} else {
- 			container->AddTrigger(TriggerEntry(trigger_harmlessopened, actor->GetGlobalID()));
-@@ -6308,6 +6310,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
+@@ -6313,6 +6315,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
  	return true;
  }
  

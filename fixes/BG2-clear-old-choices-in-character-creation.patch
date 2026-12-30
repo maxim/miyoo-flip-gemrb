@@ -21,7 +21,7 @@ index a5a163d390a51a8fe558de991d37f14b2e3114d7..00baf94568fd1cfbaee754759c48e829
  
  	MyChar = GemRB.GetVar ("Slot")
 diff --git a/gemrb/GUIScripts/bg2/CharGen6.py b/gemrb/GUIScripts/bg2/CharGen6.py
-index 7eefc0b3693d95787f21f5d688233f3534445429..2d45a1e06e590a0ee2112aaf05d47796f3ae0d07 100644
+index 23a3bff697b16969ca7fa052cc01aeb0d72c3689..5a0e34acaa7a0c5f09fcc051da7f60a58c5e4aaf 100644
 --- a/gemrb/GUIScripts/bg2/CharGen6.py
 +++ b/gemrb/GUIScripts/bg2/CharGen6.py
 @@ -24,6 +24,7 @@ def OnLoad():

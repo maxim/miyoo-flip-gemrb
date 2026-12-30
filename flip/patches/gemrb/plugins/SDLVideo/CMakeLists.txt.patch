@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/plugins/SDLVideo/CMakeLists.txt b/gemrb/plugins/SDLVideo/CMakeLists.txt
-index 40014df9505a9d47d24128f79fd2188919f44b6a..7dd2664e2cfdd67158314f83d669ed67d45fc7b7 100644
+index d02971b3b48d3beb966cd8e5fbfda7e12dcbd967..35c5efa2b801f2c574b5499cc890aaf87de78ad9 100644
 --- a/gemrb/plugins/SDLVideo/CMakeLists.txt
 +++ b/gemrb/plugins/SDLVideo/CMakeLists.txt
 @@ -13,7 +13,7 @@ IF(SDL_BACKEND STREQUAL "SDL2")
@@ -14,8 +14,8 @@ index 40014df9505a9d47d24128f79fd2188919f44b6a..7dd2664e2cfdd67158314f83d669ed67
 +		ADD_GEMRB_PLUGIN(SDLVideo ${COMMON_FILES} FlipPad.cpp SDL20Video.cpp GLSLProgram.cpp)
  		target_compile_definitions(SDLVideo PRIVATE USE_OPENGL_BACKEND)
  		target_compile_definitions(SDLVideo PRIVATE USE_$<UPPER_CASE:${OPENGL_BACKEND}_API>)
- 
-@@ -32,7 +32,7 @@ IF(SDL_BACKEND STREQUAL "SDL2")
+ 		IF(APPLE)
+@@ -35,7 +35,7 @@ IF(SDL_BACKEND STREQUAL "SDL2")
  		# also copy to the build dir for no-install runs
  		FILE(COPY Shaders DESTINATION ${CMAKE_BINARY_DIR})
  	ELSE()

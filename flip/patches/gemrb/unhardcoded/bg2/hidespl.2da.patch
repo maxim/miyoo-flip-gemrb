@@ -4,10 +4,10 @@ Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/unhardcoded/bg2/hidespl.2da b/gemrb/unhardcoded/bg2/hidespl.2da
 deleted file mode 100644
-index 8a2601b638b54890e41cca206c47b44e6dd185ca..0000000000000000000000000000000000000000
+index ed673efbe86833c4bf42b5de769afc00066e3f20..0000000000000000000000000000000000000000
 --- a/gemrb/unhardcoded/bg2/hidespl.2da
 +++ /dev/null
-@@ -1,119 +0,0 @@
+@@ -1,122 +0,0 @@
 -2DA V1.0
 -0
 -         IS_HIDDEN
@@ -16,7 +16,10 @@ index 8a2601b638b54890e41cca206c47b44e6dd185ca..00000000000000000000000000000000
 -SPPR350  1
 -SPPR450  1
 -SPPR550  1
+-SPPR599  1
 -SPPR650  1
+-SPPR698  1
+-SPPR699  1
 -SPPR721  1
 -SPPR722  1
 -SPPR723  1

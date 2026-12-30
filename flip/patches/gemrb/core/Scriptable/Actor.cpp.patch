@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index c0bc0df13d98940594d066d919d6ab3840d80526..af20773c459fe926158140d6323ccd2693b41d9f 100644
+index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c1f859ad3 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -36,6 +36,7 @@

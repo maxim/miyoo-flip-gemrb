@@ -12,7 +12,7 @@ count mutually exclusive summons twice or a neutral mage can get
 stuck. Recheck repeatable and newly unlocked abilities between rounds.
 
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index a38e6a3533fb7b240e37b34e817f4ec59de8dadd..d6a004b6a3c7397bc0c2b4680a6fd60f4d4f0394 100644
+index 50f210b48e2e41990441b7aa731e79ab6a23166e..0af07a8d2b1b3bc1fa19dda0d3404909a357033b 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
 @@ -209,11 +209,10 @@ def OpenLevelUpWindow():

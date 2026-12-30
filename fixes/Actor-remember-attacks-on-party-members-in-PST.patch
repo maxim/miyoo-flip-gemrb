@@ -8,7 +8,7 @@ attacks involving a PC weren't recorded. Remember those attacks in
 Torment unless a friendly actor hit a party member.
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 2241b6704979063cfb35fa4ca96e0f5c5ad06491..fc9ae94b698e859079a7a3a51ff9af8ec32bf47d 100644
+index 76acff05b7a4b1f6b01e97c176b6d52a3f5d357c..f483bbb1f499ce33ecc0ddd1da810e35c81220fd 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -6678,7 +6678,14 @@ void Actor::SetModalSpell(enum Modal state, const ResRef& spell)

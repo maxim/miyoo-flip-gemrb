@@ -3,7 +3,7 @@ Date: 2026-12-24
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/GUIScripts/LevelUp.py b/gemrb/GUIScripts/LevelUp.py
-index d6a004b6a3c7397bc0c2b4680a6fd60f4d4f0394..1d1e34852a352350743706551da59b3925d892d1 100644
+index 0af07a8d2b1b3bc1fa19dda0d3404909a357033b..dd51a0c7009de1f3c827df7df67bae19567c2d56 100644
 --- a/gemrb/GUIScripts/LevelUp.py
 +++ b/gemrb/GUIScripts/LevelUp.py
 @@ -4,6 +4,7 @@

@@ -19,7 +19,7 @@ Reported in b5635's AI audit of Torment (S4):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index fc9ae94b698e859079a7a3a51ff9af8ec32bf47d..c0bc0df13d98940594d066d919d6ab3840d80526 100644
+index f483bbb1f499ce33ecc0ddd1da810e35c81220fd..d4a97986195b45374c2f877518c1cd328bcb5d88 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -11964,6 +11964,9 @@ bool Actor::TouchAttack(const Projectile* pro) const

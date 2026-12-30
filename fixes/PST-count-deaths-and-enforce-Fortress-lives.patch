@@ -39,7 +39,7 @@ index 84fa03d939d0a318f3683513d3d04453a5b151ba..6731483a58c16769082f67384b126f4d
  	}
  
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 5e4a4f331fee7af26fd19ac91787d9435368a7cd..2241b6704979063cfb35fa4ca96e0f5c5ad06491 100644
+index 820b7e2ca45fbd94976658efa8012d125deeac47..76acff05b7a4b1f6b01e97c176b6d52a3f5d357c 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -5711,6 +5711,10 @@ void Actor::Die(Scriptable* killer, bool grantXP)
