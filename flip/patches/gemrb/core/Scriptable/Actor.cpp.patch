@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c1f859ad3 100644
+index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f03067aefd19 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -36,6 +36,7 @@
@@ -14,7 +14,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  #include "GUI/GameControl.h"
  #include "GameScript/GSUtils.h" //needed for DisplayStringCore
  #include "GameScript/GameScript.h"
-@@ -2832,7 +2833,8 @@ void Actor::RefreshEffects(bool first, const stats_t& previous)
+@@ -2835,7 +2836,8 @@ void Actor::RefreshEffects(bool first, const stats_t& previous)
  		ieDword newHP = BaseStats[IE_HITPOINTS];
  		// almost all games start their clocks at 2100 GameTime seconds
  		// only fix up the bonus after character generation, not after every load
@@ -24,7 +24,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  			newHP += Timers.lastConBonus;
  		}
  		if (!(BaseStats[IE_STATE_ID] & STATE_DEAD)) {
-@@ -5405,7 +5407,7 @@ int Actor::CalculateSpeedFromINI(bool feedback) const
+@@ -5408,7 +5410,7 @@ int Actor::CalculateSpeedFromINI(bool feedback) const
  	assert(animid < (ieDword) CharAnimations::GetAvatarsCount());
  	const AvatarStruct& avatar = CharAnimations::GetAvatarStruct(animid);
  	int newSpeed = 0;
@@ -33,7 +33,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  		newSpeed = avatar.RunScale;
  	} else if (avatar.WalkScale) {
  		newSpeed = avatar.WalkScale;
-@@ -8614,7 +8616,7 @@ bool Actor::HasBodyHeat() const
+@@ -8617,7 +8619,7 @@ bool Actor::HasBodyHeat() const
  
  int Actor::GetElevation() const
  {
@@ -42,7 +42,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  }
  
  bool Actor::UpdateDrawingState()
-@@ -8630,7 +8632,7 @@ bool Actor::UpdateDrawingState()
+@@ -8633,7 +8635,7 @@ bool Actor::UpdateDrawingState()
  		}
  
  		if ((vvc->SequenceFlags & IE_VVC_STATIC) == 0) {
@@ -51,7 +51,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  		}
  
  		bool endReached = vvc->UpdateDrawingState(GetOrientation());
-@@ -8661,16 +8663,17 @@ bool Actor::UpdateDrawingState()
+@@ -8664,16 +8666,17 @@ bool Actor::UpdateDrawingState()
  
  void Actor::UpdateDrawingRegion()
  {
@@ -73,7 +73,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  			box.ExpandToRegion(partBBox);
  			assert(box.RectInside(partBBox));
  		}
-@@ -8812,9 +8815,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+@@ -8815,9 +8818,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
  		const GameControl* gc = core->GetGameControl();
  		// attacked, cast at, talked to
  		if (game->IsTargeted(GetGlobalID()) || gc->dialoghandler->GetTarget() == this) {
@@ -85,7 +85,7 @@ index d4a97986195b45374c2f877518c1cd328bcb5d88..aa7ce3cc652f7e55bb06a3e5ad877e6c
  		}
  	}
  
-@@ -8841,7 +8844,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+@@ -8844,7 +8847,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
  
  	if (AppearanceFlags & APP_HALFTRANS) flags |= BlitFlags::HALFTRANS;
  

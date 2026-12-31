@@ -13,7 +13,6 @@ SaveGameIterator-retain-areas-across-overwrites.patch
 DialogHandler-remember-the-initial-viewport.patch
 DisplayMessage-skip-missing-combat-strings.patch
 DisplayStringCore-skip-empty-sound-fallbacks.patch
-Map-skip-hidden-piles-under-spell-backdrops.patch
 Actor-remove-the-right-animation-on-expiry.patch
 Actor-test-for-an-exact-VVC-name.patch
 GUIScript-read-protagonist-mode-as-a-byte.patch
@@ -50,7 +49,6 @@ LevelUp-use-the-active-class-for-duals.patch
 LUCommon-include-the-last-hit-point-row.patch
 LevelUp-restore-duals-spells-without-loss.patch
 BG2-use-multiclass-limits-for-gnome-mages.patch
-GUIPortraitCommon-fix-random-portrait-bounds.patch https://github.com/gemrb/gemrb/pull/2771
 GUIRECCommon-preserve-the-default-biography.patch
 GUISAVE-omit-the-current-chapter-on-old-saves.patch
 GUISTORE-inspect-the-clicked-identify-slot.patch

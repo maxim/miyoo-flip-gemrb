@@ -11,7 +11,7 @@ Adapted from b5635's GemRB fork (GPL-2.0-or-later):
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index 2af01f18d1c9fed5dca4bf5137097f925c89b845..8d06a35bfcad3a4241f1b891b950f9e1256feabd 100644
+index 0a520bd7fc749c432f630bff5206665a696c36fa..dc2947c0b71eaed9438274b870ee3fce4307bcb5 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
 @@ -1398,6 +1398,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons

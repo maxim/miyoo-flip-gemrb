@@ -11,10 +11,10 @@ Adapted from b5635's GemRB fork (GPL-2.0-or-later):
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 581c70a8731791ec274fa798292de946e374186b..7c51faef46ea2ab1f6e58edebb292fe865c4f0a5 100644
+index fecf5312b5701d184ec70633f29196f05c2a149b..5f399598dcd8a89f641888d721ffa44630ba6c28 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
-@@ -4102,7 +4102,8 @@ void Actor::Panic(const Scriptable* attacker, PanicMode mode, bool extraFeedback
+@@ -4105,7 +4105,8 @@ void Actor::Panic(const Scriptable* attacker, PanicMode mode, bool extraFeedback
  
  	switch (mode) {
  		case PanicMode::RunAway:

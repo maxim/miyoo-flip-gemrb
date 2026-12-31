@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-30
+Date: 2026-12-31
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d600e4af8 100644
+index dc2947c0b71eaed9438274b870ee3fce4307bcb5..e3dc650a6d248efca9a697fb84245d7c8a23790e 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
 @@ -30,6 +30,8 @@
@@ -31,7 +31,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  		a->Draw(viewport, tint, flags);
  		a->Update(masterAreaAnimation);
  		if (!masterAreaAnimation && bool(a->flags & AreaAnimation::Flags::Sync)) {
-@@ -1280,7 +1284,10 @@ void Map::SetDrawingStencilForObject(const void* object, const Region& objectRgn
+@@ -1279,7 +1283,10 @@ void Map::SetDrawingStencilForObject(const void* object, const Region& objectRgn
  	const bool behindWall = !walls.first.empty();
  	const bool inFrontOfWall = !walls.second.empty();
  
@@ -43,7 +43,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  		// we need a custom stencil if both behind and in front of a wall
  		auto it = objectStencils.find(object);
  		if (it != objectStencils.end()) {
-@@ -1338,7 +1345,8 @@ BlitFlags Map::SetDrawingStencilForScriptable(const Scriptable* scriptable, cons
+@@ -1337,7 +1344,8 @@ BlitFlags Map::SetDrawingStencilForScriptable(const Scriptable* scriptable, cons
  		return BlitFlags::NONE;
  	}
  
@@ -53,7 +53,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  	SetDrawingStencilForObject(scriptable, bbox, walls, vp.origin);
  
  	// check this after SetDrawingStencilForObject for debug drawing purposes
-@@ -2330,6 +2338,11 @@ bool Map::IsWalkableTo(const SearchmapPoint& s, const SearchmapPoint& d, bool ac
+@@ -2329,6 +2337,11 @@ bool Map::IsWalkableTo(const SearchmapPoint& s, const SearchmapPoint& d, bool ac
  
  void Map::RedrawScreenStencil(const Region& vp, const WallPolygonGroup& walls)
  {
@@ -65,7 +65,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  	if (stencilViewport == vp) {
  		assert(wallStencil);
  		return;
-@@ -2604,7 +2617,11 @@ void Map::RemoveActor(Actor* actor)
+@@ -2603,7 +2616,11 @@ void Map::RemoveActor(Actor* actor)
  bool Map::CanFree() const
  {
  	for (const auto& actor : actors) {
@@ -78,7 +78,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  			return false;
  		}
  
-@@ -3015,6 +3032,7 @@ Size Map::GetSize() const
+@@ -3014,6 +3031,7 @@ Size Map::GetSize() const
  void Map::FillExplored(bool explored)
  {
  	ExploredBitmap.fill(explored ? 0xff : 0x00);
@@ -86,7 +86,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  }
  
  bool Map::ExploreTile(const FogPoint& fogP, bool fogOnly)
-@@ -3037,6 +3055,7 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3036,6 +3054,7 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  	SearchmapPoint tile;
  	FogPoint fogTile;
  	const Explore* explore = gamedata->Visibility.Get();
@@ -94,7 +94,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  
  	if (range > Explore::MaxVisibility) {
  		range = Explore::MaxVisibility;
-@@ -3050,6 +3069,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3049,6 +3068,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  		bool fogOnly = false;
  		for (int i = 0; i < range; i++) {
  			tile = pos + explore->VisibilityMasks[i][p];
@@ -103,7 +103,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  			fogTile = FogPoint(tile);
  
  			if (!los) {
-@@ -3075,6 +3096,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
+@@ -3074,6 +3095,8 @@ bool Map::ExploreMapChunk(const SearchmapPoint& pos, int range, int los, bool up
  				Pass--;
  				if (!Pass) break;
  			}
@@ -112,7 +112,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  			explored |= ExploreTile(fogTile, fogOnly);
  		}
  	}
-@@ -3090,11 +3113,12 @@ void Map::UpdateFog()
+@@ -3089,11 +3112,12 @@ void Map::UpdateFog()
  {
  	TRACY(ZoneScoped);
  	// don't reset in cutscenes just in case the PST ExploreMapChunk action was ran
@@ -126,7 +126,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  	std::set<Spawn*> potentialSpawns;
  	for (const auto actor : actors) {
  		if (!actor->Modified[IE_EXPLORE]) continue;
-@@ -3104,7 +3128,12 @@ void Map::UpdateFog()
+@@ -3103,7 +3127,12 @@ void Map::UpdateFog()
  
  		int vis2 = actor->GetVisualRange();
  		if ((state & STATE_BLIND) || (vis2 < 2)) vis2 = 2; //can see only themselves
@@ -140,7 +140,7 @@ index dfc67a3e377f6b7e1533e4d74920f474a94c5b3f..dfc49c60b25cf160cd107bdef411ec5d
  
  		Spawn* sp = GetSpawnRadius(actor->Pos, SPAWN_RANGE); //30 * 12
  		if (sp) {
-@@ -3112,6 +3141,7 @@ void Map::UpdateFog()
+@@ -3111,6 +3140,7 @@ void Map::UpdateFog()
  		}
  	}
  

@@ -9,7 +9,7 @@ were read at the wrong offsets and even ordinary movement failed.
 Avoid the conversion from double in both initializers.
 
 diff --git a/gemrb/core/PathFinder.cpp b/gemrb/core/PathFinder.cpp
-index cb09cb4b8df43542497d7610e8bb7a92da50ea31..e74670b8a2ca55936bfac607b2f8a8410df9c0ce 100644
+index db50d3e6c95fbb72d19d8404dfc15e81e5d42b89..6b9ffea2b512cdffa540ee525371506644c507dc 100644
 --- a/gemrb/core/PathFinder.cpp
 +++ b/gemrb/core/PathFinder.cpp
 @@ -49,10 +49,12 @@ constexpr std::array<char, DEGREES_OF_FREEDOM> dyAdjacent { { 0, 1, 0, -1, 1, -1

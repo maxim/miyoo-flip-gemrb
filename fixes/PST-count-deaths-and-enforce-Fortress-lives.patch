@@ -39,10 +39,10 @@ index 84fa03d939d0a318f3683513d3d04453a5b151ba..6731483a58c16769082f67384b126f4d
  	}
  
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 820b7e2ca45fbd94976658efa8012d125deeac47..76acff05b7a4b1f6b01e97c176b6d52a3f5d357c 100644
+index e120709c11782faba5392a3ebfd8fef2dbb443f0..b752d6e011b077fc0d85896062a9321c0f1de93c 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
-@@ -5711,6 +5711,10 @@ void Actor::Die(Scriptable* killer, bool grantXP)
+@@ -5714,6 +5714,10 @@ void Actor::Die(Scriptable* killer, bool grantXP)
  	SendDiedTrigger();
  	if (pstflags && this == game->GetPC(0, false)) {
  		AddTrigger(TriggerEntry(trigger_namelessbitthedust));
