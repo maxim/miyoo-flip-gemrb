@@ -42,7 +42,7 @@ GameControl-check-for-a-running-animation.patch
 PST-recognize-companion-multiclasses.patch
 PartyReform-keep-the-Nameless-One-in-the-party.patch
 GUIOPT-pass-integer-gamma-values-in-PST.patch https://github.com/gemrb/gemrb/pull/2773
-PST-keep-playing-on-canceled-saves-and-loads.patch
+PST-keep-playing-on-canceled-saves-and-loads.patch https://github.com/gemrb/gemrb/pull/2782
 NewLife-respect-the-Strength-limit-at-level-up.patch
 DualClass-reset-choices-when-going-back.patch
 LevelUp-use-the-active-class-for-duals.patch
@@ -60,7 +60,7 @@ InventoryCommon-check-for-an-empty-stack-slot.patch
 TextEdit-reject-spaces-in-numeric-fields.patch
 TextArea-rewrap-beside-a-new-scrollbar.patch
 LUSkillsSelection-show-the-available-points.patch
-LUSkillsSelection-use-kit-skill-point-rates.patch
+LUSkillsSelection-use-kit-skill-point-rates.patch https://github.com/gemrb/gemrb/pull/2781
 LUSkillsSelection-respect-modified-skill-minima.patch
 PST-hide-unused-skill-rows-on-level-up.patch
 GUICG6-save-automatic-bard-and-ranger-skills.patch https://github.com/gemrb/gemrb/pull/2774
