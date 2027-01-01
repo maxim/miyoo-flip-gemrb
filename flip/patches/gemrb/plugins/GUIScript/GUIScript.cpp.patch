@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index 4c1bb899aa7f351d1dfe16e0390a2113224d5a8a..ecc5ffab5b007377f80b28ed8b55ae459a80a1c5 100644
+index 279326b709bbf4be98a38d77abd2a3faedab053a..639a8f689e5bc82482f145e31767df7a0826d0da 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
 @@ -10,6 +10,7 @@
@@ -14,7 +14,7 @@ index 4c1bb899aa7f351d1dfe16e0390a2113224d5a8a..ecc5ffab5b007377f80b28ed8b55ae45
  #include "Game.h"
  #include "GameData.h"
  #include "Interface.h"
-@@ -13216,6 +13217,7 @@ bool GUIScript::Init(void)
+@@ -13253,6 +13254,7 @@ bool GUIScript::Init(void)
  	if (PyImport_AppendInittab("_GemRB", PyInit__GemRB) == -1) {
  		return false;
  	}
@@ -22,7 +22,7 @@ index 4c1bb899aa7f351d1dfe16e0390a2113224d5a8a..ecc5ffab5b007377f80b28ed8b55ae45
  
  	Py_Initialize();
  	if (!Py_IsInitialized()) {
-@@ -13451,6 +13453,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
+@@ -13488,6 +13490,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
  	}
  	if (!pyModule) {
  		PyErr_Print();
@@ -30,7 +30,7 @@ index 4c1bb899aa7f351d1dfe16e0390a2113224d5a8a..ecc5ffab5b007377f80b28ed8b55ae45
  		return nullptr;
  	}
  	PyObject* dict = PyModule_GetDict(pyModule);
-@@ -13470,6 +13473,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
+@@ -13507,6 +13510,7 @@ PyObject* GUIScript::RunPyFunction(const char* moduleName, const char* functionN
  	if (!pValue) {
  		if (PyErr_Occurred()) {
  			PyErr_Print();

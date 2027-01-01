@@ -1,0 +1,26 @@
+From: Max Chernyak <hello@max.engineer>
+Date: 2027-01-01
+Subject: Changes for the Miyoo Flip
+
+diff --git a/gemrb/plugins/GAMImporter/GAMImporter.cpp b/gemrb/plugins/GAMImporter/GAMImporter.cpp
+index eed6614d8a274b3c9ac077a6edb1ab71838985ac..10de71ca00bdf166ab405165fba17b0b65baf809 100644
+--- a/gemrb/plugins/GAMImporter/GAMImporter.cpp
++++ b/gemrb/plugins/GAMImporter/GAMImporter.cpp
+@@ -13,6 +13,7 @@
+ #include "PluginMgr.h"
+ #include "TableMgr.h"
+ 
++#include "Flip/Place.h"
+ #include "Logging/Logging.h"
+ #include "Scriptable/Actor.h"
+ #include "Scriptable/PCStatStruct.h"
+@@ -73,6 +74,9 @@ bool GAMImporter::Import(DataStream* stream)
+ static void RepairPartyDialog(Actor* actor, ieDword expansion)
+ {
+ 	if (!core->HasFeature(GFFlags::HAS_DPLAYER)) return;
++	// A scene can also have someone on their way out, like Nalia under arrest in
++	// cut39a. Saved at power-off, they go on leaving, and need that dialog later.
++	if (Flip::Reopening()) return;
+ 
+ 	AutoTable pdtable = gamedata->LoadTable("pdialog", true);
+ 	if (!pdtable) return;

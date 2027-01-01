@@ -8,7 +8,7 @@ speaker saved a view already moved by the dialog. Keep the position
 from before the first speaker instead.
 
 diff --git a/gemrb/core/DialogHandler.cpp b/gemrb/core/DialogHandler.cpp
-index f79e77424e1343fb140035af95413ef9745cd996..bc8ce3b6ece212f0702f35287e689cf9108e7714 100644
+index 8e21edc9c5ce25298adacf8739b5ca7a505663a8..5c99b57740e56cdea6edaf920a7e84997dacbd9b 100644
 --- a/gemrb/core/DialogHandler.cpp
 +++ b/gemrb/core/DialogHandler.cpp
 @@ -110,7 +110,8 @@ bool DialogHandler::InitDialog(Scriptable* spk, Scriptable* tgt, const ResRef& d

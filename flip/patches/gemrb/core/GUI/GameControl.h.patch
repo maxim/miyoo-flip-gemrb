@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GUI/GameControl.h b/gemrb/core/GUI/GameControl.h
-index 6fd23602c5b5646750ce2de8bd8280bb1f8c1dbc..5ba981d464c2cabc071c9996fc8fdd723b541d30 100644
+index 6f2a5d5872d7cf26cdb9caf35b704b7cc7502f69..2034767e298c5693a0c77dfa3ccec8942f6cdb66 100644
 --- a/gemrb/core/GUI/GameControl.h
 +++ b/gemrb/core/GUI/GameControl.h
 @@ -33,6 +33,10 @@ class InfoPoint;

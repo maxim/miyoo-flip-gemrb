@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
-index 165f87be424dfaa5578bf93590c05bb0d5d372fe..b1c6f86f47ec8c56f05f5866d56a4b429f207a86 100644
+index 36b540208ea1c775539fd29d926b48684373e60c..4a348fc8ad631495fa4fbaa547562f43f64bc612 100644
 --- a/gemrb/core/GameScript/GameScript.cpp
 +++ b/gemrb/core/GameScript/GameScript.cpp
 @@ -670,6 +670,7 @@ static const ActionLink actionnames[] = {

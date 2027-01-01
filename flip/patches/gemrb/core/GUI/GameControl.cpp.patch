@@ -3,7 +3,7 @@ Date: 2026-12-26
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
-index 46426c0542b47d0129c428fc55f650fe39c777c8..da6774f0ca613322ae4140f47d35bf1384f5585a 100644
+index f02213bee022ab1ef00fe83413140305e9133ad5..b578208708c521caf4b4caff49a881c4ec13abe9 100644
 --- a/gemrb/core/GUI/GameControl.cpp
 +++ b/gemrb/core/GUI/GameControl.cpp
 @@ -23,6 +23,9 @@
@@ -71,7 +71,7 @@ index 46426c0542b47d0129c428fc55f650fe39c777c8..da6774f0ca613322ae4140f47d35bf13
  	overMe = overDoor = area->TMap->GetDoor(gameMousePos);
  	// ignore infopoints and containers beneath doors
  	// pst mortuary door right above the starting position is a good test
-@@ -2916,6 +2928,11 @@ void GameControl::SetupCasting(const ResRef& spellname, int type, int level, int
+@@ -2923,6 +2935,11 @@ void GameControl::SetupCasting(const ResRef& spellname, int type, int level, int
  
  void GameControl::SetDisplayText(const String& text, unsigned int time)
  {

@@ -316,10 +316,10 @@ index e7600e33258a01695846c4554653598b7722fef3..e13eebc732c870b77346893f5f38fd08
  	ambientManager = std::make_unique<AmbientMgr>();
  	audioPlayback = std::make_unique<AudioPlayback>(gamedata->defaultSounds);
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index a894157017b6a4ac9ba3723140add5fc21033270..977e28343fa816951b5f9614ed3155f8edfa6753 100644
+index dff5748ef38d91c72eddf2d77f936a8dd524f11e..44fa58870cf33db5b09794028901ba65bbfade0a 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
-@@ -7980,6 +7980,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)
+@@ -8016,6 +8016,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)
  {
  	int type = 3;
  	PARSE_ARGS(args, "|i", &type);

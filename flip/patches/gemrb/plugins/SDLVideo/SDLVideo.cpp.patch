@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/plugins/SDLVideo/SDLVideo.cpp b/gemrb/plugins/SDLVideo/SDLVideo.cpp
-index 566e1ac26b9755ba15de48a77803440b51e7a16f..48c5f0227b9374b7c3a26d40b06864aa1a4e4d50 100644
+index a529b58f43bc09e59a7249f37cb68d326d9cb651..c1aeeffa3db1ec62e56c3626bdfbebe36c5bc88c 100644
 --- a/gemrb/plugins/SDLVideo/SDLVideo.cpp
 +++ b/gemrb/plugins/SDLVideo/SDLVideo.cpp
 @@ -7,6 +7,7 @@
@@ -11,10 +11,10 @@ index 566e1ac26b9755ba15de48a77803440b51e7a16f..48c5f0227b9374b7c3a26d40b06864aa
  #include "SDLSurfaceDrawing.h"
  
 +#include "Flip/Flip.h"
+ #include "GUI/GameControl.h"
  #include "Video/RLE.h"
  
- using namespace GemRB;
-@@ -275,6 +276,8 @@ int SDLVideoDriver::ProcessEvent(const SDL_Event& event)
+@@ -318,6 +319,8 @@ void SDLVideoDriver::ScrollWithStick(float seconds)
  
  void SDLVideoDriver::ProcessAxisMotion()
  {

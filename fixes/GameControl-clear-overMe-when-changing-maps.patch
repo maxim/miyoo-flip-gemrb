@@ -8,7 +8,7 @@ at a door or container on the previous map. Forget that object before
 using the new map.
 
 diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
-index a900903c195fe1f4d53ca389b0e908d8574685af..bd049cd42e5252dc0d6768d0f93df550fa89ca76 100644
+index 2d0d501fe29b834372e5bb1b587ab069722df4d1..e64b1e1f1c8d2bb11ee536a46e25a5122bb72ccc 100644
 --- a/gemrb/core/GUI/GameControl.cpp
 +++ b/gemrb/core/GUI/GameControl.cpp
 @@ -2776,6 +2776,8 @@ void GameControl::ChangeMap(const Actor* pc, bool forced)
@@ -18,5 +18,5 @@ index a900903c195fe1f4d53ca389b0e908d8574685af..bd049cd42e5252dc0d6768d0f93df550
 +		// The mouse may have moved while loading, over something that's gone now.
 +		overMe = nullptr;
  
- 		if (!core->InCutSceneMode()) {
- 			// don't interfere with any scripted moves of the viewport
+ 		// reveal the surroundings immediately, since a script could start a dialog before the next
+ 		// regular fog update, which would then be frozen and leave the area black (eg. bg2 ar1606)

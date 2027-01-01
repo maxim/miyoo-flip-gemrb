@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f03067aefd19 100644
+index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2cfba28f9e 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -36,6 +36,7 @@
@@ -33,7 +33,7 @@ index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f030
  		newSpeed = avatar.RunScale;
  	} else if (avatar.WalkScale) {
  		newSpeed = avatar.WalkScale;
-@@ -8617,7 +8619,7 @@ bool Actor::HasBodyHeat() const
+@@ -8625,7 +8627,7 @@ bool Actor::HasBodyHeat() const
  
  int Actor::GetElevation() const
  {
@@ -42,7 +42,7 @@ index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f030
  }
  
  bool Actor::UpdateDrawingState()
-@@ -8633,7 +8635,7 @@ bool Actor::UpdateDrawingState()
+@@ -8641,7 +8643,7 @@ bool Actor::UpdateDrawingState()
  		}
  
  		if ((vvc->SequenceFlags & IE_VVC_STATIC) == 0) {
@@ -51,7 +51,7 @@ index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f030
  		}
  
  		bool endReached = vvc->UpdateDrawingState(GetOrientation());
-@@ -8664,16 +8666,17 @@ bool Actor::UpdateDrawingState()
+@@ -8672,16 +8674,17 @@ bool Actor::UpdateDrawingState()
  
  void Actor::UpdateDrawingRegion()
  {
@@ -73,7 +73,7 @@ index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f030
  			box.ExpandToRegion(partBBox);
  			assert(box.RectInside(partBBox));
  		}
-@@ -8815,9 +8818,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+@@ -8823,9 +8826,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
  		const GameControl* gc = core->GetGameControl();
  		// attacked, cast at, talked to
  		if (game->IsTargeted(GetGlobalID()) || gc->dialoghandler->GetTarget() == this) {
@@ -85,7 +85,7 @@ index 3c95724a301600b6f66385260a7487bda4868e9b..dca5417579251458477a15787db5f030
  		}
  	}
  
-@@ -8844,7 +8847,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+@@ -8852,7 +8855,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
  
  	if (AppearanceFlags & APP_HALFTRANS) flags |= BlitFlags::HALFTRANS;
  

@@ -3,7 +3,7 @@ Date: 2026-12-26
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Movable.cpp b/gemrb/core/Scriptable/Movable.cpp
-index d9a0cd88c3f6f408ab5b678c1075a5167900ee56..9809e88ba69187c731dceb6deb42b22b65c4979d 100644
+index c7ff6e5ebf79a8cdae445d9454e69e13a2ac2e14..d8d3822ee1b71a1830a2675f86c0106b4c3d292d 100644
 --- a/gemrb/core/Scriptable/Movable.cpp
 +++ b/gemrb/core/Scriptable/Movable.cpp
 @@ -11,6 +11,8 @@
@@ -43,7 +43,7 @@ index d9a0cd88c3f6f408ab5b678c1075a5167900ee56..9809e88ba69187c731dceb6deb42b22b
  			LogDebugPathfinder("Movable::DoStep", "{}: bumping {} away from {} (I'm at {}, step {}/{})",
  					   MoveTag(this), actorInTheWay->GetScriptName(), actorInTheWay->Pos,
  					   Pos, path.currentStep, path.Size());
-@@ -512,9 +521,10 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
+@@ -537,9 +546,10 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
  		area->ClearSearchMapFor(this);
  	}
  	SetStanceDirect(IE_ANI_WALK);
@@ -54,4 +54,4 @@ index d9a0cd88c3f6f408ab5b678c1075a5167900ee56..9809e88ba69187c731dceb6deb42b22b
 +	if (Flip::Enabled()) glide.Step(Pos, nextPos, stepFractionX, stepFractionY);
  	SetPos(nextPos);
  	oldPos = Pos;
- 	if (actor && blocksSearch) {
+ 	blockedTicks = 0;

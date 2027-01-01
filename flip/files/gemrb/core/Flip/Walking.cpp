@@ -88,6 +88,11 @@ namespace Flip {
 		}
 		actor.SetRunFlags(Pace(actor));
 		actor.ImpedeBumping();
+		// The same as in WalkTo: what was in the way of the last order doesn't count.
+		if (actor.Destination != goal) {
+			actor.wallTries = 0;
+			actor.blockedTicks = 0;
+		}
 		actor.Destination = goal;
 		actor.path.nodes[0] = { goal, GetOrient(actor.Pos, goal) };
 	}
@@ -158,7 +163,9 @@ namespace Flip {
 			return;
 		}
 
+		// Whoever holds the stick decides when to stop pushing, not the game.
 		leader.randomBackoff = 0;
+		leader.blockedTicks = 0;
 		destination = leader.Pos + heading;
 		Direct(leader, destination);
 

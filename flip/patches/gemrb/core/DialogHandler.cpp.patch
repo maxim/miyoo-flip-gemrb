@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/DialogHandler.cpp b/gemrb/core/DialogHandler.cpp
-index bc8ce3b6ece212f0702f35287e689cf9108e7714..d961f71c764e51de72cf8f6d52e514c3bc9c58ea 100644
+index 5c99b57740e56cdea6edaf920a7e84997dacbd9b..d1485a0c53f0c013478759a7b2bcdbaf372fca13 100644
 --- a/gemrb/core/DialogHandler.cpp
 +++ b/gemrb/core/DialogHandler.cpp
 @@ -15,6 +15,8 @@
@@ -60,7 +60,7 @@ index bc8ce3b6ece212f0702f35287e689cf9108e7714..d961f71c764e51de72cf8f6d52e514c3
  	ControlEventHandler handler = [this](const Control* c) {
  		DialogChoose(c->GetValue());
  	};
-@@ -534,6 +542,11 @@ bool DialogHandler::IsTarget(const Scriptable* scr) const
+@@ -542,6 +550,11 @@ bool DialogHandler::IsTarget(const Scriptable* scr) const
  	return targetID == scr->GetGlobalID();
  }
  

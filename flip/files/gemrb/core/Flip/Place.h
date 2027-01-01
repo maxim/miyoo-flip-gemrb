@@ -23,7 +23,7 @@ namespace Flip {
 
 	// True while loading and saving the player's place, as opposed to a normal
 	// saved game.
-	bool Reopening();
+	GEM_EXPORT bool Reopening();
 	bool WritingPlace();
 
 	// Tell us when the level-up window opens and closes.

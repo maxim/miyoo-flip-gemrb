@@ -8,7 +8,7 @@ the avatar's run scale as well as encumbrance before issuing
 RunToPoint.
 
 diff --git a/gemrb/core/GUI/GameControl.cpp b/gemrb/core/GUI/GameControl.cpp
-index bd049cd42e5252dc0d6768d0f93df550fa89ca76..46426c0542b47d0129c428fc55f650fe39c777c8 100644
+index e64b1e1f1c8d2bb11ee536a46e25a5122bb72ccc..f02213bee022ab1ef00fe83413140305e9133ad5 100644
 --- a/gemrb/core/GUI/GameControl.cpp
 +++ b/gemrb/core/GUI/GameControl.cpp
 @@ -290,6 +290,12 @@ bool GameControl::CanRun(const Actor* actor) const

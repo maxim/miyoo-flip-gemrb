@@ -8,10 +8,10 @@ a big-endian machine the byte lands in the wrong place, and the game
 gets the wrong death rule. Read a byte, then convert it.
 
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index 977e28343fa816951b5f9614ed3155f8edfa6753..0ab913f60e80bb86115bd1767b26ffe9711ed51d 100644
+index 44fa58870cf33db5b09794028901ba65bbfade0a..a668edb659591c3aab2ca0b10c12aa653f5c7628 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
-@@ -3052,12 +3052,12 @@ works only after a LoadGame().\n\
+@@ -3088,12 +3088,12 @@ works only after a LoadGame().\n\
  
  static PyObject* GemRB_GameSetProtagonistMode(PyObject* /*self*/, PyObject* args)
  {
