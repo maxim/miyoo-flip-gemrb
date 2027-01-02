@@ -40,7 +40,7 @@ Game-skip-infravision-tint-in-Torment.patch
 GameControl-check-for-a-running-animation.patch
 PST-recognize-companion-multiclasses.patch
 PartyReform-keep-the-Nameless-One-in-the-party.patch
-PST-keep-playing-on-canceled-saves-and-loads.patch https://github.com/gemrb/gemrb/pull/2782
+PST-keep-playing-on-canceled-saves-and-loads.patch https://github.com/gemrb/gemrb/pull/2782 https://github.com/gemrb/gemrb/pull/2790
 NewLife-respect-the-Strength-limit-at-level-up.patch
 DualClass-reset-choices-when-going-back.patch
 LevelUp-use-the-active-class-for-duals.patch
@@ -69,7 +69,7 @@ LevelUp-let-sorcerers-learn-past-level-20.patch
 LUHLASelection-count-available-picks-by-class.patch
 BG2-clear-old-choices-in-character-creation.patch
 GUICG10-reset-the-multiclass-list-offset.patch
-GUICG15-keep-the-racial-enemy-while-scrolling.patch
+GUICG15-keep-the-racial-enemy-while-scrolling.patch https://github.com/gemrb/gemrb/pull/2791
 GUICG24-disable-the-empty-saved-game-import.patch
 GUICG7-find-the-mage-level-in-any-class-slot.patch
 ImportFile-return-to-the-previous-creation-step.patch
@@ -125,5 +125,5 @@ PST-keep-Conflagration-burning-after-the-movie.patch after=PST-halve-saved-damag
 PST-reflect-Pain-Mirror-to-nearby-enemies.patch after=PSTOpcodes-time-protections-from-the-cast.patch after=PST-implement-Abyssal-Fury-s-missing-impact.patch
 PST-use-the-gold-gain-and-loss-strings.patch
 BashDoor-don-t-leave-attack-mode-on-in-PST.patch
-PST-restore-the-pause-state-after-Options.patch
+PST-restore-the-pause-state-after-Options.patch https://github.com/gemrb/gemrb/pull/2793
 PST-start-the-journal-log-at-a-valid-index.patch
