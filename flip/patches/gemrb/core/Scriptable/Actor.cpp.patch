@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-27
+Date: 2027-01-02
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2cfba28f9e 100644
+index 711be766afc68dc357188ee1e779e3b8e1f28678..eb950fa701c90e12666100eb79085471c449530a 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
 @@ -36,6 +36,7 @@
@@ -14,17 +14,17 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  #include "GUI/GameControl.h"
  #include "GameScript/GSUtils.h" //needed for DisplayStringCore
  #include "GameScript/GameScript.h"
-@@ -2835,7 +2836,8 @@ void Actor::RefreshEffects(bool first, const stats_t& previous)
+@@ -2890,7 +2891,8 @@ void Actor::RefreshEffects(bool first, const stats_t& previous)
  		ieDword newHP = BaseStats[IE_HITPOINTS];
  		// almost all games start their clocks at 2100 GameTime seconds
  		// only fix up the bonus after character generation, not after every load
--		if (core->GetGame()->GameTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
+-		if (InParty && core->GetGame()->GameTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
 +		// BGT has moved the clock ahead by now, so go by when it began
-+		if (Timers.checkHPTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
++		if (InParty && Timers.checkHPTime <= core->Time.startingTime * core->Time.defaultTicksPerSec + 1) {
  			newHP += Timers.lastConBonus;
  		}
  		if (!(BaseStats[IE_STATE_ID] & STATE_DEAD)) {
-@@ -5408,7 +5410,7 @@ int Actor::CalculateSpeedFromINI(bool feedback) const
+@@ -5467,7 +5469,7 @@ int Actor::CalculateSpeedFromINI(bool feedback) const
  	assert(animid < (ieDword) CharAnimations::GetAvatarsCount());
  	const AvatarStruct& avatar = CharAnimations::GetAvatarStruct(animid);
  	int newSpeed = 0;
@@ -33,7 +33,7 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  		newSpeed = avatar.RunScale;
  	} else if (avatar.WalkScale) {
  		newSpeed = avatar.WalkScale;
-@@ -8625,7 +8627,7 @@ bool Actor::HasBodyHeat() const
+@@ -8681,7 +8683,7 @@ bool Actor::HasBodyHeat() const
  
  int Actor::GetElevation() const
  {
@@ -42,7 +42,7 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  }
  
  bool Actor::UpdateDrawingState()
-@@ -8641,7 +8643,7 @@ bool Actor::UpdateDrawingState()
+@@ -8697,7 +8699,7 @@ bool Actor::UpdateDrawingState()
  		}
  
  		if ((vvc->SequenceFlags & IE_VVC_STATIC) == 0) {
@@ -51,7 +51,7 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  		}
  
  		bool endReached = vvc->UpdateDrawingState(GetOrientation());
-@@ -8672,16 +8674,17 @@ bool Actor::UpdateDrawingState()
+@@ -8728,16 +8730,17 @@ bool Actor::UpdateDrawingState()
  
  void Actor::UpdateDrawingRegion()
  {
@@ -73,7 +73,7 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  			box.ExpandToRegion(partBBox);
  			assert(box.RectInside(partBBox));
  		}
-@@ -8823,9 +8826,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+@@ -8881,9 +8884,9 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
  		const GameControl* gc = core->GetGameControl();
  		// attacked, cast at, talked to
  		if (game->IsTargeted(GetGlobalID()) || gc->dialoghandler->GetTarget() == this) {
@@ -85,12 +85,12 @@ index 2295667a9622c336927efa453b816fff1b9cda61..e37d271a4f61ed9a960c5056391a5f2c
  		}
  	}
  
-@@ -8852,7 +8855,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
- 
- 	if (AppearanceFlags & APP_HALFTRANS) flags |= BlitFlags::HALFTRANS;
+@@ -8928,7 +8931,7 @@ void Actor::Draw(const Region& vp, Color baseTint, Color tint, BlitFlags flags)
+ 		tint = Color(255, 255, 255, tint.a);
+ 	}
  
 -	Point drawPos = Pos - vp.origin;
 +	Point drawPos = DrawnPos() - vp.origin;
  	drawPos.y -= GetElevation();
  
- 	// mirror images behind the actor
+ 	// shadows with pictures of their own (bg1) never become translucent

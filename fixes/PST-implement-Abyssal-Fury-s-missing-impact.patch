@@ -18,7 +18,7 @@ Spell notes from b5635's AI audit of Torment (SPWI912):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index b236c5f2b99a48d9dc753d0a0bc755ab8eceea27..f9b11f4316e1db42160cd5a7f762a5929d7f7de6 100644
+index 26025bf2a6a16f6c0c303e4484f871396754b7ac..c065f76564cc3325318b3c86fec9d5a85b8c0fbe 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -2,6 +2,7 @@

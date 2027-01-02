@@ -7,7 +7,7 @@ Opening Options paused the game without remembering whether it had
 been running. Let the top window loader pause and restore it on close.
 
 diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
-index 0649341a2ecedd833651fcfcd1aa719f5dd83c86..957f61572d17aacce859c092f0f597c21352c968 100644
+index 54872647598a15512a9df1888d915e64923f6d00..8e198459e07dce3b900441014551af022be60f82 100644
 --- a/gemrb/GUIScripts/pst/GUIOPT.py
 +++ b/gemrb/GUIScripts/pst/GUIOPT.py
 @@ -31,7 +31,6 @@ from GUIDefines import *

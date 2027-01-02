@@ -12,10 +12,10 @@ save. Check for write failures and probe for space before switching
 directories. This doesn't protect against a failed final rename.
 
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index c543033eafdc79c3e12c812a913e5e9ff4077c3a..8b9050e486a307dab6c3633f781aa080a75e887d 100644
+index c8b75896e4ad97f301a5e2f338b639f538f6717a..e6728ab2025da4c6af51797af6f207a86c48d18f 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
-@@ -3900,7 +3900,7 @@ static bool IsBlobSaveItem(const path_t& path)
+@@ -3910,7 +3910,7 @@ static bool IsBlobSaveItem(const path_t& path)
  	return areExt != path_t::npos && areExt == pathLength - 4;
  }
  
@@ -24,7 +24,7 @@ index c543033eafdc79c3e12c812a913e5e9ff4077c3a..8b9050e486a307dab6c3633f781aa080
  {
  	FileStream str;
  
-@@ -3913,9 +3913,7 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
+@@ -3923,9 +3923,7 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
  	ai->CreateArchive(&str);
  
  	tick_t startTime = GetMilliseconds();
@@ -35,7 +35,7 @@ index c543033eafdc79c3e12c812a913e5e9ff4077c3a..8b9050e486a307dab6c3633f781aa080
  		Log(ERROR, "Interface", "Failed to copy ARE files into new save game.");
  		return GEM_ERROR;
  	}
-@@ -3933,12 +3931,8 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
+@@ -3943,12 +3941,8 @@ int Interface::CompressSave(const path_t& folder, bool overrideRunning)
  					Log(ERROR, "Interface", "Failed to open \"{}\".", dtmp);
  				}
  
@@ -51,10 +51,10 @@ index c543033eafdc79c3e12c812a913e5e9ff4077c3a..8b9050e486a307dab6c3633f781aa080
  				}
  			}
 diff --git a/gemrb/core/Interface.h b/gemrb/core/Interface.h
-index dd2a4a0ba8e15190cec712f65827bf913536bd50..faa547733b8fe65f90023fa21cbe08bd6c013527 100644
+index 45c7adcf3806011cf94a53292cbd7e667ec22682..42d7484205e15496502af3a36abb6c2377355bd6 100644
 --- a/gemrb/core/Interface.h
 +++ b/gemrb/core/Interface.h
-@@ -597,7 +597,7 @@ public:
+@@ -598,7 +598,7 @@ public:
  	/** saves the worldmap object to the destination folder */
  	int WriteWorldMap(const path_t& folder);
  	/** saves the .are and .sto files to the destination folder */

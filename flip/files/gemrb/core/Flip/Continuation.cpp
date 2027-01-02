@@ -163,6 +163,12 @@ namespace Flip {
 				}
 			}
 
+			// A lightning bolt spares everybody in front of its target. The way
+			// that's left starts here, so only keep how much of it is harmless.
+			size_t harmless = 0;
+			if (!reading && pro.firstHit > pro.path.currentStep) harmless = pro.firstHit - pro.path.currentStep;
+			Field(harmless);
+
 			if (reading && area) {
 				pro.area = area;
 				if (pro.state != ProjectileState::NEW) {
@@ -174,6 +180,7 @@ namespace Flip {
 				}
 				if (pro.state == ProjectileState::NEW || pro.state == ProjectileState::TRAVELLING) {
 					pro.NextTarget(pro.Destination);
+					pro.firstHit = harmless;
 				}
 			}
 
@@ -275,6 +282,17 @@ namespace Flip {
 			Fields(actor.BaseStats[IE_HITPOINTS], actor.Modified[IE_HITPOINTS], actor.Modified[IE_MAXHITPOINTS]);
 			Field(actor.Timers);
 			Fields(actor.LastDamageType, actor.LastDamage, actor.attackcount, actor.attacksperround);
+
+			// Everybody loads standing, which for an ankheg means in its tunnel,
+			// where nobody can aim at it. It only leaves that by emerging.
+			if (actor.IsAnkheg()) {
+				unsigned int stance = actor.GetStance();
+				Field(stance);
+				if (reading && stance != IE_ANI_AWAKE && stance != IE_ANI_HEAD_TURN) {
+					actor.SetStanceDirect(IE_ANI_EMERGE);
+					actor.SetStanceDirect(stance);
+				}
+			}
 
 			bool attacking = bool(actor.attackProjectile);
 			Field(attacking);

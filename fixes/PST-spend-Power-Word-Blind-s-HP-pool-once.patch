@@ -20,7 +20,7 @@ Spell notes from b5635's AI audit of Torment (SPWI805):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index f9b11f4316e1db42160cd5a7f762a5929d7f7de6..9652df06f2521161474f5ab1feeb6c2f5f6ccbc7 100644
+index c065f76564cc3325318b3c86fec9d5a85b8c0fbe..e036f0f2f10e2fc5b722dcbb303c2ed497dfd8dd 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -25,6 +25,7 @@ using namespace GemRB;

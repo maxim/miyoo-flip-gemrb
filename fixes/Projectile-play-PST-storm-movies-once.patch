@@ -16,10 +16,10 @@ Spell notes from b5635's AI audit of Torment (SPWI901 and SPWI802):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index f31844055ecf1f3bab0b527aa6c897a19968533a..6b7257e3d98d8ffb0c7381f1d7fd8fefed5091c1 100644
+index 66464e668206eb82af8755c4c78c0299bc347dbc..9e4e5860fc831a47a029629bcf212e2b06df8a63 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
-@@ -569,6 +569,11 @@ ProjectileState Projectile::GetNextTravelState()
+@@ -586,6 +586,11 @@ ProjectileState Projectile::GetNextTravelState()
  
  	//reached target, and explodes now
  	if (Extension) {

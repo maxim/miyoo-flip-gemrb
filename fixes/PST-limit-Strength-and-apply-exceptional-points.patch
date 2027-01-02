@@ -20,10 +20,10 @@ Spell notes from b5635's AI audit of Torment (SPWI211):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 7d8cd597f06236030d5fdac8db69109094954d8d..1756d5528448316914f5d878bc12bd9e3f273b47 100644
+index 2824b5a60b4566be186db3d8c42d7a481008c5cd..103d1221d14a28945ac68a54d493e63226e1b970 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -704,6 +704,7 @@ static EffectRef fx_miscast_ref = { "MiscastMagicModifier", -1 };
+@@ -713,6 +713,7 @@ static EffectRef fx_miscast_ref = { "MiscastMagicModifier", -1 };
  static EffectRef fx_set_state_ref = { "SetStatus", -1 };
  static EffectRef fx_overlay_ref = { "Overlay", -1 };
  static EffectRef fx_str_ref = { "StrengthModifier", -1 };
@@ -31,7 +31,7 @@ index 7d8cd597f06236030d5fdac8db69109094954d8d..1756d5528448316914f5d878bc12bd9e
  
  static inline int DamageLastHitter(Effect* fx, Actor* target, int param1, int param2)
  {
-@@ -886,11 +887,18 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -896,11 +897,18 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				// bump strength, but only up to a limit
  				// if anyone complains about Improved strength having class based limits, add them to clssplab.2da
  				// duration and saving bonus fields are reused; these are eff v1
@@ -53,7 +53,7 @@ index 7d8cd597f06236030d5fdac8db69109094954d8d..1756d5528448316914f5d878bc12bd9e
  
  				// don't stack strength spells
  				// potentially too aggressive, since the durations vary a lot — did old ones just get suppressed?
-@@ -924,6 +932,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -933,6 +941,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				}
  
  				target->ApplyEffectCopy(fx, fx_str_ref, Owner, bonus, 0);

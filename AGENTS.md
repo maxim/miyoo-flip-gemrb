@@ -188,7 +188,7 @@ If `apply` prints an error, it has changed nothing. Your edits are still in the 
 
 ### The spells for Torment
 
-Some of the fixes for Torment add small spells and projectiles, which are binary files. `tools/spell-data.py` makes all 37 of them. To change one, change it there, not in the patch. It needs GemRB as it was before the patches, and Python 3 but no game:
+Some of the fixes for Torment add small spells and projectiles, which are binary files. `tools/spell-data.py` makes all 38 of them. To change one, change it there, not in the patch. It needs GemRB as it was before the patches, and Python 3 but no game:
 
 ```sh
 ./prepare

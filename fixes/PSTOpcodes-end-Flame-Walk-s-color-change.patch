@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:31 -0500
+Subject: [PATCH] PSTOpcodes: end Flame Walk's color change
+
+The delayed color change copied the absolute end of the spell, but a
+delayed effect takes a duration in seconds. It would last for as long
+as the game clock had run. Give it the length of the spell instead.
+
+diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+index 8bd82f3d21cb27e9c026905ebd066192b8e5e965..05524937f61d1af44c1eaf68f9fc5d290211b99f 100644
+--- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
++++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
+@@ -867,6 +867,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ 				newfx = EffectQueue::CreateEffectCopy(fx, fx_colorchange_ref, 0x64FA00, 0x50005);
+ 				newfx->IsVariable = 0x23; // delay for 35 ticks
+ 				newfx->TimingMode = FX_DURATION_DELAY_LIMITED;
++				newfx->Duration = 10 + 10 * fx->CasterLevel; // in seconds, from when it starts
+ 				core->ApplyEffect(std::move(newfx), target, Owner);
+ 
+ 				target->ApplyEffectCopy(fx, fx_resistfire_ref, Owner, 50, 1);

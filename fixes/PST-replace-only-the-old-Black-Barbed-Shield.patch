@@ -8,10 +8,10 @@ same projectile. Find the previous shield by overlay type and remove
 the effects from that source instead.
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index dfa7fc2786dc28824febcf7c7662dc9dcb3c959a..baae28526957d4c46201e761c901359aa70a7329 100644
+index 05524937f61d1af44c1eaf68f9fc5d290211b99f..c768655f71a72f7bcb51222192cc77250adb653c 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -702,6 +702,7 @@ static EffectRef fx_magicdamage_ref = { "MagicDamageResistanceModifier", -1 };
+@@ -711,6 +711,7 @@ static EffectRef fx_magicdamage_ref = { "MagicDamageResistanceModifier", -1 };
  static EffectRef fx_dispel_ref = { "DispelEffects", -1 };
  static EffectRef fx_miscast_ref = { "MiscastMagicModifier", -1 };
  static EffectRef fx_set_state_ref = { "SetStatus", -1 };
@@ -19,7 +19,7 @@ index dfa7fc2786dc28824febcf7c7662dc9dcb3c959a..baae28526957d4c46201e761c901359a
  static EffectRef fx_str_ref = { "StrengthModifier", -1 };
  
  static inline int DamageLastHitter(Effect* fx, Actor* target, int param1, int param2)
-@@ -773,11 +774,10 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -801,11 +802,10 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  
  				break;
  			case 2: //black barbed shield

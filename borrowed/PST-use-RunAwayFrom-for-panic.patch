@@ -3,18 +3,18 @@ From: Max Chernyak <hello@max.engineer>
 Date: Fri, 25 Dec 2026 01:56:07 -0500
 Subject: [PATCH] PST: use RunAwayFrom for panic
 
-Horror could abort the game. Torment has no RunAwayFromNoInterrupt
-action, so use the interruptible version for spell panic. Apply the
-same check to morale failures in Actor::Panic.
+Torment has no RunAwayFromNoInterrupt action, so somebody whose
+morale broke could abort the game. Use the interruptible version
+there too, as the Horror effect already does.
 
 Adapted from b5635's GemRB fork (GPL-2.0-or-later):
-https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index 16d94da9959f00922b698000112e1f816d2807c5..b68b7e356c6425e7f8d0d5bbcea89654e4b4a6be 100644
+index 7994f6ae396d1fe7001c2659a1f1507e8194f043..9aa4e7922d32ee96c5d5d32935a00a7a59db865a 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
-@@ -4105,7 +4105,8 @@ void Actor::Panic(const Scriptable* attacker, PanicMode mode, bool extraFeedback
+@@ -4161,7 +4161,8 @@ void Actor::Panic(const Scriptable* attacker, PanicMode mode, bool extraFeedback
  
  	switch (mode) {
  		case PanicMode::RunAway:
@@ -24,17 +24,3 @@ index 16d94da9959f00922b698000112e1f816d2807c5..b68b7e356c6425e7f8d0d5bbcea89654
  				action = GenerateActionDirect("RunAwayFrom([-1],300)", attacker);
  			} else {
  				action = GenerateActionDirect("RunAwayFromNoInterrupt([-1],300)", attacker);
-diff --git a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-index 36740749f7415672691cab3819bfc4daa235512e..4e43a016d72c4d94826dd7fbf9941d24eccf6e74 100644
---- a/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-+++ b/gemrb/plugins/FXOpcodes/FXOpcodes.cpp
-@@ -1907,7 +1907,8 @@ int fx_set_panic_state(Scriptable* /*Owner*/, Actor* target, Effect* fx)
- 		Holder<Action> action;
- 		const Actor* caster = GetCasterObject();
- 		if (caster) {
--			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS)) { // iwd troll scripts are incompatible with full panic
-+			// IWD troll scripts need interruptible panic. Torment only has RunAwayFrom.
-+			if (core->HasFeature(GFFlags::IWD_MAP_DIMENSIONS) || core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
- 				action = GenerateActionDirect("RunAwayFrom([-1],300)", caster);
- 			} else {
- 				action = GenerateActionDirect("RunAwayFromNoInterrupt([-1],300)", caster);

@@ -15,7 +15,7 @@ The parts below are by others. There are no playable games and no mods by others
 
 Many of the fixes for Torment name findings from [b5635's audit](https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md), which compares GemRB with the original game and the Enhanced Edition. That's research, and the code in `fixes` is mine. Only the patches in `borrowed` have code from b5635.
 
-`tools/spell-data.py` is mine too. It makes the 37 spells and projectiles in the fixes for Torment, some of them from GemRB's own.
+`tools/spell-data.py` is mine too. It makes the 38 spells and projectiles in the fixes for Torment, some of them from GemRB's own.
 
 ## From the games
 

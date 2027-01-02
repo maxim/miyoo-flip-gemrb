@@ -8,7 +8,7 @@ still waiting to speak. In PST prefer the block that calls
 EndCutSceneMode. Keep the last runner if there is no such block.
 
 diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
-index d00a3cf153ca5061d6796a72dea3a3d2c53bb8fc..36b540208ea1c775539fd29d926b48684373e60c 100644
+index 2ca61f64bb6ce3727db7df8c6648cfc354115e74..8d626057f76fe74f76ccb8cd119049781e1185c7 100644
 --- a/gemrb/core/GameScript/GameScript.cpp
 +++ b/gemrb/core/GameScript/GameScript.cpp
 @@ -38,6 +38,8 @@
@@ -20,7 +20,7 @@ index d00a3cf153ca5061d6796a72dea3a3d2c53bb8fc..36b540208ea1c775539fd29d926b4868
  #if defined(SUPPORTS_MEMSTREAM)
  	#include "Streams/MappedFileMemoryStream.h"
  #endif
-@@ -1964,6 +1966,7 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
+@@ -1965,6 +1967,7 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
  	// cutscenes don't evaluate conditions - they just choose the
  	// first response, take the object from the first action,
  	// and then add the actions to that object's queue.
@@ -28,7 +28,7 @@ index d00a3cf153ca5061d6796a72dea3a3d2c53bb8fc..36b540208ea1c775539fd29d926b4868
  	for (const auto& rB : script->responseBlocks) {
  		const ResponseSet* rS = rB->responseSet.get();
  		if (!rS) continue;
-@@ -1981,8 +1984,17 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
+@@ -1982,8 +1985,17 @@ void GameScript::EvaluateAllBlocks(bool testConditions)
  			continue;
  		}
  

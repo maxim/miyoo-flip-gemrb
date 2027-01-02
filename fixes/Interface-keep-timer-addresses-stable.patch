@@ -8,7 +8,7 @@ middle of a deque can move the remaining timers while other objects
 still point to them. Use a list so only the erased timer goes away.
 
 diff --git a/gemrb/core/Interface.h b/gemrb/core/Interface.h
-index 4dd473a4ff6d77fd595eae9ffbe9bd751a6f0b4d..dd2a4a0ba8e15190cec712f65827bf913536bd50 100644
+index f4135170601df3a978b6b926cd7a9d7e6f57737b..45c7adcf3806011cf94a53292cbd7e667ec22682 100644
 --- a/gemrb/core/Interface.h
 +++ b/gemrb/core/Interface.h
 @@ -39,6 +39,7 @@
@@ -19,7 +19,7 @@ index 4dd473a4ff6d77fd595eae9ffbe9bd751a6f0b4d..dd2a4a0ba8e15190cec712f65827bf91
  #include <string>
  #include <unordered_map>
  #include <vector>
-@@ -345,7 +346,7 @@ private:
+@@ -346,7 +347,7 @@ private:
  	/** Next Script Name */
  	path_t nextScript;
  

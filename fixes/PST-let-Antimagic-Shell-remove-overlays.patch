@@ -8,10 +8,10 @@ active. Make the overlay itself dispellable so Antimagic Shell can
 remove it along with the effects it created.
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index baae28526957d4c46201e761c901359aa70a7329..c8b0e512a2b3dc12a777333c0b8e09a58977bb47 100644
+index c768655f71a72f7bcb51222192cc77250adb653c..1c3f46e0129831c255b52a94c4e81037e0f397c9 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -755,6 +755,9 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -783,6 +783,9 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  	//special effects based on fx_param2
  	// PST:EE also exploded this into separate opcodes with more parameters and using a bam/vvc instead of an internal projectile
  	if (fx->FirstApply) {

@@ -16,10 +16,10 @@ Reported in b5635's AI audit of Torment (E8):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/EffectQueue.cpp b/gemrb/core/EffectQueue.cpp
-index 31b261861556fc7164e1c34359a03798b31476ae..600e74b64dcd7650ca4cc33130d4caa2c69aecfd 100644
+index 1af66c86d7f6a6a34653421ec955e8670005df7b..1d0e4473451cf135b53ec4768c99715c6c37aebc 100644
 --- a/gemrb/core/EffectQueue.cpp
 +++ b/gemrb/core/EffectQueue.cpp
-@@ -698,7 +698,14 @@ static inline bool CheckLevel(const Actor* target, Effect* fx)
+@@ -706,7 +706,14 @@ static inline bool CheckLevel(const Actor* target, Effect* fx)
  		if (fx->IsVariable) {
  			fx->DiceThrown += fx->CasterLevel;
  		}

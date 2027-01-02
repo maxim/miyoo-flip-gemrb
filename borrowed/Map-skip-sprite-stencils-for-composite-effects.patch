@@ -11,12 +11,12 @@ Adapted from b5635's GemRB fork (GPL-2.0-or-later):
 https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
 
 diff --git a/gemrb/core/Map.cpp b/gemrb/core/Map.cpp
-index 0a520bd7fc749c432f630bff5206665a696c36fa..dc2947c0b71eaed9438274b870ee3fce4307bcb5 100644
+index 4201df5d6f9ac0590f614547f9d4365ce098a911..b739f8b76cf365e40567050a2a27983cddcec085 100644
 --- a/gemrb/core/Map.cpp
 +++ b/gemrb/core/Map.cpp
-@@ -1398,6 +1398,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons
+@@ -1396,6 +1396,9 @@ BlitFlags Map::SetDrawingStencilForAreaAnimation(const AreaAnimation* anim, cons
  // test case: vvc played when summoning a creature (it's not attached to the actor as most spell vfx)
- BlitFlags Map::SetDrawingStencilForScriptedAnimation(const ScriptedAnimation* anim, const Region& viewPort, int height)
+ BlitFlags Map::SetDrawingStencilForScriptedAnimation(const ScriptedAnimation* anim, const Region& viewPort)
  {
 +	// Composite effects such as Rune of Torment have no single sprite to stencil.
 +	if (!anim) return BlitFlags::NONE;

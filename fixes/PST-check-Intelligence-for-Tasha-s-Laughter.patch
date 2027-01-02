@@ -16,10 +16,10 @@ Spell notes from b5635's AI audit of Torment (SPWI308):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index 78e394e1dfb2238d485785564a94aef5f825a166..1e94aa86e490dae5820ca7f5bb9872b664829604 100644
+index ede360df057439d3c7f76a568cfb2e5ba4186188..6b733f1a06b895e4a56a406e22d3e06711084fa6 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
-@@ -1252,6 +1252,13 @@ void Projectile::SecondaryTarget()
+@@ -1300,6 +1300,13 @@ void Projectile::SecondaryTarget()
  			continue;
  		}
  

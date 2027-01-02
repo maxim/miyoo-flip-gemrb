@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (E11):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 14941ab99648c966d86b64dd3063f38ac06f622c..72531afec7fd35a0c1f6a3f2d5bb43c6828450db 100644
+index 360cf696f7eb12ccf40670e54777764071cdb43b..e932f15f657ae93d4c8b7d4d6d914e38d631cc26 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1133,11 +1133,12 @@ int fx_embalm(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1142,11 +1142,12 @@ int fx_embalm(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  		if (fx->Parameter2) {
  			fx->Parameter1 = fx->CasterLevel * 2;
  		} else {

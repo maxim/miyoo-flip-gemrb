@@ -8,10 +8,10 @@ straight back to it. Release player orders to walk or run to the old
 point but keep precompiled and override actions.
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index 051a99f81a4526c488d40c22cc3df278d962039e..cdc56bef1215648fe67890f6ecc984dbdb75c08b 100644
+index 802c07fd56fa7def430c497a1b287b1d79321bf6..ec49414d48842522b4e3cc6e802039d269c72c06 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -646,6 +646,20 @@ void GameScript::JumpToObject(Scriptable* Sender, Holder<Action> parameters)
+@@ -645,6 +645,20 @@ void GameScript::JumpToObject(Scriptable* Sender, Holder<Action> parameters)
  void GameScript::TeleportParty(Scriptable* /*Sender*/, Holder<Action> parameters)
  {
  	const Game* game = core->GetGame();

@@ -9,10 +9,35 @@ another. Recreate sustained animations as needed and keep their
 lifetime tied to the effect. Don't restart one-shot animations.
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db69109094954d8d 100644
+index 1c3f46e0129831c255b52a94c4e81037e0f397c9..2824b5a60b4566be186db3d8c42d7a481008c5cd 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -747,8 +747,6 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -750,24 +750,6 @@ static inline void ConvertTiming(Effect* fx, int Duration)
+ 	fx->TimingMode = FX_DURATION_ABSOLUTE;
+ }
+ 
+-static void AdjustBuddyAnim(ScriptedAnimation* sca, ieDword tint, bool playonce)
+-{
+-	if (!sca) return;
+-
+-	if (tint) {
+-		SetRGBMod(tint, sca);
+-	}
+-	sca->SetBlend();
+-	if (playonce) {
+-		sca->PlayOnce();
+-	} else {
+-		// make it last as long as this effect keeps it active, so there's no chance
+-		// of it ending first, also taking the effect down with it
+-		sca->SetDefaultDuration(0xffffffff);
+-	}
+-	sca->SetEffectOwned(true);
+-}
+-
+ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+ {
+ 	// print("fx_overlay(%2d): Par2: %d", fx->Opcode, fx->Parameter2);
+@@ -775,8 +757,6 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  		return FX_NOT_APPLIED;
  	}
  	int terminate = FX_APPLIED;
@@ -21,7 +46,7 @@ index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db691090
  	std::unique_ptr<Effect> newfx;
  	ieDword tmp;
  
-@@ -861,17 +859,14 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -889,17 +869,14 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				break;
  			case 13: //conflagration
  				ConvertTiming(fx, 50); // NOTE: the description is conflicting with itself, stating both 50s and 5s/level
@@ -39,7 +64,7 @@ index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db691090
  				ConvertTiming(fx, 12 * fx->CasterLevel);
  
  				target->ApplyEffectCopy(fx, fx_armor_ref, Owner, 2, 16);
-@@ -882,12 +877,10 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -910,12 +887,10 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				target->ApplyEffectCopy(fx, fx_wands_ref, Owner, 1, 0);
  				break;
  			case 16: //balance in all things
@@ -52,7 +77,7 @@ index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db691090
  				break;
  			case 17: // gemrb extension: strength spells
  				// bump strength, but only up to a limit
-@@ -931,37 +924,39 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -958,34 +933,39 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				}
  
  				target->ApplyEffectCopy(fx, fx_str_ref, Owner, bonus, 0);
@@ -61,19 +86,16 @@ index c8b0e512a2b3dc12a777333c0b8e09a58977bb47..7d8cd597f06236030d5fdac8db691090
  		}
 +	}
  
--		if (!target->HasVVCCell(fx->Resource)) {
+-		// some spells have the vvc effect before fx_overlay, so be robust and
+-		// make sure to adjust both types in case the data has timing issues
+-		if (target->HasVVCCell(fx->Resource)) {
+-			auto range = target->GetVVCCells(fx->Resource);
+-			auto sca = range.first->second;
+-			AdjustBuddyAnim(sca, tint, playonce);
+-		} else {
 -			auto sca = gamedata->GetScriptedAnimation(fx->Resource, true);
+-			AdjustBuddyAnim(sca.get(), tint, playonce);
 -			if (sca) {
--				if (tint) {
--					SetRGBMod(tint, sca.get());
--				}
--				sca->SetBlend();
--				if (playonce) {
--					sca->PlayOnce();
--				} else {
--					sca->SetDefaultDuration(fx->Duration - core->GetGame()->Ticks);
--				}
--				sca->SetEffectOwned(true);
 -				auto twin = sca->DetachTwin();
 -				if (twin) {
 -					target->AddVVCell(std::move(twin));

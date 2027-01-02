@@ -3,10 +3,10 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Projectile.h b/gemrb/core/Projectile.h
-index 91ee3af57576288ca7b8590fcd91a449bb8d3eca..d34f2894bbe8dda5f604ae99d7ccd9d3de96a281 100644
+index 1b4db87a12b943a68131afd8be86ad509fc4cc77..7b51ffa0ee36ba7b70463d4942cc0d13af56f103 100644
 --- a/gemrb/core/Projectile.h
 +++ b/gemrb/core/Projectile.h
-@@ -209,7 +209,12 @@ struct ProjectileExtension {
+@@ -228,7 +228,12 @@ struct ProjectileExtension {
  	Gem_Polygon wall;
  };
  

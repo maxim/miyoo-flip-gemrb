@@ -16,10 +16,10 @@ Reported in b5635's AI audit of Torment (E9):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 0ccf5422095878a0605ac58003c404e3051ba0ae..14941ab99648c966d86b64dd3063f38ac06f622c 100644
+index cf88b5916d65ae31af2ee442d774fdf778174248..360cf696f7eb12ccf40670e54777764071cdb43b 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1077,36 +1077,36 @@ int fx_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1086,36 +1086,36 @@ int fx_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  static EffectRef fx_curse_ref = { "Curse", -1 };
  static EffectRef fx_bless_ref = { "Bless", -1 };
  

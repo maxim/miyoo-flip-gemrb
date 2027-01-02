@@ -8,10 +8,10 @@ remove the other's entry and leave a dangling pointer. Match the
 animation itself within the range of entries with that name.
 
 diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
-index b68b7e356c6425e7f8d0d5bbcea89654e4b4a6be..000d1c1d4ca8dab38895b7a8af17923960687b95 100644
+index 9aa4e7922d32ee96c5d5d32935a00a7a59db865a..da1bc9b1cdaa04a8cb0419d70e5fdad98ca0c65a 100644
 --- a/gemrb/core/Scriptable/Actor.cpp
 +++ b/gemrb/core/Scriptable/Actor.cpp
-@@ -8635,7 +8635,11 @@ bool Actor::UpdateDrawingState()
+@@ -8691,7 +8691,11 @@ bool Actor::UpdateDrawingState()
  
  		bool endReached = vvc->UpdateDrawingState(GetOrientation());
  		if (endReached) {

@@ -8,10 +8,10 @@ iterator. Use an unreachable frame number when there are no more
 entries.
 
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index e13eebc732c870b77346893f5f38fd082ab5eb6a..eb587c5fe1034b4b8d26d0a0313802a12a530b5d 100644
+index 8a2e6a4ae006d00476743d8de0633552351476ec..ba043dc0ab9d551f71f2ae358ef18c5f8e7f2bcb 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
-@@ -2191,7 +2191,7 @@ int Interface::PlayMovie(const ResRef& movieRef)
+@@ -2196,7 +2196,7 @@ int Interface::PlayMovie(const ResRef& movieRef)
  			if (frameNum >= NextSubtitleFrame()) {
  				FrameMap::const_iterator it;
  				it = subs.upper_bound(frameNum);

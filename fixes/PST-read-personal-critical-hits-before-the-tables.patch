@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sat, 2 Jan 2027 02:17:48 -0500
+Subject: [PATCH] PST: read personal critical hits before the tables
+
+Torment puts the number of a companion's own critical animation in the
+high byte of the type. PlayDamageAnimation looked up that big number
+in a table of 19 before taking it apart, and read whatever memory came
+after it. Take it apart first.
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index 3becc222649d0e9350607e4129fbbfb9c11d7fe9..711be766afc68dc357188ee1e779e3b8e1f28678 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -2480,7 +2480,19 @@ void Actor::PlayDamageAnimation(int type, bool hit)
+ {
+ 	if (!anims) return;
+ 
+-	int spellHit = damageHits[type & 255];
++	// PST personal criticals: high byte is the crits.2da ID (must run before the 19-slot tables)
++	if ((type & 255) == DL_CRITICAL && (type & 0xff00)) {
++		PlayCritDamageAnimation(type >> 8);
++		return;
++	}
++
++	type &= 255;
++	if (type >= DAMAGE_LEVELS) {
++		Log(ERROR, "Actor", "Unknown damage animation type: {}!", type);
++		return;
++	}
++
++	int spellHit = damageHits[type];
+ 	if (spellHit) {
+ 		if (hit) {
+ 			core->ApplyEffect(EffectQueue::CreateEffect(fx_iwd_visual_spell_hit_ref, 0, spellHit, FX_DURATION_INSTANT_PERMANENT), this, this);
+@@ -2498,18 +2510,6 @@ void Actor::PlayDamageAnimation(int type, bool hit)
+ 		flags |= AA_BLEND;
+ 	}
+ 
+-	// PST personal criticals: high byte is the crits.2da ID (must run before the 19-slot tables)
+-	if ((type & 255) == DL_CRITICAL && (type & 0xff00)) {
+-		PlayCritDamageAnimation(type >> 8);
+-		return;
+-	}
+-
+-	type &= 255;
+-	if (type >= DAMAGE_LEVELS) {
+-		Log(ERROR, "Actor", "Unknown damage animation type: {}!", type);
+-		return;
+-	}
+-
+ 	const Effect* fx;
+ 	int sparkType = 0;
+ 	int gradientType = damageGradients[type];

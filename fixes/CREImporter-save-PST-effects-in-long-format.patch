@@ -8,7 +8,7 @@ Write version 2 effects for Torment and use the same format when
 calculating the creature size and writing the character header.
 
 diff --git a/gemrb/plugins/CREImporter/CREImporter.cpp b/gemrb/plugins/CREImporter/CREImporter.cpp
-index a4063ed2740c50459a05c9208c70e52995be4f1e..dca6693ebf3d867ab005cea50c0d0d11db6f92bb 100644
+index 7d59070259f48e075e41ad0afcbf9f1c2f638f8d..f783ed908c0437a8b46765e7b7d12e0a425d9cd8 100644
 --- a/gemrb/plugins/CREImporter/CREImporter.cpp
 +++ b/gemrb/plugins/CREImporter/CREImporter.cpp
 @@ -526,7 +526,7 @@ void CREImporter::WriteChrHeader(DataStream* stream, const Actor* act)
@@ -20,7 +20,7 @@ index a4063ed2740c50459a05c9208c70e52995be4f1e..dca6693ebf3d867ab005cea50c0d0d11
  			break;
  		case CREVersion::V2_2: // iwd2
  			memcpy(Signature, "CHR V2.2", 8);
-@@ -1845,7 +1845,8 @@ int CREImporter::GetStoredFileSize(const Actor* actor)
+@@ -1847,7 +1847,8 @@ int CREImporter::GetStoredFileSize(const Actor* actor)
  		case CREVersion::V1_2: // pst
  			headersize = 0x378;
  			Inventory_Size = 46;

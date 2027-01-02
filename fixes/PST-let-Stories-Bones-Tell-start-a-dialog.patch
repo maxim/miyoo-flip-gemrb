@@ -12,7 +12,7 @@ helper with opcode 212 in Python so the spell doesn't raise the alarm
 in the Mortuary.
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index ac7060cf837223d46fe7329b16c744b8332a5fc5..2a8dcaa584947d5452852d1dc271968a9641c5c9 100644
+index 3a4b0a3a9e2742c469b7dd93e723756f7ebcb1d2..46710dd4bb1d16602b217d5f0c614dd6daf802b2 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -15,6 +15,7 @@
@@ -23,7 +23,7 @@ index ac7060cf837223d46fe7329b16c744b8332a5fc5..2a8dcaa584947d5452852d1dc271968a
  #include "GUI/WindowManager.h"
  #include "GameScript/GSUtils.h"
  #include "Scriptable/Actor.h"
-@@ -1262,16 +1263,26 @@ int fx_jumble_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1271,16 +1272,26 @@ int fx_jumble_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  //In GemRB it is used in a custom spell
  int fx_speak_with_dead(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  {

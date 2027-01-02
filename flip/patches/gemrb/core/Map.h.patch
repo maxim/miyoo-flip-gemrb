@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Map.h b/gemrb/core/Map.h
-index 670308ef081a52047d7d3515f36f9eaa6f529b61..a1097fcc54a23853b896b706dfce6fd6c8314bc8 100644
+index 2374e2be361b5418aa2e0411becb3062de043a82..59b5ac0a17f67eaab5f480b7fa917d5b9ce0d184 100644
 --- a/gemrb/core/Map.h
 +++ b/gemrb/core/Map.h
 @@ -20,6 +20,8 @@
@@ -15,7 +15,7 @@ index 670308ef081a52047d7d3515f36f9eaa6f529b61..a1097fcc54a23853b896b706dfce6fd6
  #include "Scriptable/Scriptable.h"
  #include "Video/Video.h"
  
-@@ -280,6 +282,8 @@ static const Size ZeroSize;
+@@ -281,6 +283,8 @@ static const Size ZeroSize;
   * the workers read, so no worker ever dereferences a Map or an Actor.
   */
  class GEM_EXPORT Map : public Scriptable {
@@ -24,7 +24,7 @@ index 670308ef081a52047d7d3515f36f9eaa6f529b61..a1097fcc54a23853b896b706dfce6fd6
  public:
  	TileMap* TMap;
  	TileProps tileProps;
-@@ -333,6 +337,10 @@ private:
+@@ -334,6 +338,10 @@ private:
  
  	std::unordered_map<const void*, std::pair<VideoBufferPtr, Region>> objectStencils;
  
@@ -35,7 +35,7 @@ index 670308ef081a52047d7d3515f36f9eaa6f529b61..a1097fcc54a23853b896b706dfce6fd6
  	class MapReverb {
  	public:
  		using id_t = ieDword;
-@@ -419,6 +427,8 @@ public:
+@@ -420,6 +428,8 @@ public:
  	void ResetStencilViewport()
  	{
  		stencilViewport = Region();

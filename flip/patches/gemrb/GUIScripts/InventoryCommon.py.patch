@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/GUIScripts/InventoryCommon.py b/gemrb/GUIScripts/InventoryCommon.py
-index 4541ddaa4a4867427ded953c26bb7c2c0d184b0d..4a7c721134575d8c0b1d79cf3b13ce0f7d593295 100644
+index c7def5fec5f756541a710da09be321510dcbd2df..f4b1248ffb55c4c4528e612b7b23bed71ab3d54d 100644
 --- a/gemrb/GUIScripts/InventoryCommon.py
 +++ b/gemrb/GUIScripts/InventoryCommon.py
 @@ -6,6 +6,7 @@ import re
@@ -14,7 +14,7 @@ index 4541ddaa4a4867427ded953c26bb7c2c0d184b0d..4a7c721134575d8c0b1d79cf3b13ce0f
  import GameCheck
  import GUICommon
  import Spellbook
-@@ -965,6 +966,10 @@ def DialogItemWindow (slot_item, pc):
+@@ -969,6 +970,10 @@ def DialogItemWindow (slot_item, pc):
  	dialog=item["Dialog"]
  
  	GemRB.ExecuteString ("StartDialogOverride(\""+dialog+"\",Myself,0,0,1)", pc)

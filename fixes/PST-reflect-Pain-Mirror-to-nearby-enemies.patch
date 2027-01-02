@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (E24):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 01c3dcf9187983e0558b27f843fc757edd2e0f3e..484577eeb77726dcc2d5e10d311d1de77633ce93 100644
+index 8be2e362df5c301b1ca91d932a80392e581b203e..94b31cc1d3b9226bfdeb3acee3297b87aa28c97c 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1060,8 +1060,25 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -1061,8 +1061,25 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  				terminate = DamageLastHitter(fx, target, core->Roll(2, 6, 0), 16);
  			}
  			break;

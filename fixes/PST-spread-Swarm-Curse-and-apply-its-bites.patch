@@ -18,10 +18,10 @@ Reported in b5635's AI audit of Torment (S28):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index df1561cb36224ed702406661441cf7f55179c9d2..54a8bcddd50fb7f14a281cf3022e974876d6534f 100644
+index 1042cf3743763168ee25e902c4b6d6b0dee96fba..17a6ea23465dfe3d8d73b3260f356085e76d01a9 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
-@@ -1222,6 +1222,10 @@ void Projectile::SecondaryTarget()
+@@ -1270,6 +1270,10 @@ void Projectile::SecondaryTarget()
  
  	Scriptable* owner = area->GetScriptableByGlobalID(Caster);
  	int radius = Extension->ExplosionRadius / 16;

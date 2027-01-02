@@ -17,10 +17,10 @@ Reported in b5635's AI audit of Torment (S18):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index 23a5725679ad1d9f99acf850c30e5765a76a46b9..78e394e1dfb2238d485785564a94aef5f825a166 100644
+index 2a1fb168679c953cf6758adad456de7fc324f526..ede360df057439d3c7f76a568cfb2e5ba4186188 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
-@@ -1234,6 +1234,13 @@ void Projectile::SecondaryTarget()
+@@ -1282,6 +1282,13 @@ void Projectile::SecondaryTarget()
  	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
  	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;
  	std::vector<Actor*> actors = area->GetAllActorsInRadius(Pos, CalculateTargetFlag(), radius);
@@ -34,7 +34,7 @@ index 23a5725679ad1d9f99acf850c30e5765a76a46b9..78e394e1dfb2238d485785564a94aef5
  	bool first = true;
  	uint32_t time = core->GetGame()->GameTime;
  	for (const Actor* actor : actors) {
-@@ -1250,6 +1257,12 @@ void Projectile::SecondaryTarget()
+@@ -1308,6 +1315,12 @@ void Projectile::SecondaryTarget()
  			continue;
  		}
  

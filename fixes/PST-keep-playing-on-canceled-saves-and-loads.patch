@@ -7,9 +7,9 @@ Opening Load from Options quit the current game before the player
 picked a save. Show the confirmation after selection and only load
 that slot if the player agrees.
 
-Canceling a save or failing to write it could still return to the
-title screen. Check whether saving is allowed, distinguish ordinary
-saves from Save and Quit, and quit only on success.
+With Save and Quit, a save that couldn't be written still returned to
+the title screen. Check whether saving is allowed and quit only on
+success.
 
 diff --git a/gemrb/GUIScripts/pst/GUILOAD.py b/gemrb/GUIScripts/pst/GUILOAD.py
 index 06028a02ca4bad32149cf0d959bfbbfe5ac0717d..c2cb792a3a2a62c355467286b520c8e3b67609be 100644
@@ -37,7 +37,7 @@ index 06028a02ca4bad32149cf0d959bfbbfe5ac0717d..c2cb792a3a2a62c355467286b520c8e3
  		LoadWindow.Close ()
  	Pos = GemRB.GetVar ("TopIndex")+GemRB.GetVar ("LoadIdx")
 diff --git a/gemrb/GUIScripts/pst/GUIOPT.py b/gemrb/GUIScripts/pst/GUIOPT.py
-index 71e27f27b60501786e0cbac66e3c3580fe8a035d..0649341a2ecedd833651fcfcd1aa719f5dd83c86 100644
+index 66d7a2c08fd92dde8477a03877450fb83d39d164..54872647598a15512a9df1888d915e64923f6d00 100644
 --- a/gemrb/GUIScripts/pst/GUIOPT.py
 +++ b/gemrb/GUIScripts/pst/GUIOPT.py
 @@ -52,10 +52,10 @@ def InitOptionsWindow (Window):
@@ -112,10 +112,10 @@ index 71e27f27b60501786e0cbac66e3c3580fe8a035d..0649341a2ecedd833651fcfcd1aa719f
  	GUISAVE.OpenSaveWindow ()
  
 diff --git a/gemrb/GUIScripts/pst/GUISAVE.py b/gemrb/GUIScripts/pst/GUISAVE.py
-index 5af2cad63da86fb0dec16ff6c9a76c8270888351..54d3618ececed68f993e33692f8dfc1b1e94bc3e 100644
+index d35317146f10f0f11502fab87f61489dae2289f1..bfd45edd5c3d1d66445c59aa0c0e55446ec0cb98 100644
 --- a/gemrb/GUIScripts/pst/GUISAVE.py
 +++ b/gemrb/GUIScripts/pst/GUISAVE.py
-@@ -280,18 +280,15 @@ def ConfirmedSaveGame ():
+@@ -281,18 +281,15 @@ def ConfirmedSaveGame ():
  	game = None
  	if Pos < len(Games):
  		game = Games[Pos]

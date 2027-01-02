@@ -7,7 +7,7 @@
     python3 spell-data.py GEMRB OUT
 
 GEMRB is an unchanged copy of GemRB's source, which is only read. OUT is the
-folder for the 37 files. No game is needed.
+folder for the 38 files. No game is needed.
 
 The original game does parts of these spells in its program. GemRB does them
 with small SPL and PRO files in gemrb/unhardcoded/pst. Some of those are built
@@ -203,10 +203,13 @@ spell('iswarm', [(level, [
            resource=b'NEG', delay=tick) for tick in (0, 75, 150)
 ]) for level in range(1, 31)])
 
-# Elysium's Fires: the impact, not just the launch, selects enemies.
+# Elysium's Fires: both the meteors and their blasts select enemies.
 bomb = bytearray((pst / 'ebomb.pro').read_bytes())
 pack_into('<I', bomb, 512, 0x401 | 64)
 (out / 'ebomb.pro').write_bytes(bomb)
+fires = bytearray((pst / 'elyfire.pro').read_bytes())
+pack_into('<H', fires, 0x200, 0x8048)
+(out / 'elyfire.pro').write_bytes(fires)
 
 # Morte's Skull Mob (classic description 50968): one target, no save
 # or magic resistance, one piercing bite per level. SKMOB2 is the skull.

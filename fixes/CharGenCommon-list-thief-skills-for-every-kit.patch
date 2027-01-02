@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sun, 27 Dec 2026 13:04:26 -0500
+Subject: [PATCH] CharGenCommon: list thief skills for every kit
+
+The overview looked up the kit in the table of skill points, where
+most kits have no row. Ask for the class to decide whether there are
+skills to show. Which ones a kit has is looked up separately.
+
+diff --git a/gemrb/GUIScripts/bg2/CharGenCommon.py b/gemrb/GUIScripts/bg2/CharGenCommon.py
+index 88735c938db3d6399fb83a84704962846ac161d5..7acb6102629af45f3b8a36a4b12bc544f16ab405 100644
+--- a/gemrb/GUIScripts/bg2/CharGenCommon.py
++++ b/gemrb/GUIScripts/bg2/CharGenCommon.py
+@@ -173,7 +173,7 @@ def DisplayOverview(step):
+ 			BardSkills = CommonTables.ClassSkills.GetValue (ClassName, "BARDSKILL")
+ 			KitName = GUICommon.GetKitRowName (MyChar)
+ 
+-			if SkillPtsTable.GetValue (KitName, "LEVEL_POINTS", GTV_INT) != 0 or BardSkills != "*" or RangerSkills != "*":
++			if SkillPtsTable.GetValue (ClassName, "LEVEL_POINTS", GTV_INT) != 0 or BardSkills != "*" or RangerSkills != "*":
+ 				for skill in range(SkillTable.GetRowCount ()):
+ 					skillRow = SkillTable.GetRowName (skill)
+ 					name = SkillTable.GetValue (skillRow, "CAP_REF", GTV_REF)

@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (E4):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 72531afec7fd35a0c1f6a3f2d5bb43c6828450db..e4c9f5f865fc97aab855d6b8dd0059bd6efd0ecd 100644
+index e932f15f657ae93d4c8b7d4d6d914e38d631cc26..9953bd3c14cf17ac2dc77a465169ee5d98b0b143 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1154,7 +1154,12 @@ int fx_stop_all_action(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
+@@ -1163,7 +1163,12 @@ int fx_stop_all_action(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)
  	if (fx->Parameter2) {
  		core->GetGame()->TimeStop(nullptr, 0);
  	} else {

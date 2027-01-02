@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Max Chernyak <hello@max.engineer>
+Date: Sat, 2 Jan 2027 02:17:48 -0500
+Subject: [PATCH] Projectile: keep lines away from buried ankhegs
+
+Explosions spare an ankheg that waits in its tunnel, but lightning
+bolts and scorchers find their targets in LineTarget and still hit it.
+Skip the ones underground there too.
+
+diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
+index eab6d98a4c2572f704fd24490f806a525903fd01..63faed1d626a0458431843e6d6e91ce329c4be3d 100644
+--- a/gemrb/core/Projectile.cpp
++++ b/gemrb/core/Projectile.cpp
+@@ -1154,6 +1154,8 @@ void Projectile::LineTarget(Path::const_iterator beg, Path::const_iterator end)
+ 			if (targetID == Caster) {
+ 				continue;
+ 			}
++			// nothing reaches ankhegs in their tunnels
++			if (target->IsUnderground()) continue;
+ 			if (HasBeenHitRecently(targetID, time)) continue;
+ 
+ 			float_t t = 0.0;

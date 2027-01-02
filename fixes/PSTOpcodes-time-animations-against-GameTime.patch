@@ -8,7 +8,7 @@ the game clock, not a count from the current session. Subtract
 GameTime when setting the remaining animation lifetime.
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 3328450d1a69d64e90a7da84c84dcc7b12dc7822..c693c88e8861da37234cc11dc82b7b8b4e5bf538 100644
+index 4b0e60e64df380fdd0bb4d7e1bce2058f8b84edc..8bd82f3d21cb27e9c026905ebd066192b8e5e965 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -185,7 +185,7 @@ int fx_play_bam_blended(Scriptable* Owner, Actor* target, Effect* fx)
@@ -29,7 +29,7 @@ index 3328450d1a69d64e90a7da84c84dcc7b12dc7822..c693c88e8861da37234cc11dc82b7b8b
  	}
  	auto twin = sca->DetachTwin();
  
-@@ -1000,7 +1000,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -1021,7 +1021,7 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  			if (!target->HasVVCCell("S061GLWB")) {
  				auto sca = gamedata->GetScriptedAnimation("S061GLWB", false);
  				if (sca) {

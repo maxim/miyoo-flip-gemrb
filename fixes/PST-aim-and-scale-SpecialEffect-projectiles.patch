@@ -3,9 +3,11 @@ From: Max Chernyak <hello@max.engineer>
 Date: Sun, 27 Dec 2026 13:04:33 -0500
 Subject: [PATCH] PST: aim and scale SpecialEffect projectiles
 
-Adder's Kiss and Ball Lightning could hit their caster. Pass the
-chosen target to opcode 196 and launch from the original caster. Roll
-the number of spheres once and use it to select their damage.
+Adder's Kiss and Ball Lightning are launched by an effect on the
+caster, which looked up whoever the caster aimed at last. Use the
+target passed to opcode 196 and launch from the original caster, so a
+delayed launch can't pick somebody else. Roll the number of spheres
+once and use it to select their damage.
 
 Built SPL V1 headers in Python by level for acid hits five seconds
 apart and by sphere count for lightning. Set animation powers to match
@@ -14,20 +16,18 @@ GemRB's acidblob.pro.
 
 SPWI201 and SPWI301 put opcode 196 on the caster. The classic
 descriptions (51392 and 51025) give the acid intervals and the damage
-by sphere count. Unlike the fork's last-target lookup, use the target
-passed to the effect.
+by sphere count.
 
 For comparison, b5635's last-target fix for Ball Lightning:
-https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f88b80fd77882f7c77b59d104cfc2
+https://github.com/b5635/gemrb-pst-forever/commit/aa249f83a02f
 
-Reported in b5635's AI audit of Torment (S37):
-https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
-
-Spell notes from b5635's AI audit of Torment (SPWI201 and SPWI301):
-https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+From b5635's AI audit of Torment, at commit f5cc3d52057b:
+dev/parity/findings_fix.md (S37)
+dev/parity/spell_expect.md (SPWI201 and SPWI301)
+https://github.com/b5635/gemrb-pst-forever/tree/f5cc3d52057b
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index bb9bbd7ca3718eaee3a2edb228266af44f29b91a..b236c5f2b99a48d9dc753d0a0bc755ab8eceea27 100644
+index dd4009ce0b32502263f55b02e3502f47b84d7573..26025bf2a6a16f6c0c303e4484f871396754b7ac 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -73,7 +73,7 @@ static EffectDesc effectnames[] = {
@@ -48,15 +48,16 @@ index bb9bbd7ca3718eaee3a2edb228266af44f29b91a..b236c5f2b99a48d9dc753d0a0bc755ab
  {
  	// print("fx_special_effect(%2d): Par2: %d", fx->Opcode, fx->Parameter2);
  	//param2 determines the effect's behaviour
-@@ -591,11 +591,18 @@ int fx_special_effect(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -592,19 +592,18 @@ int fx_special_effect(Scriptable* Owner, Actor* target, Effect* fx)
  			break;
  	}
  
--	ResRef OldSpellResRef = Owner->SpellResRef;
--
--	// flags: no deplete, instant, no interrupt
--	Owner->DirectlyCastSpell(target, fx->Resource, fx->CasterLevel, true, false);
--	Owner->SetSpellResRef(OldSpellResRef);
+-	// both spells have this as a casting feature effect (?!)
+-	Scriptable* realTarget = target;
+-	if (fx->Target == FX_TARGET_SELF) {
+-		const Map* map = Owner->GetCurrentArea();
+-		Actor* spellTarget = map ? map->GetActorByGlobalID(Owner->objects.LastSpellTarget) : nullptr;
+-		if (spellTarget) realTarget = spellTarget;
 +	// These are casting effects marked 'self' in the SPL. The caster
 +	// fires them at the chosen victim, even when the launch is delayed.
 +	auto caster = GetCasterObject();
@@ -67,7 +68,13 @@ index bb9bbd7ca3718eaee3a2edb228266af44f29b91a..b236c5f2b99a48d9dc753d0a0bc755ab
 +	int level = fx->Parameter2 == 1 ? count : fx->CasterLevel;
 +	for (int i = 0; i < count; i++) {
 +		caster->DirectlyCastSpell(target, fx->Resource, level, true, false);
-+	}
+ 	}
+-
+-	ResRef OldSpellResRef = Owner->SpellResRef;
+-
+-	// flags: no deplete, instant, no interrupt
+-	Owner->DirectlyCastSpell(realTarget, fx->Resource, fx->CasterLevel, true, false);
+-	Owner->SetSpellResRef(OldSpellResRef);
 +	caster->SetSpellResRef(previous);
  
  	return FX_NOT_APPLIED;

@@ -8,10 +8,10 @@ importer takes ownership even if Open fails, so clear both pointers
 before jumping to cleanup.
 
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index eb587c5fe1034b4b8d26d0a0313802a12a530b5d..6644ce77c02392e735aacd8308152e7794931696 100644
+index ba043dc0ab9d551f71f2ae358ef18c5f8e7f2bcb..8069dea66768087f7f563cef6298bb1ce4ac357a 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
-@@ -2595,11 +2595,15 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
+@@ -2605,11 +2605,15 @@ void Interface::LoadGame(Holder<SaveGame> sg, GAMVersion verOverride)
  
  	// Load WMP (WorldMap) file
  	if (!wmpMgr) goto cleanup;

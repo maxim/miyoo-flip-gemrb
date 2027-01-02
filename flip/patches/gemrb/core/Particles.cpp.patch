@@ -1,9 +1,9 @@
 From: Max Chernyak <hello@max.engineer>
-Date: 2026-12-23
+Date: 2027-01-02
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Particles.cpp b/gemrb/core/Particles.cpp
-index 7278d359994949a8a17d73f4431ab22081f4a309..100a511f660938b054c2d9941d6fe429ad86df8f 100644
+index a1363cee1ae346b35676e4efc9a7e59469ed0121..65bfe6c23da2c6b8c2f7dd1f0a40e7801c1fa604 100644
 --- a/gemrb/core/Particles.cpp
 +++ b/gemrb/core/Particles.cpp
 @@ -9,6 +9,7 @@
@@ -14,7 +14,15 @@ index 7278d359994949a8a17d73f4431ab22081f4a309..100a511f660938b054c2d9941d6fe429
  #include "Video/Video.h"
  
  namespace GemRB {
-@@ -324,6 +325,7 @@ int Particles::Update()
+@@ -357,6 +358,7 @@ int Particles::Update()
+ 	if (path == SP_PATH_THROW) {
+ 		drawn = UpdateFragments();
+ 		if (!drawn) phase = P_EMPTY;
++		Flip::Stir();
+ 		return drawn;
+ 	}
+ 
+@@ -441,6 +443,7 @@ int Particles::Update()
  	if (!drawn) {
  		phase = P_EMPTY;
  	}

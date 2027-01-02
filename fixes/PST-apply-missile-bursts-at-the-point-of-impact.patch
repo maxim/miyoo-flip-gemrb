@@ -20,10 +20,10 @@ Reported in b5635's AI audit of Torment (S23 and S33):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/Projectile.cpp b/gemrb/core/Projectile.cpp
-index 1e94aa86e490dae5820ca7f5bb9872b664829604..a3df2fb9f1c038e115b1f59889a0076e4426e70f 100644
+index 6b733f1a06b895e4a56a406e22d3e06711084fa6..eab6d98a4c2572f704fd24490f806a525903fd01 100644
 --- a/gemrb/core/Projectile.cpp
 +++ b/gemrb/core/Projectile.cpp
-@@ -474,6 +474,23 @@ void Projectile::Payload()
+@@ -491,6 +491,23 @@ void Projectile::Payload()
  			core->ApplySpell(successSpell, target, Owner, Level);
  		}
  
@@ -47,7 +47,7 @@ index 1e94aa86e490dae5820ca7f5bb9872b664829604..a3df2fb9f1c038e115b1f59889a0076e
  		if (ExtFlags & PEF_RGB) {
  			target->SetColorMod(0xff, RGBModifier::ADD, ColorSpeed, RGB);
  		}
-@@ -624,6 +641,10 @@ ProjectileState Projectile::GetNextTravelState()
+@@ -641,6 +658,10 @@ ProjectileState Projectile::GetNextTravelState()
  //Call this only if Extension exists!
  int Projectile::CalculateExplosionCount() const
  {
@@ -58,7 +58,7 @@ index 1e94aa86e490dae5820ca7f5bb9872b664829604..a3df2fb9f1c038e115b1f59889a0076e
  	// A stationary globe refreshes everyone inside for five seconds per level.
  	if (projectileName == "goinvul" && core->HasFeature(GFFlags::PST_STATE_FLAGS)) {
  		int ticks = 5 * Level * core->Time.defaultTicksPerSec;
-@@ -1233,7 +1254,16 @@ void Projectile::SecondaryTarget()
+@@ -1281,7 +1302,16 @@ void Projectile::SecondaryTarget()
  	}
  	// with 8 we capture more candidates to avoid potentially big rounding errors with small values
  	if (ExtFlags & PEF_WALL) radius = std::max(Extension->ExplosionRadius, Extension->TriggerRadius) / 8;

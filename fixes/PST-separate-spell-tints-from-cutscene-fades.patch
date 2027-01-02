@@ -113,7 +113,7 @@ index db44789f052923643c52fdf3d3467f219081b713..4b4e2c38d263c175d7123af98d32b347
  };
  
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 2a8dcaa584947d5452852d1dc271968a9641c5c9..bb9bbd7ca3718eaee3a2edb228266af44f29b91a 100644
+index 46710dd4bb1d16602b217d5f0c614dd6daf802b2..dd4009ce0b32502263f55b02e3502f47b84d7573 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 @@ -456,6 +456,18 @@ int fx_tint_screen(Scriptable* /*Owner*/, Actor* /*target*/, Effect* fx)

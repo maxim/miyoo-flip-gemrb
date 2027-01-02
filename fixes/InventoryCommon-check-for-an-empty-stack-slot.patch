@@ -7,10 +7,10 @@ Trying to split an empty slot could index a missing item. Let the
 existing empty-slot check handle it before looking up the stack limit.
 
 diff --git a/gemrb/GUIScripts/InventoryCommon.py b/gemrb/GUIScripts/InventoryCommon.py
-index 0fed2f563cec4fef336229b82ce621270a4b3adf..4541ddaa4a4867427ded953c26bb7c2c0d184b0d 100644
+index 65f02bd120486f3cbf348b03fd328d5cc873d44a..c7def5fec5f756541a710da09be321510dcbd2df 100644
 --- a/gemrb/GUIScripts/InventoryCommon.py
 +++ b/gemrb/GUIScripts/InventoryCommon.py
-@@ -691,8 +691,7 @@ def OpenItemAmountWindow (btn, location = "inventory"):
+@@ -695,8 +695,7 @@ def OpenItemAmountWindow (btn, location = "inventory"):
  	else:
  		slot_item = GemRB.GetContainerItem (pc, UsedSlot)
  

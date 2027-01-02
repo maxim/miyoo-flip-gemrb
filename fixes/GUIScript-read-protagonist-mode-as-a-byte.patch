@@ -8,7 +8,7 @@ a big-endian machine the byte lands in the wrong place, and the game
 gets the wrong death rule. Read a byte, then convert it.
 
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index 44fa58870cf33db5b09794028901ba65bbfade0a..a668edb659591c3aab2ca0b10c12aa653f5c7628 100644
+index 99d0e9abfd693022305bf16d78f7fe5c3c49eaf2..55201aef89f9645f85e290ef10baf74214a97619 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
 @@ -3088,12 +3088,12 @@ works only after a LoadGame().\n\

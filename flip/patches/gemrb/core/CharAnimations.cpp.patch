@@ -3,10 +3,10 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/CharAnimations.cpp b/gemrb/core/CharAnimations.cpp
-index 5d4472ecd591f28f23fd81d3b9fa7cf3e10805bb..d6f7fc9a7730b0b4b9e57f8da45a86762c287ff2 100644
+index 0ab12713f5877c089ecd4e1e675885d21349a9c8..0371d6eb5cdfb4c73ce29ad798d1636e8248f5ea 100644
 --- a/gemrb/core/CharAnimations.cpp
 +++ b/gemrb/core/CharAnimations.cpp
-@@ -11,6 +11,7 @@
+@@ -12,6 +12,7 @@
  #include "Palette.h"
  #include "RNG.h"
  
@@ -14,7 +14,7 @@ index 5d4472ecd591f28f23fd81d3b9fa7cf3e10805bb..d6f7fc9a7730b0b4b9e57f8da45a8676
  #include "Logging/Logging.h"
  
  namespace GemRB {
-@@ -2910,6 +2911,7 @@ void CharAnimations::PulseRGBModifiers()
+@@ -2999,6 +3000,7 @@ void CharAnimations::PulseRGBModifiers()
  		if (change[i]) {
  			change[i] = false;
  			SetupColors(i);

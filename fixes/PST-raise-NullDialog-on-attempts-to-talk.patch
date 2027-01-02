@@ -16,7 +16,7 @@ Reported in b5635's AI audit of Torment (T16):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
-index 6e3ed4c2ab2590ebbb1effc9df4655903f41dff8..4612d3855eb2788848a2639b41d4f69d2ef3c499 100644
+index 1d3301267a7fd9975f268961c46b99adcca7b559..aa79294b7b348a0fda22131d350bdb89143d1ae3 100644
 --- a/gemrb/core/GameScript/GSUtils.cpp
 +++ b/gemrb/core/GameScript/GSUtils.cpp
 @@ -1266,6 +1266,12 @@ void BeginDialog(Scriptable* Sender, const Holder<Action> parameters, int Flags)
@@ -33,10 +33,10 @@ index 6e3ed4c2ab2590ebbb1effc9df4655903f41dff8..4612d3855eb2788848a2639b41d4f69d
  			// or if the speaker is the target, otherwise do (and request feedback on failure).
  			if (swap || speaker == target)
 diff --git a/gemrb/core/GameScript/Triggers.cpp b/gemrb/core/GameScript/Triggers.cpp
-index 61ac767a50f39de4141c20b10bcacdd703567788..6a72fac395cc60ddc858b5bdd4f28f0580f4d5fd 100644
+index b1ce6468ed1b07774d70a83fe6c68cfe9adf057a..9637d42f05a3d02970ab2e9a31a0fc7357267e79 100644
 --- a/gemrb/core/GameScript/Triggers.cpp
 +++ b/gemrb/core/GameScript/Triggers.cpp
-@@ -3200,6 +3200,9 @@ int GameScript::InternalLT(Scriptable* Sender, const Trigger* parameters)
+@@ -3219,6 +3219,9 @@ int GameScript::InternalLT(Scriptable* Sender, const Trigger* parameters)
  //we check if target is currently in dialog or not
  int GameScript::NullDialog(Scriptable* Sender, const Trigger* parameters)
  {

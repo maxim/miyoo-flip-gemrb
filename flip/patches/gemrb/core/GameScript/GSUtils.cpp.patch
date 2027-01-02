@@ -3,7 +3,7 @@ Date: 2026-12-25
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/GSUtils.cpp b/gemrb/core/GameScript/GSUtils.cpp
-index 4612d3855eb2788848a2639b41d4f69d2ef3c499..f27cea8a5b13a9ddd31c98f2855cf26d890a1469 100644
+index aa79294b7b348a0fda22131d350bdb89143d1ae3..dce1496a8503f9f74110b07d6b4b023a72f3f129 100644
 --- a/gemrb/core/GameScript/GSUtils.cpp
 +++ b/gemrb/core/GameScript/GSUtils.cpp
 @@ -1193,6 +1193,9 @@ void BeginDialog(Scriptable* Sender, const Holder<Action> parameters, int Flags)

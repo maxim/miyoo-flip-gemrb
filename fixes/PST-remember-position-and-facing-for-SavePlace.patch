@@ -15,10 +15,10 @@ Reported in b5635's AI audit of Torment (A19):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index cdc56bef1215648fe67890f6ecc984dbdb75c08b..668ca61ec3a58cec36d326ac6b691a50f5e1deeb 100644
+index ec49414d48842522b4e3cc6e802039d269c72c06..4eced53c42ee69e294cc01c41e0a643c3ed0ad29 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -992,6 +992,11 @@ void GameScript::VerbalConstant(Scriptable* Sender, Holder<Action> parameters)
+@@ -991,6 +991,11 @@ void GameScript::VerbalConstant(Scriptable* Sender, Holder<Action> parameters)
  //bg2 - variable
  void GameScript::SaveLocation(Scriptable* Sender, Holder<Action> parameters)
  {
@@ -30,7 +30,7 @@ index cdc56bef1215648fe67890f6ecc984dbdb75c08b..668ca61ec3a58cec36d326ac6b691a50
  	if (parameters->variable0Parameter.IsEmpty()) {
  		parameters->variable0Parameter = "LOCALSsavedlocation";
  	}
-@@ -1393,6 +1398,9 @@ void GameScript::ReturnToSavedLocation(Scriptable* Sender, Holder<Action> parame
+@@ -1392,6 +1397,9 @@ void GameScript::ReturnToSavedLocation(Scriptable* Sender, Holder<Action> parame
  	if (!actor->InMove()) {
  		// we should probably instead keep retrying until we reach dest
  		actor->ClearPath();

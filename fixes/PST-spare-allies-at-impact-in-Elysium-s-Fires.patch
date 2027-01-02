@@ -3,16 +3,18 @@ From: Max Chernyak <hello@max.engineer>
 Date: Sun, 27 Dec 2026 13:04:35 -0500
 Subject: [PATCH] PST: spare allies at impact in Elysium's Fires
 
-The explosions could damage the caster and allies. Use the enemy
-filter on impact too by setting the area flags in GemRB's ebomb.pro
-with Python.
+The explosions could damage the caster and allies, and a meteor could
+pick the caster as its target. Each meteor strikes one person in the
+area, so the caster could use one up. Use the enemy filter for both by
+setting the area flags in GemRB's elyfire.pro and ebomb.pro with
+Python.
 
-The classic SPWI905 description (51091) specifies enemies. The parent
-projectile filters them but its child did not. This changes the child,
-not blast placement or timing.
+The classic SPWI905 description (51091) has eight meteors crush all
+enemies. This doesn't change the blast's placement or timing.
 
-Spell notes from b5635's AI audit of Torment (SPWI905):
-https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
+Spell notes from b5635's AI audit of Torment (SPWI905), at commit
+f5cc3d52057b, in dev/parity/spell_expect.md:
+https://github.com/b5635/gemrb-pst-forever/tree/f5cc3d52057b
 
 diff --git a/gemrb/unhardcoded/pst/ebomb.pro b/gemrb/unhardcoded/pst/ebomb.pro
 index 325fb76ef2836e13cf4b28b4416775460f259fca..3c948a459f9626113d20932e69eb2f4e89713114 100644
@@ -22,4 +24,13 @@ TcmZo*YhYWz#OOGgk?B7G6)yvZ
 
 delta 12
 TcmZo*YhYWz#K<_Ak?B7G6Ym2?
+
+diff --git a/gemrb/unhardcoded/pst/elyfire.pro b/gemrb/unhardcoded/pst/elyfire.pro
+index 6c0cd4eac0e2ace30645c19717a9d3fd7102d7e1..06e41dde2049c96aabdfc4be2f93fb8a61ccf6c5 100644
+GIT binary patch
+delta 12
+TcmZo*YhYWz#ON`Zk?B7G6;cC@
+
+delta 12
+TcmZo*YhYWz#K<w3k?B7G6cPhX
 

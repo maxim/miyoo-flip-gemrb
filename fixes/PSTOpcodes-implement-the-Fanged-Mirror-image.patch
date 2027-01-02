@@ -16,10 +16,10 @@ Reported in b5635's AI audit of Torment (E2):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/findings_fix.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index e4c9f5f865fc97aab855d6b8dd0059bd6efd0ecd..ac7060cf837223d46fe7329b16c744b8332a5fc5 100644
+index 9953bd3c14cf17ac2dc77a465169ee5d98b0b143..3a4b0a3a9e2742c469b7dd93e723756f7ebcb1d2 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1180,9 +1180,22 @@ int fx_iron_fist(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1189,9 +1189,22 @@ int fx_iron_fist(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  }
  
  //0xd1 fx_hostile_image (Spell Effect: Soul Exodus)

@@ -3,7 +3,7 @@ Date: 2026-12-26
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Movable.cpp b/gemrb/core/Scriptable/Movable.cpp
-index c7ff6e5ebf79a8cdae445d9454e69e13a2ac2e14..d8d3822ee1b71a1830a2675f86c0106b4c3d292d 100644
+index a333a5d0860d9eb03b34693cba678577703d5107..e796d4234992443948ed737ec416b1c1a9a5f36c 100644
 --- a/gemrb/core/Scriptable/Movable.cpp
 +++ b/gemrb/core/Scriptable/Movable.cpp
 @@ -11,6 +11,8 @@
@@ -15,7 +15,7 @@ index c7ff6e5ebf79a8cdae445d9454e69e13a2ac2e14..d8d3822ee1b71a1830a2675f86c0106b
  #include "GUI/GameControl.h"
  #include "GameScript/GSUtils.h"
  #include "GameScript/GameScript.h"
-@@ -151,10 +153,16 @@ FindPathRequestPriority Movable::GetFindPathRequestPriority() const
+@@ -160,10 +162,16 @@ FindPathRequestPriority Movable::GetFindPathRequestPriority() const
  	return FindPathRequestPriority::Normal;
  }
  
@@ -33,7 +33,7 @@ index c7ff6e5ebf79a8cdae445d9454e69e13a2ac2e14..d8d3822ee1b71a1830a2675f86c0106b
  		randomBackoff = RAND(MAX_PATH_TRIES * 2 / 3, MAX_PATH_TRIES * 4 / 3);
  	} else {
  		randomBackoff = RAND(MAX_PATH_TRIES, MAX_PATH_TRIES * 2);
-@@ -464,7 +472,8 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
+@@ -474,7 +482,8 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
  			pathAbandoned = true;
  			return;
  		}
@@ -43,7 +43,7 @@ index c7ff6e5ebf79a8cdae445d9454e69e13a2ac2e14..d8d3822ee1b71a1830a2675f86c0106b
  			LogDebugPathfinder("Movable::DoStep", "{}: bumping {} away from {} (I'm at {}, step {}/{})",
  					   MoveTag(this), actorInTheWay->GetScriptName(), actorInTheWay->Pos,
  					   Pos, path.currentStep, path.Size());
-@@ -537,9 +546,10 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
+@@ -547,9 +556,10 @@ void Movable::DoStep(unsigned int walkScale, ieDword time)
  		area->ClearSearchMapFor(this);
  	}
  	SetStanceDirect(IE_ANI_WALK);

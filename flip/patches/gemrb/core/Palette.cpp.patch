@@ -3,10 +3,10 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Palette.cpp b/gemrb/core/Palette.cpp
-index 27178a96e70af5c82b75724f29b8efb342546e2c..ac4a828aac5dd4c010da148b8a75e7aecdfc8081 100644
+index f274ca4a4fdec8668defdfd4598bd2dbb20ffd8d..482b65c8bc4dec4d24f12fb6df26d0d851edcd9d 100644
 --- a/gemrb/core/Palette.cpp
 +++ b/gemrb/core/Palette.cpp
-@@ -79,6 +79,7 @@ void Palette::TranslucentShadowColor(bool enable)
+@@ -112,6 +112,7 @@ void Palette::TranslucentShadowColor(bool enable)
  {
  	auto shadowColor = colors[1];
  	shadowColor.a = enable ? 128 : 255;

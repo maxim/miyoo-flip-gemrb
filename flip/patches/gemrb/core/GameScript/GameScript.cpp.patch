@@ -3,10 +3,10 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/GameScript.cpp b/gemrb/core/GameScript/GameScript.cpp
-index 36b540208ea1c775539fd29d926b48684373e60c..4a348fc8ad631495fa4fbaa547562f43f64bc612 100644
+index 8d626057f76fe74f76ccb8cd119049781e1185c7..064b8240fd807a02e1bed2fb0154be77939b7032 100644
 --- a/gemrb/core/GameScript/GameScript.cpp
 +++ b/gemrb/core/GameScript/GameScript.cpp
-@@ -670,6 +670,7 @@ static const ActionLink actionnames[] = {
+@@ -671,6 +671,7 @@ static const ActionLink actionnames[] = {
  	{ "escapeareanosee", GameScript::EscapeAreaNoSee, AF_BLOCKING },
  	{ "escapeareaobject", GameScript::EscapeAreaObject, AF_BLOCKING },
  	{ "escapeareaobjectnosee", GameScript::EscapeAreaObjectNoSee, AF_BLOCKING },

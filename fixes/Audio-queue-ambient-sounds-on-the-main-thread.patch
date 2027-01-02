@@ -292,7 +292,7 @@ index a0087cbbfa7c29db1270c623133c35f1f08db31a..c8a24c047735e9433a075facfeeac631
  	void EvaluateOcclusion(const SpatialHandle&);
  	void Housekeeping();
 diff --git a/gemrb/core/Interface.cpp b/gemrb/core/Interface.cpp
-index e7600e33258a01695846c4554653598b7722fef3..e13eebc732c870b77346893f5f38fd082ab5eb6a 100644
+index 014e64919a78b5f46c05047355b348b58f385257..8a2e6a4ae006d00476743d8de0633552351476ec 100644
 --- a/gemrb/core/Interface.cpp
 +++ b/gemrb/core/Interface.cpp
 @@ -1053,6 +1053,11 @@ void Interface::Main()
@@ -316,10 +316,10 @@ index e7600e33258a01695846c4554653598b7722fef3..e13eebc732c870b77346893f5f38fd08
  	ambientManager = std::make_unique<AmbientMgr>();
  	audioPlayback = std::make_unique<AudioPlayback>(gamedata->defaultSounds);
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index dff5748ef38d91c72eddf2d77f936a8dd524f11e..44fa58870cf33db5b09794028901ba65bbfade0a 100644
+index 6b3a17d4690cc8f5d5b75d5535fb19bdc5b3c00c..99d0e9abfd693022305bf16d78f7fe5c3c49eaf2 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
-@@ -8016,6 +8016,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)
+@@ -8018,6 +8018,7 @@ static PyObject* GemRB_UpdateVolume(PyObject* /*self*/, PyObject* args)
  {
  	int type = 3;
  	PARSE_ARGS(args, "|i", &type);

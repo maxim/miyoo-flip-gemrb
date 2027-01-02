@@ -66,10 +66,10 @@ index 00d493394586b3ba69be3ebd616f49ca1c186b58..1b46651722d9c90875ea98bf1f7680ad
  ###################################################
  # End of file GUIMG.py
 diff --git a/gemrb/plugins/GUIScript/GUIScript.cpp b/gemrb/plugins/GUIScript/GUIScript.cpp
-index a668edb659591c3aab2ca0b10c12aa653f5c7628..279326b709bbf4be98a38d77abd2a3faedab053a 100644
+index 55201aef89f9645f85e290ef10baf74214a97619..c6d2a503737ae6c9bce3e246a2e01aa603ff1efe 100644
 --- a/gemrb/plugins/GUIScript/GUIScript.cpp
 +++ b/gemrb/plugins/GUIScript/GUIScript.cpp
-@@ -11994,6 +11994,7 @@ PyDoc_STRVAR(GemRB_GetEffects__doc,
+@@ -11999,6 +11999,7 @@ PyDoc_STRVAR(GemRB_GetEffects__doc,
  **Return value:** tuple of dicts with these keys derived from the effect:\n\
    * Param1: first parameter\n\
    * Param2: second parameter\n\
@@ -77,7 +77,7 @@ index a668edb659591c3aab2ca0b10c12aa653f5c7628..279326b709bbf4be98a38d77abd2a3fa
    * Resource1\n\
    * Resource2\n\
    * Resource3\n\
-@@ -12018,9 +12019,6 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+@@ -12023,9 +12024,6 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
  		return RuntimeError("Invalid effect name provided!");
  	}
  
@@ -87,7 +87,7 @@ index a668edb659591c3aab2ca0b10c12aa653f5c7628..279326b709bbf4be98a38d77abd2a3fa
  	auto GetSpellIcon = [](const ResRef& spellRef) {
  		const Spell* spl = gamedata->GetSpell(spellRef, true);
  		if (!spl) return ResRef {};
-@@ -12029,18 +12027,19 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+@@ -12034,18 +12032,19 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
  		return icon;
  	};
  
@@ -110,7 +110,7 @@ index a668edb659591c3aab2ca0b10c12aa653f5c7628..279326b709bbf4be98a38d77abd2a3fa
  		PyDict_SetItemString(dict, "Resource1", DecRef(PyString_FromResRef, fx->Resource));
  		PyDict_SetItemString(dict, "Resource2", DecRef(PyString_FromResRef, fx->Resource2));
  		PyDict_SetItemString(dict, "Resource3", DecRef(PyString_FromResRef, fx->Resource3));
-@@ -12048,11 +12047,13 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
+@@ -12053,11 +12052,13 @@ static PyObject* GemRB_GetEffects(PyObject* /*self*/, PyObject* args)
  		PyDict_SetItemString(dict, "Spell2Icon", DecRef(PyString_FromResRef, GetSpellIcon(fx->Resource2)));
  		PyDict_SetItemString(dict, "Spell3Icon", DecRef(PyString_FromResRef, GetSpellIcon(fx->Resource3)));
  

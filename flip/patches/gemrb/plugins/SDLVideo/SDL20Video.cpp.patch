@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/plugins/SDLVideo/SDL20Video.cpp b/gemrb/plugins/SDLVideo/SDL20Video.cpp
-index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e23339621d52e0d 100644
+index 95907045433418cf96514489ab8309b2ee1b0da7..7bf66cd3570ef0647ef898b31fb24e221005a2dc 100644
 --- a/gemrb/plugins/SDLVideo/SDL20Video.cpp
 +++ b/gemrb/plugins/SDLVideo/SDL20Video.cpp
 @@ -4,8 +4,11 @@
@@ -18,7 +18,7 @@ index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e233396
  #include <cmath>
  #include <cstring>
  
-@@ -92,6 +95,11 @@ int SDL20VideoDriver::Init()
+@@ -96,6 +99,11 @@ int SDL20VideoDriver::Init()
  {
  	int ret = SDLVideoDriver::Init();
  
@@ -30,7 +30,7 @@ index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e233396
  	if (!core->config.GamepadSupport) {
  		Log(MESSAGE, "SDL2", "Gamepad support disabled via config (GamepadSupport=0)");
  		return ret;
-@@ -407,16 +415,20 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
+@@ -411,16 +419,20 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
  		// 3. blend texture to scratchpad
  		// 4. copy scratchpad segment to screen
  
@@ -54,7 +54,7 @@ index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e233396
  
  		// always set it, since the scratchpad is shared and would keep the alpha of the last translucent sprite
  		Uint8 alpha = SDL_ALPHA_OPAQUE;
-@@ -430,7 +442,7 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
+@@ -434,7 +446,7 @@ void SDL20VideoDriver::BlitSpriteNativeClipped(SDL_Texture* texSprite, const Reg
  		SDL_SetTextureAlphaMod(ScratchBuffer(), alpha);
  		SDL_SetRenderTarget(renderer, CurrentRenderBuffer());
  		SetTextureBlendMode(ScratchBuffer(), flags);
@@ -63,7 +63,7 @@ index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e233396
  	} else {
  		UpdateRenderTarget();
  		ret = RenderCopyShaded(texSprite, &srect, &drect, flags, tint);
-@@ -705,6 +717,19 @@ void SDL20VideoDriver::DrawPolygonImp(const Gem_Polygon* poly, const Point& orig
+@@ -717,6 +729,19 @@ void SDL20VideoDriver::DrawPolygonImp(const Gem_Polygon* poly, const Point& orig
  	if (fill) {
  		UpdateRenderTarget(&color, flags);
  
@@ -83,7 +83,7 @@ index 9039f1ad9c4a1d403bc9de870f1a81a58fbe29ad..30aa5250e91d1f04b56a9fbc7e233396
  		for (const auto& lineSegments : poly->rasterData) {
  			for (const auto& segment : lineSegments) {
  				// SDL_RenderDrawLines actually is for drawing polygons so it is, ironically, not what we want
-@@ -796,6 +821,7 @@ bool SDL20VideoDriver::ProcessControllerEvent(const SDL_Event& event)
+@@ -808,6 +833,7 @@ bool SDL20VideoDriver::ProcessControllerEvent(const SDL_Event& event)
  	}
  
  	bool processed = true;

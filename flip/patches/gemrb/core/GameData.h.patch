@@ -3,7 +3,7 @@ Date: 2026-12-23
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameData.h b/gemrb/core/GameData.h
-index d04eb2e4acc4b53fad9306e44032810067d8573f..437b9468e30bcde0e919e291f21f4a0f33b6e462 100644
+index 2011fbf853c7102d70b125a1a01d1465f8794bc3..abe7b90c0324ddef640ccd0f5ce5478e2da3a79c 100644
 --- a/gemrb/core/GameData.h
 +++ b/gemrb/core/GameData.h
 @@ -183,7 +183,7 @@ public:

@@ -3,10 +3,10 @@ Date: 2026-12-28
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/GameScript/Actions.cpp b/gemrb/core/GameScript/Actions.cpp
-index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30fd919e19 100644
+index a368afb45aa1cadf2a940422106fe0e202567f8d..106da1f0d5757afacb49f495bc59b0a9b2de888b 100644
 --- a/gemrb/core/GameScript/Actions.cpp
 +++ b/gemrb/core/GameScript/Actions.cpp
-@@ -26,6 +26,7 @@
+@@ -25,6 +25,7 @@
  #include "TileMap.h"
  #include "WorldMap.h"
  
@@ -14,7 +14,7 @@ index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30
  #include "GUI/EventMgr.h"
  #include "GUI/GameControl.h"
  #include "GUI/WindowManager.h"
-@@ -1768,7 +1769,6 @@ void GameScript::DisplayStringHeadNoLog(Scriptable* Sender, Holder<Action> param
+@@ -1767,7 +1768,6 @@ void GameScript::DisplayStringHeadNoLog(Scriptable* Sender, Holder<Action> param
  	target->overHead.SetText(std::move(msg));
  }
  
@@ -22,7 +22,7 @@ index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30
  void GameScript::DisplayString(Scriptable* Sender, Holder<Action> parameters)
  {
  	Scriptable* target = GetScriptableFromObject(Sender, parameters);
-@@ -1776,7 +1776,8 @@ void GameScript::DisplayString(Scriptable* Sender, Holder<Action> parameters)
+@@ -1775,7 +1775,8 @@ void GameScript::DisplayString(Scriptable* Sender, Holder<Action> parameters)
  		target = Sender;
  	}
  
@@ -32,7 +32,7 @@ index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30
  
  	if (Sender->Type != ST_ACTOR) {
  		flags |= DS_AREA;
-@@ -3161,6 +3162,7 @@ void GameScript::JoinParty(Scriptable* Sender, Holder<Action> parameters)
+@@ -3160,6 +3161,7 @@ void GameScript::JoinParty(Scriptable* Sender, Holder<Action> parameters)
  	if (parameters->actionID > 19) { // ugly way to distinguish JoinPartyOverride
  		flags |= JP_OVERRIDE;
  	}
@@ -40,7 +40,7 @@ index b3991d3b17f8ee9d7be2a971407048aa1aab1bc7..ffef0141a9857b9a6b74aaf5dc5bcd30
  	game->JoinParty(act, flags);
  }
  
-@@ -6313,6 +6315,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
+@@ -6323,6 +6325,17 @@ static bool FindEscapePosition(Point& pos, const Scriptable* escapee)
  	return true;
  }
  

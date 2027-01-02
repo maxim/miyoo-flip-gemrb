@@ -15,10 +15,10 @@ Spell notes from b5635's AI audit of Torment (SPWI902 (overlay 13)):
 https://github.com/b5635/gemrb-pst-forever/blob/f5cc3d52057ba15642b4a821cb110ff09d370371/dev/parity/spell_expect.md
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 9652df06f2521161474f5ab1feeb6c2f5f6ccbc7..01c3dcf9187983e0558b27f843fc757edd2e0f3e 100644
+index e036f0f2f10e2fc5b722dcbb303c2ed497dfd8dd..8be2e362df5c301b1ca91d932a80392e581b203e 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1018,6 +1018,30 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
+@@ -1019,6 +1019,30 @@ int fx_overlay(Scriptable* Owner, Actor* target, Effect* fx)
  		}
  	}
  

@@ -16,10 +16,10 @@ classic game. Leave the separate morale change out.
 https://github.com/b5635/gemrb-pst-forever/tree/f5cc3d52057/dev/parity
 
 diff --git a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-index 1756d5528448316914f5d878bc12bd9e3f273b47..0ccf5422095878a0605ac58003c404e3051ba0ae 100644
+index 103d1221d14a28945ac68a54d493e63226e1b970..cf88b5916d65ae31af2ee442d774fdf778174248 100644
 --- a/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
 +++ b/gemrb/plugins/PSTOpcodes/PSTOpcodes.cpp
-@@ -1042,7 +1042,8 @@ int fx_bless(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1051,7 +1051,8 @@ int fx_bless(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  	target->SetColorMod(255, RGBModifier::ADD, 0x18, Color(0xc8, 0xc8, 0xc8, 0));
  
  	STATE_SET(STATE_BLESS);
@@ -29,7 +29,7 @@ index 1756d5528448316914f5d878bc12bd9e3f273b47..0ccf5422095878a0605ac58003c404e3
  	STAT_SUB(IE_SAVEVSDEATH, fx->Parameter1);
  	STAT_SUB(IE_SAVEVSWANDS, fx->Parameter1);
  	STAT_SUB(IE_SAVEVSPOLY, fx->Parameter1);
-@@ -1062,12 +1063,13 @@ int fx_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
+@@ -1071,12 +1072,13 @@ int fx_curse(Scriptable* /*Owner*/, Actor* target, Effect* fx)
  	if (STATE_GET(STATE_PST_CURSE)) //curse is non cumulative
  		return FX_NOT_APPLIED;
  	STATE_SET(STATE_PST_CURSE);

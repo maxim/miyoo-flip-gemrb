@@ -3,7 +3,7 @@ Date: 2026-12-27
 Subject: Changes for the Miyoo Flip
 
 diff --git a/gemrb/core/Scriptable/Movable.h b/gemrb/core/Scriptable/Movable.h
-index cb27e3d25c651a6ee98ba9cf8b8fc3f079adcc2b..c0335b8c8422473bb417b0854fa2ac45b611dd0b 100644
+index 9da06a892428da9c3fb6510e9e55bc200823c91c..d38632ddd74f6c3077da38790b9fc22c73a10a90 100644
 --- a/gemrb/core/Scriptable/Movable.h
 +++ b/gemrb/core/Scriptable/Movable.h
 @@ -11,9 +11,14 @@
@@ -28,9 +28,9 @@ index cb27e3d25c651a6ee98ba9cf8b8fc3f079adcc2b..c0335b8c8422473bb417b0854fa2ac45
 +	friend class Flip::Walking;
 +
  private: // these seem to be sensitive, so get protection
- 	unsigned char StanceID = 0;
+ 	unsigned char StanceID = IE_ANI_AWAKE;
  	orient_t Orientation = S;
-@@ -96,6 +103,7 @@ protected:
+@@ -99,6 +106,7 @@ protected:
  	// minDistance).
  	unsigned int requestedGoalDistance = 0;
  	int randomWalkCounter = 0;
@@ -38,7 +38,7 @@ index cb27e3d25c651a6ee98ba9cf8b8fc3f079adcc2b..c0335b8c8422473bb417b0854fa2ac45
  
  public:
  	inline MovementState GetMovementState() const
-@@ -192,6 +200,9 @@ public:
+@@ -195,6 +203,9 @@ public:
  
  	/* returns the most likely position of this actor */
  	Point GetMostLikelyPosition() const;
